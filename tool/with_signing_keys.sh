@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Runs a release with its signing keys fetched from Proton Pass, where alone they are
 # kept (vault "Infra · Signing"): the app's Android keystore and the F-Droid index's,
-# each a note's attachment, downloaded into a folder in memory ($XDG_RUNTIME_DIR, a
-# tmpfs only the own user reads), handed to the release tool by the variables it reads
+# each a note's attachment, downloaded into a folder in memory (on Linux in
+# $XDG_RUNTIME_DIR, a tmpfs only the own user reads; on macOS, which has none, a RAM disk
+# of the run's own, ADR 0085, D3), handed to the release tool by the variables it reads
 # their paths from, and removed however the run ends. Their passwords, each item's hidden
 # field "Password", go to it in its environment (<keystore variable>_PASSWORD), so it
 # asks for none, nor for the GitHub token, a custom item's hidden field in the vault Infra
@@ -17,7 +18,8 @@
 # only: to publish the repository again, or a release's APK whose upload failed after its
 # release was made (build/release/<tag>/<apk>).
 #
-# Needs pass-cli, logged in (pass-cli login), and jq. Reads of the items take their IDs,
+# Needs pass-cli, logged in (pass-cli login), and jq; on macOS hdiutil, newfs_hfs and
+# diskutil, which it has. Reads of the items take their IDs,
 # their attachments' names and, but for a dry run, the field "Password", which goes
 # nowhere but into the release tool's environment.
 set -euo pipefail
@@ -70,12 +72,39 @@ readonly token_item='Halkyon Days – GitHub release token'
 for tool in pass-cli jq; do
   command -v "$tool" >/dev/null || fail "$tool is missing."
 done
-[ -n "${XDG_RUNTIME_DIR:-}" ] && [ -d "$XDG_RUNTIME_DIR" ] ||
-  fail 'No $XDG_RUNTIME_DIR to keep the keys in memory.'
-
-keys=$(mktemp -d -p "$XDG_RUNTIME_DIR")
-trap 'rm -rf "$keys"' EXIT
+# The folder in memory the keys go to, and on macOS the RAM disk holding it and where
+# that is mounted: all three gone however the run ends, the disk's memory freed with it.
+keys=''
+ram_disk=''
+mount_point=''
+forget_keys() {
+  if [ -n "$keys" ]; then rm -rf "$keys"; fi
+  if [ -n "$ram_disk" ]; then
+    hdiutil detach "$ram_disk" -force >/dev/null ||
+      echo "✗ The RAM disk $ram_disk is still attached: hdiutil detach $ram_disk -force" >&2
+  fi
+  if [ -n "$mount_point" ]; then rmdir "$mount_point" 2>/dev/null || true; fi
+}
+trap forget_keys EXIT
 trap 'exit 130' INT TERM HUP
+
+if [ "$(uname -s)" = Darwin ]; then
+  # 16 MiB (32768 sectors of 512 bytes) for keystores of a few KiB, HFS+ as newfs_hfs
+  # makes it without asking for more, mounted out of Finder's sight inside the user's
+  # $TMPDIR, which no other user may enter; its memory is never written to the disk
+  # but encrypted, as macOS swaps.
+  mount_point=$(mktemp -d "${TMPDIR:-/tmp}"/halkyon-keys.XXXXXX)
+  ram_disk=$(hdiutil attach -nomount ram://32768 | awk '{ print $1; exit }')
+  [ -n "$ram_disk" ] || fail 'No RAM disk to keep the keys in memory.'
+  newfs_hfs -v 'Halkyon keys' "$ram_disk" >/dev/null || fail "Can't format the RAM disk $ram_disk."
+  diskutil mount -mountOptions nobrowse,nodev,nosuid -mountPoint "$mount_point" "$ram_disk" \
+    >/dev/null || fail "Can't mount the RAM disk $ram_disk."
+  keys=$(mktemp -d "$mount_point"/keys.XXXXXX)
+else
+  [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -d "$XDG_RUNTIME_DIR" ] ||
+    fail 'No $XDG_RUNTIME_DIR to keep the keys in memory.'
+  keys=$(mktemp -d -p "$XDG_RUNTIME_DIR")
+fi
 
 # Downloads the attachment named $2 of the item titled $1 to $3.
 fetch() {

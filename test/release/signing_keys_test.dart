@@ -36,7 +36,108 @@ void main() {
 
   test('the keys go to a folder in memory, removed however the run ends', () {
     expect(script, contains(r'mktemp -d -p "$XDG_RUNTIME_DIR"'));
-    expect(script, contains("trap 'rm -rf \"\$keys\"' EXIT"));
+    expect(script, contains('trap forget_keys EXIT'));
+    expect(script, contains(r'rm -rf "$keys"'));
+  });
+
+  // macOS has no $XDG_RUNTIME_DIR (ADR 0085, D3): the keys go to a RAM disk
+  // of the run's own, mounted inside the user's $TMPDIR. Run here with
+  // stand-ins for macOS's tools, Proton Pass and Dart, which say what they
+  // were asked and what the release tool found.
+  group('on macOS', testOn: 'posix', () {
+    late Directory temp;
+    late Directory repository;
+    late Directory tmp;
+    late File log;
+
+    setUp(() {
+      temp = Directory.systemTemp.createTempSync('signing-keys-');
+      repository = Directory('${temp.path}/repository')..createSync();
+      tmp = Directory('${temp.path}/tmp')..createSync();
+      log = File('${temp.path}/log')..createSync();
+      Directory('${repository.path}/tool').createSync();
+      File('tool/with_signing_keys.sh')
+          .copySync('${repository.path}/tool/with_signing_keys.sh');
+      Process.runSync('git', ['init', '-q', repository.path]);
+      final bin = Directory('${temp.path}/bin')..createSync();
+      void standIn(String name, String body) {
+        File('${bin.path}/$name').writeAsStringSync('#!/bin/sh\n$body\n');
+        Process.runSync('chmod', ['+x', '${bin.path}/$name']);
+      }
+
+      final logged = 'echo "\$(basename "\$0") \$*" >> "${log.path}"';
+      standIn('uname', 'echo Darwin');
+      standIn('hdiutil', '$logged\n[ "\$1" = attach ] && echo "/dev/disk9 "');
+      standIn('newfs_hfs', logged);
+      standIn('diskutil', logged);
+      standIn('pass-cli', '''
+$logged
+case "\$*" in
+*'item view'*) echo '{"item":{"share_id":"s","id":"i","content":{"extra_fields":[{"name":"Password","content":{"Hidden":"pw"}},{"name":"Token","content":{"Hidden":"tk"}}]}},"attachments":[{"id":"a","content":{"name":"android-release.p12"}},{"id":"b","content":{"name":"fdroid-index.p12"}}]}' ;;
+*'attachment download'*) while [ \$# -gt 0 ]; do [ "\$1" = --output ] && echo key > "\$2"; shift; done ;;
+esac''');
+      standIn('dart', '''
+for variable in HALKYON_ANDROID_KEYSTORE HALKYON_FDROID_KEYSTORE; do
+  eval "file=\\\$\$variable"
+  [ -s "\$file" ] && echo "found \$variable \$file" >> "${log.path}"
+done''');
+    });
+
+    tearDown(() => temp.deleteSync(recursive: true));
+
+    ProcessResult release(List<String> arguments) => Process.runSync(
+      'bash',
+      ['tool/with_signing_keys.sh', ...arguments],
+      workingDirectory: repository.path,
+      environment: {
+        'PATH': '${temp.path}/bin:${Platform.environment['PATH']}',
+        'TMPDIR': tmp.path,
+        'HOME': temp.path,
+      },
+      includeParentEnvironment: false,
+    );
+
+    test('keeps the keys on a RAM disk of its own, mounted inside '
+        r'$TMPDIR, and detaches it once the run ends', () {
+      final result = release(['halkyon', '--dry-run']);
+      expect(result.exitCode, 0, reason: '${result.stdout}${result.stderr}');
+      final lines = log.readAsLinesSync();
+      expect(lines, contains('hdiutil attach -nomount ram://32768'));
+      expect(lines, contains('newfs_hfs -v Halkyon keys /dev/disk9'));
+      final mount = lines.singleWhere((line) => line.startsWith('diskutil'));
+      expect(
+        mount,
+        matches(
+          RegExp(
+            '^diskutil mount -mountOptions nobrowse,nodev,nosuid '
+            '-mountPoint ${RegExp.escape(tmp.path)}/halkyon-keys\\.\\S+ '
+            r'/dev/disk9$',
+          ),
+        ),
+      );
+      final point = mount.split(' ')[5];
+      for (final variable in [
+        'HALKYON_ANDROID_KEYSTORE',
+        'HALKYON_FDROID_KEYSTORE',
+      ]) {
+        expect(
+          lines.where((line) => line.startsWith('found $variable $point/')),
+          hasLength(1),
+          reason: variable,
+        );
+      }
+      expect(lines.last, 'hdiutil detach /dev/disk9 -force');
+      expect(Directory(point).existsSync(), isFalse);
+      expect(tmp.listSync(), isEmpty);
+    });
+
+    test('detaches the RAM disk when the run fails, too', () {
+      File('${temp.path}/bin/dart').writeAsStringSync('#!/bin/sh\nexit 3\n');
+      final result = release(['halkyon']);
+      expect(result.exitCode, 3, reason: '${result.stdout}${result.stderr}');
+      expect(log.readAsLinesSync().last, 'hdiutil detach /dev/disk9 -force');
+      expect(tmp.listSync(), isEmpty);
+    });
   });
 
   test("the keystores' passwords come from the items' field Password, "
