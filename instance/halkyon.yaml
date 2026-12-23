@@ -1,0 +1,103 @@
+# Halkyon's server and its dictionaries' curator (ADR 0057, D2): COMPOSE_FILE=compose.yaml:halkyon.yaml:…
+
+x-logging: &logging
+  driver: local
+  options:
+    max-size: 10m
+    max-file: "3"
+
+x-halkyon-environment: &halkyon-environment
+  SERVERPOD_DATABASE_HOST: postgres
+  SERVERPOD_DATABASE_NAME: halkyon
+  SERVERPOD_DATABASE_USER: halkyon
+  SERVERPOD_DATABASE_PASSWORD: ${HALKYON_POSTGRES_PASSWORD:?run ./setup.sh, no HALKYON_POSTGRES_PASSWORD in .env}
+  SERVERPOD_PASSWORD_serverSideSessionKeyHashPepper: ${HALKYON_SESSION_KEY_HASH_PEPPER:?no HALKYON_SESSION_KEY_HASH_PEPPER in .env}
+  SERVERPOD_PASSWORD_emailSignInPepper: ${HALKYON_EMAIL_SIGN_IN_PEPPER:?no HALKYON_EMAIL_SIGN_IN_PEPPER in .env}
+  SERVERPOD_PASSWORD_totpKey: ${HALKYON_TOTP_KEY:?no HALKYON_TOTP_KEY in .env}
+  SERVERPOD_PASSWORD_recoveryCodeKey: ${HALKYON_RECOVERY_CODE_KEY:?no HALKYON_RECOVERY_CODE_KEY in .env}
+  SERVERPOD_PASSWORD_signInDecoyKey: ${HALKYON_SIGN_IN_DECOY_KEY:?no HALKYON_SIGN_IN_DECOY_KEY in .env}
+  SERVERPOD_PASSWORD_pushVapidPrivateKey: ${HALKYON_PUSH_VAPID_PRIVATE_KEY:?no HALKYON_PUSH_VAPID_PRIVATE_KEY in .env}
+  SERVERPOD_PASSWORD_emailSmtpHost: ${EMAIL_SMTP_HOST:-}
+  SERVERPOD_PASSWORD_emailSmtpPort: ${EMAIL_SMTP_PORT:-}
+  SERVERPOD_PASSWORD_emailSmtpUser: ${EMAIL_SMTP_USER:-}
+  SERVERPOD_PASSWORD_emailSmtpPassword: ${EMAIL_SMTP_PASSWORD:-}
+  SERVERPOD_PASSWORD_emailFrom: ${HALKYON_EMAIL_FROM:-${EMAIL_FROM:-}}
+  SERVERPOD_API_SERVER_PUBLIC_HOST: ${HALKYON_DOMAIN:?no HALKYON_DOMAIN in .env}
+  SERVERPOD_WEB_SERVER_PUBLIC_HOST: ${HALKYON_DOMAIN:?no HALKYON_DOMAIN in .env}
+  SIGN_UP: ${HALKYON_SIGN_UP:-${SIGN_UP:-}}
+  ACCOUNT_DOMAIN: ${HALKYON_ACCOUNT_DOMAIN:-}
+  PUSH_DISTRIBUTORS: ${PUSH_DISTRIBUTORS:-}
+  TRUSTED_PROXIES: 172.30.81.2 fd4a:6c6b:7e81::2
+  SOURCE_URL: ${SOURCE_URL:-}
+  DATA_LOCATION: ${DATA_LOCATION:-}
+  BACKUP_LOCATION: ${BACKUP_LOCATION:-}
+  AGENTS: ${HALKYON_AGENTS:-}
+  FILE_LIMIT_IDENTIFIED_MB: ${FILE_LIMIT_IDENTIFIED_MB:-}
+  FILE_LIMIT_INSTANCE_MB: ${FILE_LIMIT_INSTANCE_MB:-}
+  FILE_MAX_MB: ${FILE_MAX_MB:-}
+  REPOSITORIES_DIR: /app/repositories
+
+services:
+  halkyon-server:
+    image: ${HALKYON_SERVER_IMAGE:?run ./update.sh, no HALKYON_SERVER_IMAGE in images.env}
+    restart: unless-stopped
+    env_file:
+      # The operator's assistants (Halkyon's ADR 0021, step 2), where they have any.
+      - path: assistants.env
+        required: false
+    environment:
+      <<: *halkyon-environment
+    volumes:
+      - halkyon_dictionaries:/app/dictionaries:ro
+      - repositories:/app/repositories
+    networks:
+      - default
+      - edge
+    depends_on:
+      halkyon-migrate:
+        condition: service_completed_successfully
+    logging: *logging
+
+  # Applies the migrations of the pinned image and exits (ADR 0057, D5); the server
+  # starts only once it succeeded, so a failing one stops the update while the old
+  # server keeps serving.
+  halkyon-migrate:
+    image: ${HALKYON_SERVER_IMAGE:?run ./update.sh, no HALKYON_SERVER_IMAGE in images.env}
+    restart: "no"
+    command: ["--apply-migrations"]
+    environment:
+      <<: *halkyon-environment
+      role: maintenance
+    depends_on:
+      databases:
+        condition: service_completed_successfully
+    logging: *logging
+
+  databases:
+    environment:
+      HALKYON_PASSWORD: ${HALKYON_POSTGRES_PASSWORD:?run ./setup.sh, no HALKYON_POSTGRES_PASSWORD in .env}
+
+  # Halkyon's dictionaries, made from kaikki.org's dumps every 7 days into the volume the
+  # server reads (some 3 GB downloaded a language, about monthly). DICTIONARY_LANGUAGES:
+  # unset de,el,en,ko,zh; empty none.
+  halkyon-dictionaries:
+    image: ${HALKYON_DICTIONARIES_IMAGE:?run ./update.sh, no HALKYON_DICTIONARIES_IMAGE in images.env}
+    restart: unless-stopped
+    init: true
+    mem_limit: 1g
+    command: ["--every", "7", "--languages", "${DICTIONARY_LANGUAGES-de,el,en,ko,zh}"]
+    volumes:
+      - halkyon_dictionaries:/dictionaries
+    logging: *logging
+
+  caddy:
+    environment:
+      HALKYON_DOMAIN: ${HALKYON_DOMAIN:?no HALKYON_DOMAIN in .env}
+      ACCOUNT_SITE: ${HALKYON_ACCOUNT_DOMAIN:-}
+    volumes:
+      - ./caddy/halkyon.caddy:/etc/caddy/sites/halkyon.caddy:ro
+
+volumes:
+  # Its name since the curator ran beside halkyond: some gigabytes made already.
+  halkyon_dictionaries:
+  repositories:

@@ -1,0 +1,11 @@
+### Who made what a dictionary is drawn from, under which licence.
+class: DictionaryCredit
+fields:
+  ### What it is (`JMdict`).
+  name: String
+  ### Who made it.
+  by: String
+  ### Its licence, an SPDX identifier.
+  license: String
+  ### Where it is described.
+  url: String

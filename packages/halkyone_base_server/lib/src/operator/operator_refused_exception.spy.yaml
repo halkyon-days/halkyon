@@ -1,0 +1,5 @@
+### An operator's call was refused; nothing changed.
+exception: OperatorRefusedException
+fields:
+  ### Why it was refused.
+  reason: OperatorRefusal

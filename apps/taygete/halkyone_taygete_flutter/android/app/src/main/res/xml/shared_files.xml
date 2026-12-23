@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Taygete shares through its FileProvider (ADR 0030, D45): the route
+     file it writes for the share sheet, and nothing else of its cache. -->
+<paths>
+    <cache-path name="shared" path="shared/"/>
+</paths>

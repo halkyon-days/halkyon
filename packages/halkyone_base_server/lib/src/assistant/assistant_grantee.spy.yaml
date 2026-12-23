@@ -1,0 +1,16 @@
+### A person granted assistants, as the operator sees them (Halkyon Learn's
+### ADR 0021, D58): which, their budget, and what they used of it.
+class: AssistantGrantee
+fields:
+  ### The person's account.
+  account: UuidValue
+  ### Their handle; null for an account without one.
+  handle: String?
+  ### Their assistants, in the operator's order (those set no more last).
+  assistants: List<AssistantGranted>
+  ### Their budget; every limit null for none.
+  budget: AssistantLimits
+  ### What this UTC day used so far.
+  usedToday: AssistantUse
+  ### What this UTC month used so far.
+  usedThisMonth: AssistantUse

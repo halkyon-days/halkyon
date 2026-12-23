@@ -1,0 +1,10 @@
+### An assistant refused a question, or failed on it.
+exception: AssistantRefusedException
+fields:
+  ### Why.
+  refusal: AssistantRefusal
+  ### When the limit reached resets (UTC midnight, or the first of next
+  ### month); only for [AssistantRefusal.limitReached].
+  resetsAt: DateTime?
+  ### How long the provider asks to wait, in seconds, where it says.
+  retryAfterSeconds: int?

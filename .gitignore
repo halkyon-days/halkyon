@@ -1,0 +1,49 @@
+# Files and directories created by pub
+.dart_tool/
+.packages
+
+# Flutter's build output. `flutter pub get` at the workspace root writes
+# build/.last_build_id here while it generates the app's localizations
+# (`generate: true`); the packages ignore their own build/.
+/build/
+
+# Pubspec overrides
+pubspec_overrides.yaml
+
+# Agents
+.dart_skills/
+.agents/
+.claude/
+.gemini/
+.cursor/
+.vscode/mcp.json
+.codex/
+.mcp.json
+
+# The Serverpod deploy's secrets and files from before the kit (ADR 0080), still ignored
+# where a checkout holds them
+deploy/.env
+deploy/assistants.env
+# A sidecar's files on the server, such as Jellyfin's configuration and media
+deploy/jellyfin/
+# Jellyfin at home's own (ADR 0032): the tunnel's key, Jellyfin's files, the media's path
+deploy/home-jellyfin/.env
+deploy/home-jellyfin/wireguard/
+deploy/home-jellyfin/jellyfin/
+deploy/languagetool/
+# BRouter's segments, the map's tiles and Photon's database (Taygete's ADR 0030, D44,
+# D50), downloaded on
+# an instance
+deploy/brouter/segments/
+deploy/maps/tiles/
+deploy/photon/data/
+# Dictionary files an instance loads: made by halkyone_halkyon_curator, not kept in git.
+deploy/dictionaries/*.jsonl
+deploy/dictionaries/*.jsonl.gz
+deploy/dictionaries/.conversion
+
+# Snaps built by `snapcraft pack` in the repository root.
+/*.snap
+
+# The passkey page's script beside each server, compiled by tool/passkey_page.dart
+apps/*/*_server/web/passkey/page.js

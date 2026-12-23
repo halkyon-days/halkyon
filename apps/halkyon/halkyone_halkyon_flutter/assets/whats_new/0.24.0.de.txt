@@ -1,0 +1,6 @@
+- Sprachmodus: sprich mit dem Assistenten, hin und her.
+- + im Assistenten öffnet Kamera, Fotos und Dateien und zeigt, was mitgeht.
+- Das Feld des Assistenten reicht über den Bildschirm, seine Knöpfe bleiben, wo sie sind.
+- Ein Lernset wird unter Bearbeiten privat; das Schloss daneben zeigt es nur.
+- Erklärungen warten hinter einem Fragezeichen neben ihrem Titel.
+- Der Schlüssel für die Authenticator-App lässt sich kopieren, Codes haben sechs Ziffern.

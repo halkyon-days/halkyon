@@ -1,0 +1,27 @@
+### A person's membership of a shared space (ADR 0044, D2), with their
+### role; the sync engine's grant is kept in step with it. Exactly one
+### member of a space is its Owner, which the module's code holds to.
+class: SharedSpaceMember
+serverOnly: true
+table: shared_space_member
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  sharedSpaceId: UuidValue, relation(parent=shared_space, onDelete=Cascade)
+  ### The person: the register's account ID (ADR 0016).
+  authUserId: UuidValue
+  role: SharedSpaceRole
+  ### When they joined, which decides who takes ownership on (D11).
+  joinedAt: DateTime
+  ### Who made them a member (D40): whoever invited them by handle; null
+  ### where they joined by themselves, by a link or a mailed invitation, or
+  ### made the space.
+  addedBy: UuidValue?
+  ### Whether they haven't seen the space since someone else made them a
+  ### member (D40): the Inbox lists it, and the library marks it New.
+  isNew: bool, default=false
+indexes:
+  shared_space_member_space_person_idx:
+    fields: sharedSpaceId, authUserId
+    unique: true
+  shared_space_member_person_idx:
+    fields: authUserId

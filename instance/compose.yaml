@@ -1,0 +1,91 @@
+# The instance's shared part (ADR 0057, D2): Caddy in front, one PostgreSQL holding a
+# database per app, and the one-shot step making each enabled app's database and role.
+# Each app and sidecar is a file of its own beside this one, chosen in .env's
+# COMPOSE_FILE; the images come from images.env, which ./update.sh writes from the
+# signed releases. Run everything through ./compose, which reads both.
+
+name: halkyone
+
+x-logging: &logging
+  # Docker's own, rotated: 3 files of 10 MB a container.
+  driver: local
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # certificates: must survive restarts (rate limits)
+      - caddy_config:/config
+    networks:
+      edge:
+        # Fixed, as the servers trust its forwarded addresses (TRUSTED_PROXIES).
+        ipv4_address: 172.30.81.2
+        ipv6_address: fd4a:6c6b:7e81::2
+    logging: *logging
+
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    # The servers' sessions are UTC anyway; this makes the database's default UTC too.
+    command: ["postgres", "-c", "timezone=UTC", "-c", "log_timezone=UTC"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ./setup.sh, no POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    logging: *logging
+
+  # Makes each enabled app's role and database where missing, and sets the role's
+  # password to .env's (ADR 0057, D2a): each app's file hands it its password. Runs before
+  # every migration, so an app switched on later just works.
+  databases:
+    image: postgres:16
+    restart: "no"
+    entrypoint: ["sh", "/databases.sh"]
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?run ./setup.sh, no POSTGRES_PASSWORD in .env}
+    volumes:
+      - ./databases.sh:/databases.sh:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging: *logging
+
+networks:
+  edge:
+    name: halkyone-edge
+    # IPv6 too, so Docker hands a visitor's IPv6 connection to Caddy as it is, not through
+    # its userland proxy as the network's gateway (Docker 27 or later, ip6tables on). Should
+    # these private ranges collide with the host's own, change them here and the
+    # addresses of Caddy and TRUSTED_PROXIES with them.
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: 172.30.81.0/24
+          gateway: 172.30.81.1
+          # Containers without a fixed address get one from the upper half, so Caddy's
+          # and the sidecars' below stay free.
+          ip_range: 172.30.81.128/25
+        - subnet: fd4a:6c6b:7e81::/64
+          gateway: fd4a:6c6b:7e81::1
+          ip_range: fd4a:6c6b:7e81::8000:0/97
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:

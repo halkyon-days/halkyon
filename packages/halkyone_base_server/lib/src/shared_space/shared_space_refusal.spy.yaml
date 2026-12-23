@@ -1,0 +1,27 @@
+### Why a call about a shared space was refused (ADR 0044); nothing changed.
+enum: SharedSpaceRefusal
+serialized: byName
+values:
+  ### The host keeps no shared spaces.
+  - unavailable
+  ### Only the Owner does that (or a member who may invite, inviting).
+  - notAllowed
+  ### No account has that handle.
+  - noSuchHandle
+  ### They are a member or invited already.
+  - alreadyMember
+  ### The Owner's role passes only by handing the space on.
+  - ownerRole
+  ### Not on oneself: the Owner hands on or leaves instead.
+  - self
+  ### The Owner leaves only naming who takes the space on.
+  - nextOwnerNeeded
+  ### The only member doesn't leave: they delete the space.
+  - lastMember
+  ### Invitations by mail name who invites by their handle: the caller has
+  ### none.
+  - handleNeeded
+  ### The code proved another address than the one invited (D37).
+  - otherAddress
+  ### An agent owns no shared space: it creates none and is handed none (D45).
+  - agentOwner

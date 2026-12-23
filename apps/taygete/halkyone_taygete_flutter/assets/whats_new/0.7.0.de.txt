@@ -1,0 +1,7 @@
+- Du meldest dich mit E-Mail-Adresse, Passwort und Authenticator-App an; SimpleLogin entfällt.
+- Halkyon Train heißt jetzt Taygete, eine neue App neben der alten.
+- Änderungen deiner anderen Geräte erscheinen binnen Sekunden; auf Android synchronisiert die App über UnifiedPush auch geschlossen.
+- Rückgängig bleibt sechs Sekunden.
+- Tippst du auf den offenen Tab, geht es nach oben.
+- Nach dem Zoomen bleibt die Karte nicht mehr fleckig dunkel.
+- Im WLAN geht der Mobile-Daten-Hinweis sofort weg.

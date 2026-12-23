@@ -1,0 +1,32 @@
+# Jellyfin (jellyfin.yaml), for Halkyon's suggestions: its own sign-in, no sign-up or
+# account changes from outside; the web app may ask it.
+{$JELLYFIN_DOMAIN} {
+
+
+
+
+
+	@userChanges {
+		method POST PUT DELETE
+		path /Users/* /UserImage /UserImage/*
+		not path /Users/AuthenticateByName /Users/AuthenticateWithQuickConnect
+	}
+	respond @userChanges 403
+	respond /Startup/* 403
+
+
+
+
+
+
+
+	header Cross-Origin-Resource-Policy cross-origin
+	@webApp expression `{http.request.header.Origin} == "{$HALKYON_WEB_ORIGIN}" && "{$HALKYON_WEB_ORIGIN}" != ""`
+	header @webApp {
+		defer
+		Access-Control-Allow-Origin "{$HALKYON_WEB_ORIGIN}"
+		Vary Origin
+	}
+
+	reverse_proxy jellyfin:8096
+}

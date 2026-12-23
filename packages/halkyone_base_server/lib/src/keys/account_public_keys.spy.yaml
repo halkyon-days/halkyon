@@ -1,0 +1,9 @@
+### An account's public keys as the register keeps them (ADR 0017): X25519's,
+### which data keys are sealed to, and Ed25519's, which its signatures check
+### against. What others seal shared keys to and check them by (Halkyon's ADR
+### 0044, D3 and D18).
+class: AccountPublicKeys
+serverOnly: true
+fields:
+  encryption: ByteData
+  signing: ByteData

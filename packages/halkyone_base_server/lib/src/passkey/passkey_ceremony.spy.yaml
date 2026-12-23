@@ -1,0 +1,18 @@
+### A step a device began with a passkey and must finish within five minutes,
+### once (ADR 0077): signing in, naming no account, or making a passkey for
+### the signed-in account.
+class: PasskeyCeremony
+serverOnly: true
+table: passkey_ceremony
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  ### The account a passkey is made for; null for a sign-in.
+  authUserId: UuidValue?
+  ### The host it was begun on, the only one it is finished on.
+  relyingParty: String
+  ### What the passkey signs: 32 random bytes.
+  challenge: ByteData
+  createdAt: DateTime
+indexes:
+  passkey_ceremony_created_idx:
+    fields: createdAt

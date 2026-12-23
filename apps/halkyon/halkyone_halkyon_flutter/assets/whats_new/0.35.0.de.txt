@@ -1,0 +1,7 @@
+- Mein Fortschritt: Woche, Monat oder Jahr im Vergleich; das Profil zeigt zuerst deine Serie.
+- Startseite in zwei Spalten am großen Bildschirm, am Handy bearbeitbar.
+- Agenten-Entwürfe als Baum mit Häkchen; Vorschläge öffnen sich im Lernset.
+- Entdecken: Version wählen; Veröffentlichungen tragen Tags.
+- Tasten: Leertaste, 1–4, Strg+K, Strg+J.
+- Jellyfin: eine Kachel, Bücher für neue Lernsets, fehlende PDFs.
+- Aufgeräumte Lerneinstellungen, leichtes Ticken, kein Einfrieren bei Korrekturen.

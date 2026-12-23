@@ -1,0 +1,29 @@
+name: halkyone_passkey_page
+description: >-
+  The instance's passkey page for the apps on Linux (Halkyon's ADR 0077, D6,
+  D11): it asks the browser's passkeys what the app hands it and hands the
+  answer back to the app's loopback port, sealed to the app. Compiled to
+  JavaScript (tool/passkey_page.dart) and served by the apps' servers; its framing is
+  the app's too.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  # HMAC-SHA-256, which HKDF is made of.
+  crypto: ^3.0.7
+  # X25519 and XChaCha20-Poly1305 in pure Dart, for the browser, where
+  # libsodium isn't (the app opens with libsodium). Pinned exactly: what keeps
+  # secrets must never move by accident.
+  cryptography: 2.9.0
+  # The browser's API (WebAuthn, the page, the form).
+  web: ^1.1.0
+
+# The seal is held to the app's libsodium in halkyone_app's tests
+# (test/passkey/page_seal_test.dart), which has both: the page's image builds
+# this package alone.
+dev_dependencies:
+  test: ^1.31.1

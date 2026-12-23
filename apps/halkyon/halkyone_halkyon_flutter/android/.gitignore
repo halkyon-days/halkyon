@@ -1,0 +1,19 @@
+gradle-wrapper.jar
+/.gradle
+/captures/
+# Gradle's own build output, e.g. its problems report.
+/build/
+/gradlew
+/gradlew.bat
+/local.properties
+GeneratedPluginRegistrant.java
+.cxx/
+
+# Remember to never publicly share your keystore.
+# See https://flutter.dev/to/reference-keystore
+key.properties
+**/*.keystore
+**/*.jks
+
+# The Kotlin compiler daemon's sessions.
+.kotlin/

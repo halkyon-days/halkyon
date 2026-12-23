@@ -1,0 +1,22 @@
+### What one person used of one assistant in one UTC month (Halkyon
+### Halkyon's ADR 0021, D3 and point 8): the operator sees everyone's, a
+### person their own; never what was asked.
+class: AssistantMonthFigures
+fields:
+  ### The person's account.
+  account: UuidValue
+  ### Their handle; null for an account without one, or in a person's own.
+  handle: String?
+  ### The assistant's ID.
+  assistant: String
+  ### The month, at midnight UTC of its first day.
+  month: DateTime
+  ### The requests forwarded.
+  requests: int
+  ### The input tokens counted.
+  inputTokens: int
+  ### The output tokens counted.
+  outputTokens: int
+  ### What they cost, in millionths of the currency; 0 for an assistant
+  ### without prices.
+  costMicros: int

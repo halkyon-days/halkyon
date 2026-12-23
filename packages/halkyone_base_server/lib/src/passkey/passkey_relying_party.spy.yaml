@@ -1,0 +1,13 @@
+### The server of the instance a passkey answers (ADR 0077, D10): the host
+### the device addressed and the origins its app answers from, which that
+### server tells the register with every call.
+class: PasskeyRelyingParty
+serverOnly: true
+fields:
+  ### The host, which passkeys are bound to.
+  id: String
+  ### The app's name, which the device shows.
+  name: String
+  ### The origins taken: the instance's own, its web app's and its Android
+  ### app's.
+  origins: List<String>

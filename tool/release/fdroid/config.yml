@@ -1,0 +1,29 @@
+# The F-Droid repository at https://halkyon.app/fdroid/repo, for all of
+# Halkyon's apps, kept by
+# tool/fdroid_repo.sh: this folder is copied into the repository's working
+# folder (outside Git) before every update. Nothing secret is in here: the index
+# key's path and password come from the environment.
+repo_url: https://halkyon.app/fdroid/repo
+archive_url: https://halkyon.app/fdroid/archive
+repo_name: Halkyon
+repo_description: >-
+  Halkyon's apps, signed by their maintainer: the same APKs as on
+  code.halkyon.app.
+archive_name: Halkyon (archive)
+archive_description: >-
+  Older versions of Halkyon's apps.
+# The kingfisher, Halkyon's emblem, on a white tile with rounded corners (the snap's
+# icon until Learn's became the graduation cap, ADR 0031, D3): the repository is all
+# of Halkyon's apps', not Learn's.
+repo_icon: halkyon.png
+archive_icon: halkyon.png
+# The newest three versions of each app stay in the repository, older ones move
+# to the archive.
+archive_older: 3
+
+keystore: $HALKYON_FDROID_KEYSTORE
+repo_keyalias: halkyon-fdroid
+# A PKCS #12 keystore has one password, for the store and its key.
+keystorepass: {env: HALKYON_FDROID_KEYSTORE_PASSWORD}
+keypass: {env: HALKYON_FDROID_KEYSTORE_PASSWORD}
+keydname: CN=Halkyon, O=Halkyon

@@ -1,0 +1,139 @@
+name: halkyone_myrmex_flutter
+description: Myrmex, the app.
+publish_to: none
+
+# <version>+<build>: the build rises with every release, and the instance asks apps below
+# its minimum build to update (halkyone_base's instance basics).
+version: 0.16.0+17
+
+environment:
+  sdk: '^3.13.0'
+  flutter: '^3.44.4'
+
+resolution: workspace
+
+dependencies:
+  # A project's export as a .zip, read back by its import (ADR 0052, D17),
+  # as Halkyon's archive.
+  archive: ^4.0.7
+  # The chime of a task done on a desktop (decided 10 Nov 2026), as Learn's
+  # sounds: GStreamer on Linux.
+  audioplayers: ^6.8.1
+  clock: ^1.1.3
+  crypto: ^3.0.7
+  # Reactions on comments (ADR 0033, D36): every emoji, searched, recents on
+  # the device.
+  emoji_picker_flutter: ^4.5.4
+  equatable: ^3.0.0
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  # Tasks' reminders, scheduled with the system on the device (ADR 0033, D5):
+  # the instance reads no task, so it can't remind of one.
+  flutter_local_notifications: ^22.3.3
+  # A task's location picked on a map (ADR 0033, D32), as Taygete's maps: the
+  # map widget, OpenFreeMap's vector tiles and their coordinates.
+  flutter_map: ^8.3.2
+  # The tabs, each with its own stack of screens, and Settings over them
+  # (ADR 0033, D1), as Learn's and Taygete's.
+  go_router: ^18.0.2
+  # What every Halkyon app is built around (a shared package): the instances a
+  # device keeps accounts on, signing in through halkyone_base, each person's
+  # dependencies opened and closed, with texts of its own.
+  halkyone_app:
+    path: ../../../packages/halkyone_app
+  # Primitives every Halkyon package shares: `CoalescingRunner`.
+  halkyone_core:
+    path: ../../../packages/halkyone_core
+  # Comments and descriptions as rich text (ADR 0033, D38).
+  halkyone_editor:
+    path: ../../../packages/halkyone_editor
+  halkyone_myrmex_client:
+    path: ../halkyone_myrmex_client
+  # Halkyon's look, shared by its apps (a shared package): the theme, the bundled
+  # Noto Sans and the widgets every screen is built of.
+  halkyone_ui:
+    path: ../../../packages/halkyone_ui
+  # Calendars' feeds fetched by the device (ADR 0033, D39).
+  http: ^1.6.0
+  # gen-l10n's output imports it.
+  intl: ^0.20.3
+  latlong2: ^0.10.1
+  lucide_icons_flutter: ^3.1.20
+  material_ui: ^1.5.0
+  # This build's version and number, for Settings' foot and what's new.
+  package_info_plus: ^10.2.2
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  rrule: ^0.2.18
+  serverpod_auth_core_flutter: 4.2.0
+  serverpod_flutter: 4.2.0
+  serverpod_offline_sync_client: 4.2.0
+  # The instant a reminder is scheduled at, as flutter_local_notifications
+  # takes it (in UTC).
+  timezone: ^0.11.2
+  url_launcher: ^6.3.2
+  # Pinned as Taygete's: the 9 line is beta, the only one for flutter_map 8.
+  vector_map_tiles: 9.0.0-beta.13
+  # The browser's notifications, for reminders in a browser (Halkyon's ADR
+  # 0046, D6).
+  web: ^1.1.0
+
+dev_dependencies:
+  # Reminders' timers in a browser, on a clock of the test's.
+  fake_async: ^1.3.3
+  flutter_driver:
+    sdk: flutter
+  # Writes the app's icons for every platform from assets/icon/myrmex_icon.png,
+  # run through the repository's tool/app_icons.py (see the section below).
+  flutter_launcher_icons: ^0.14.4
+  flutter_test:
+    sdk: flutter
+  test: any
+  vector_tile_renderer: ^6.1.0
+flutter:
+  # Generates AppLocalizations from lib/l10n (see l10n.yaml).
+  generate: true
+  # Material's icon font, which Material's widgets ask for: without it every
+  # build and test run warns, and Material's icons would draw as boxes.
+  uses-material-design: true
+
+  assets:
+    # The instance the build names, unless --dart-define=SERVER_URL=… does
+    # (halkyone_app's builtInServerUrl).
+    - assets/config.json
+    # What each release changed, one file a release and language
+    # (<version>.<language>.txt), drafted by tool/release.dart and edited
+    # (Taygete's ADR 0030, D61): halkyone_app's What's new shows them.
+    - assets/whats_new/
+    # The chime of a task done on a desktop, Todo's own, synthesized by
+    # ../tool/completion_sound.dart.
+    - assets/sounds/task_done.wav
+    # The app's icon, the ant as its designer cropped it (ADR 0031, D16), and the
+    # whole ant for the launch screen (the repository's tool/app_icons.py writes both).
+    - assets/icon/myrmex_icon.png
+    - assets/icon/myrmex_ant.png
+
+# The app's icons, written by the repository's tool/app_icons.py: it prepares the
+# rounded images in build/icons/ first, then runs `dart run flutter_launcher_icons`.
+# Android: the adaptive icon, on white, for the launcher to cut to its shape, and the
+# square one older Androids show. iOS: without its alpha channel, on white. macOS and
+# Windows: the rounded tile.
+flutter_launcher_icons:
+  image_path: "assets/icon/myrmex_icon.png"
+  android: true
+  adaptive_icon_background: "#ffffff"
+  adaptive_icon_foreground: "assets/icon/myrmex_icon.png"
+  adaptive_icon_monochrome: "build/icons/monochrome.png"
+  ios: true
+  remove_alpha_ios: true
+  background_color_ios: "#ffffff"
+  image_path_ios_dark_transparent: "build/icons/ios_dark.png"
+  image_path_ios_tinted_grayscale: "build/icons/ios_tinted.png"
+  macos:
+    generate: true
+    image_path: "build/icons/macos.png"
+  windows:
+    generate: true
+    image_path: "build/icons/rounded.png"
+    icon_size: 256

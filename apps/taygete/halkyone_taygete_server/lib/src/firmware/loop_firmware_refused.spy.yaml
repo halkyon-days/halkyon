@@ -1,0 +1,9 @@
+### Why the instance relays no firmware (ADR 0030, D40): `off` where its
+### operator turned relaying off, `invalid` for a band's figures it doesn't
+### take, `unknown` for a file it wasn't told of (or no longer holds),
+### `unreachable` where Polar's service didn't answer or answered with
+### something else than an update, `tooOften` beyond 10 checks and
+### downloads a minute for a person (D55).
+exception: LoopFirmwareRefused
+fields:
+  reason: String

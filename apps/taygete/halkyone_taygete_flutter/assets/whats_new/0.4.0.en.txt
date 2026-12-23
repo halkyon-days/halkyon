@@ -1,0 +1,7 @@
+- A recording follows its GPS again on phones where it kept waiting for GPS.
+- Auto-pause on foot goes by GPS speed where the phone counts no steps.
+- After a minute without GPS, recording asks whether location is on and precise.
+- The map is dark in a dark theme.
+- A workout's page meets the bar square, which names the activity.
+- A day's skin temperature no longer runs backwards, and its heart rate no longer drops.
+- Settings: choose the appearance and language.

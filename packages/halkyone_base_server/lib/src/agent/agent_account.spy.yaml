@@ -1,0 +1,26 @@
+### An agent (Halkyon's ADR 0044, D6, D45): an account of the register that
+### its owner made from their Profile, signing in with a token alone
+### (`agent_token`), never a password. Its public keys are its own, set by
+### the agent once where it runs; it has no others.
+class: AgentAccount
+serverOnly: true
+table: agent_account
+fields:
+  ### The agent's account: its AuthUser's id.
+  agentId: UuidValue
+  ### The person who made it, and whose it is.
+  ownerId: UuidValue
+  ### What its owner called it.
+  name: String
+  createdAt: DateTime
+  ### X25519's public key, which shared keys are sealed to; null until the
+  ### agent set its keys.
+  encryptionPublicKey: ByteData?
+  ### Ed25519's public key, which its signatures check against.
+  signingPublicKey: ByteData?
+indexes:
+  agent_account_agent_idx:
+    fields: agentId
+    unique: true
+  agent_account_owner_idx:
+    fields: ownerId

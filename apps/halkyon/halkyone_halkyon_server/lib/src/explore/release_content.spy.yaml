@@ -1,0 +1,11 @@
+### A release's content, to make a copy of or take into one: its files of
+### JSON by path, as the release holds them, and the files their content
+### names, each fetched on its own (`ExploreEndpoint.file`).
+class: ReleaseContent
+fields:
+  publicId: UuidValue
+  version: int
+  ### Every JSON file of the release (`studyset.json`, `cards/<id>.json`, …).
+  items: List<ReleaseItem>
+  ### The files the content names, by SHA-256: `files.json` describes them.
+  files: List<String>

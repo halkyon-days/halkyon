@@ -1,0 +1,19 @@
+### A comment on a task (ADR 0033, D36): its task, its text and when it was
+### written, in its sealed payload (D5); the instance sees that it exists,
+### its size and when it changed, not which task it belongs to. Changed
+### when edited, the last writer winning. Synced.
+class: TaskComment
+table: task_comment
+database: sync
+fields:
+  ### The key it is sealed with (ADR 0002's envelope); never null in Todo,
+  ### where everything is sealed.
+  keyId: String?
+  ### The content, sealed: UTF-8 JSON with a `schemaVersion` once opened.
+  payload: ByteData
+  ### The sealing's nonce (ADR 0002's envelope).
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see content_key).
+  task_comment_space_idx:
+    fields: spaceId

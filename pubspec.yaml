@@ -1,0 +1,130 @@
+# The Halkyon project: every app and the packages they share, one pub workspace.
+#
+# `_` is the conventional name of a pub workspace's root, which is never published or
+# imported, so the naming lint doesn't apply to it.
+name: _ # ignore: package_names
+publish_to: none
+
+environment:
+  sdk: '^3.13.0'
+
+# Every package of every Halkyon app and the packages they share (ADR 0015): one
+# resolution, one lockfile, one version of each dependency across the apps.
+workspace:
+  - apps/halkyon/halkyone_halkyon_agent
+  - apps/halkyon/halkyone_halkyon_companion
+  - apps/halkyon/halkyone_halkyon_client
+  - apps/halkyon/halkyone_halkyon_core
+  - apps/halkyon/halkyone_halkyon_server
+  - apps/halkyon/halkyone_halkyon_flutter
+  - apps/halkyon/halkyone_halkyon_curator
+  - apps/enhydra/halkyone_enhydra_client
+  - apps/enhydra/halkyone_enhydra_server
+  - apps/enhydra/halkyone_enhydra_flutter
+  - apps/myrmex/halkyone_myrmex_client
+  - apps/myrmex/halkyone_myrmex_server
+  - apps/myrmex/halkyone_myrmex_flutter
+  - apps/taygete/halkyone_taygete_client
+  - apps/taygete/halkyone_taygete_server
+  - apps/taygete/halkyone_taygete_flutter
+  - packages/halkyone_app
+  - packages/halkyone_base_client
+  - packages/halkyone_base_server
+  - packages/halkyone_browser
+  - packages/halkyone_content
+  - packages/halkyone_core
+  - packages/halkyone_sync_server
+  - packages/halkyone_editor
+  - packages/halkyone_interop
+  - packages/halkyone_keys
+  - packages/halkyone_llm
+  - packages/halkyone_passkey_page
+  - packages/halkyone_practice_link
+  - packages/halkyone_ui
+  - packages/halkyone_ui/example
+  - extensions/vscode
+
+dev_dependencies:
+  # The checks' own Dart SDK for the images (tool/check.dart), unzipped.
+  archive: ^4.3.0
+  # The tools' (tool/check.dart, tool/release.dart) options, and their tests (test/).
+  args: ^2.7.0
+  # The release tool's checksums, its calls to Forgejo's API, and the pubspecs it reads.
+  crypto: ^3.0.7
+  http: ^1.6.0
+  # Referenced by analysis_options.yaml in this directory.
+  leancode_lint: ^27.0.0
+  # Runs scripts across the workspace's packages (`melos:` below): `dart run melos …`.
+  melos: ^8.9.0
+  path: ^1.9.1
+  test: ^1.31.1
+  yaml: ^3.1.4
+
+dependency_overrides:
+  # Learn's flutter_launcher_icons (0.14.4, its latest, from June 2025) asks for
+  # cli_util ^0.4.1, Melos for 0.5 or later. Of cli_util it uses only the logger
+  # (`Logger.standard`, `Logger.verbose`, `Ansi`, `Progress`), the same in 0.5.2.
+  # Drop this once flutter_launcher_icons allows 0.5.
+  cli_util: ^0.5.2
+  # An Android plugin patched for Kotlin built into the Android Gradle plugin
+  # (android.builtInKotlin=true, which every app sets since 4 Nov 2026): its
+  # latest release still applies the Kotlin Gradle plugin itself, which Flutter
+  # warns will fail builds. Only android/build.gradle differs from the release
+  # (third_party/README.md); drop the override once the plugin's own release has
+  # migrated. It is appflowy_editor's (Halkyon's notes).
+  keyboard_height_plugin:
+    path: third_party/keyboard_height_plugin
+  # package_info_plus, every app's version, throws on Firefox's extension
+  # pages: its web half takes the page's origin, special-casing Chromium's
+  # chrome-extension: alone (third_party/README.md; Halkyon's ADR 0047).
+  package_info_plus:
+    path: third_party/package_info_plus
+  # vector_map_tiles, Taygete's maps: its raster mode leaves a tile dark while
+  # zooming when a load it shares with a tile gone, or one its queue gave up,
+  # is cancelled; ours loads it again for whoever still waits
+  # (third_party/README.md). Pinned at its release, 9.0.0-beta.13, as Taygete's
+  # pubspec pins it.
+  vector_map_tiles:
+    path: third_party/vector_map_tiles
+
+# Melos (https://melos.invertase.dev): its scripts run across the workspace's packages,
+# `dart run melos run <name>`, and take Melos' filters, such as
+# `--diff=origin/main --include-dependents` for only what changed since main and what
+# depends on it. tool/check.dart runs the tests through them.
+melos:
+  scripts:
+    analyze:
+      description: Analyses the whole workspace, infos fatal too, as CI does.
+      run: dart analyze --fatal-infos
+    test:dart:
+      description: The tests of the packages without Flutter (servers, curator, Halkyon's
+        core and agent, the shared Dart packages). Each server's start a PostgreSQL of
+        their own, so one package at a time. Only failures are printed, each with its
+        error, so one among thousands of passing tests is found at once.
+      exec:
+        command: dart test -r failures-only
+        concurrency: 1
+      packageFilters:
+        flutter: false
+        dirExists: test
+    test:flutter:
+      description: The tests of the Flutter packages, those needing a running server
+        left out (`flutter test -t requires-server` runs them by hand). Only
+        failures are printed, as in test:dart.
+      exec:
+        command: flutter test -x requires-server -r failures-only
+        concurrency: 1
+      packageFilters:
+        flutter: true
+        dirExists: test
+    generate:
+      description: Serverpod's code generation in every server package (the CLI on
+        the PATH, at the version CI pins).
+      exec:
+        command: serverpod --no-analytics generate
+        concurrency: 1
+      packageFilters:
+        fileExists: config/generator.yaml
+    check:
+      description: Every check a push has to pass (tool/check.dart).
+      run: dart run tool/check.dart

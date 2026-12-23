@@ -1,0 +1,17 @@
+### What the register gives a member (or itself) once a passkey's answer
+### checked (ADR 0077; ADR 0084, D15): the account, its public keys and its
+### private keys under the passkey's key. The member issues its own session.
+class: PasskeyProof
+serverOnly: true
+fields:
+  account: UuidValue
+  ### The credential that answered, in base64url.
+  credentialId: String
+  encryptionPublicKey: ByteData
+  signingPublicKey: ByteData
+  passkeyKeys: WrappedKeys
+  ### Whether the account has no confirmed authenticator any more, after a
+  ### reset: the device sets one up.
+  needsAuthenticator: bool
+  ### As the password sign-in's.
+  sessionEndedForProofsAt: DateTime?

@@ -1,0 +1,12 @@
+### What a device needs to prove the recovery phrase (ADR 0017): the
+### account's private keys wrapped under the phrase's key and its public
+### keys, which the device opens with the phrase, and a nonce it signs with
+### the phrase's own proof key, within two minutes, once. Alike for an
+### address nobody has.
+class: KeyProofChallenge
+fields:
+  challenge: UuidValue
+  nonce: ByteData
+  encryptionPublicKey: ByteData
+  signingPublicKey: ByteData
+  recoveryKeys: WrappedKeys

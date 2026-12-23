@@ -1,0 +1,127 @@
+# CI: every push of a branch, and every pull request, runs the checks of the pre-push hook
+# (tool/check.dart: every app's and shared package's) on GitHub's hosted runners. Nothing
+# is deployed from here: instances run the instance kit of the releases (instance/).
+#
+# Each run gets a fresh virtual machine of its own, so a pull request from a fork runs
+# its code nowhere it could reach anything; it gets a token that reads the repository
+# alone and none of its secrets.
+name: CI
+
+on:
+  push:
+    # Branches only, not tags: a release pushes main and then its tag, both on the same
+    # commit, which main's run checks already.
+    branches: ['**']
+  pull_request:
+  # Runs the workflow again from the web UI, e.g. to check a commit once more.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request stops the run of the older.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    # The laptop's full run took about 80 minutes with the browsers' tests (Dec 2026); a
+    # first run here downloads and builds the browsers' toolchains too. The limit only
+    # catches a hung job.
+    timeout-minutes: 180
+    env:
+      # The Flutter the app is developed with; move it together with the local one and
+      # the snaps' (the release tool and the root's tests hold them to it).
+      FLUTTER_VERSION: 3.47.8
+      # The Serverpod CLI, for the generated-code check: the servers' Serverpod version
+      # (every package pins it; the root's tests hold it to the lock); move it together
+      # with them.
+      SERVERPOD_VERSION: 4.2.0
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Flutter at its tag from its own repository, as on a developer's machine, kept
+      # between runs per version.
+      - name: Flutter's cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/sdk/flutter-${{ env.FLUTTER_VERSION }}
+          key: flutter-${{ runner.os }}-${{ env.FLUTTER_VERSION }}
+
+      - name: Flutter
+        run: |
+          sdk="$HOME/sdk/flutter-$FLUTTER_VERSION"
+          if [ ! -x "$sdk/bin/flutter" ]; then
+            rm -rf "$sdk"
+            git clone -q --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$sdk"
+          fi
+          # No usage reports to Google.
+          "$sdk/bin/flutter" config --no-analytics >/dev/null
+          "$sdk/bin/dart" --disable-analytics >/dev/null
+          echo "$sdk/bin" >> "$GITHUB_PATH"
+          "$sdk/bin/flutter" --version
+
+      # The packages the lock names, and what the checks download once and check against
+      # their hashes: the images' Dart (~/.cache/halkyon-check/), the browsers and the
+      # toolchains of sodium.js and sqlite3.wasm (~/.cache/halkyon-web/), and the
+      # embedded PostgreSQL the servers' tests start (~/.cache/serverpod/).
+      - name: Downloads' cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.pub-cache
+            ~/.cache/halkyon-check
+            ~/.cache/halkyon-web
+            ~/.cache/serverpod
+          key: downloads-${{ runner.os }}-${{ hashFiles('pubspec.lock', 'tool/src/*.dart') }}
+          restore-keys: downloads-${{ runner.os }}-
+
+      # Exactly the committed pubspec.lock, or a failure here with pub's own message:
+      # CI never resolves something else on its own.
+      #
+      # The second try works around pub's https://github.com/dart-lang/pub/issues/4912
+      # (Dart v3.13): when the cached copy of a git dependency's repository (the editor
+      # fork, pure_zstd) lacks the locked commit, the first run resolves that package
+      # without its dependencies and fails, but fetches the commit, so the second goes
+      # through. Drop it once the Dart of FLUTTER_VERSION has pub's fix (ebba0dc, pull
+      # request 4914).
+      - name: Dependencies
+        run: flutter pub get --enforce-lockfile || flutter pub get --enforce-lockfile
+
+      # The Serverpod CLI at SERVERPOD_VERSION, for the checks' generated-code step
+      # (tool/check.dart): the generated code is committed, so it has to be exactly what
+      # the generator makes of the models and endpoints, and the step refuses a CLI at
+      # another version than the lock holds Serverpod at.
+      - name: Serverpod CLI
+        run: |
+          dart install "serverpod_cli@$SERVERPOD_VERSION"
+          echo "${XDG_STATE_HOME:-$HOME/.local/state}/Dart/install/bin" >> "$GITHUB_PATH"
+
+      # The test run mode's passwords, which passwords.yaml holds on a developer's machine
+      # and which is never committed. Without them the server tests stop without a word.
+      # Throwaway and new for every run: they only guard the test database the run creates
+      # in its own checkout. Masked, so no log shows them.
+      - name: Test passwords
+        run: |
+          for name in SERVERPOD_DATABASE_PASSWORD \
+            SERVERPOD_PASSWORD_serverSideSessionKeyHashPepper \
+            SERVERPOD_PASSWORD_emailSignInPepper \
+            SERVERPOD_PASSWORD_totpKey \
+            SERVERPOD_PASSWORD_recoveryCodeKey \
+            SERVERPOD_PASSWORD_signInDecoyKey \
+            SERVERPOD_PASSWORD_serviceSecret; do
+            value=$(openssl rand -hex 32)
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+
+      # The browser tests too, in Chrome and Firefox (Halkyon's ADR 0046, D23): the
+      # browsers, sodium.js's toolchain and SQLite's are downloaded into ~/.cache/halkyon-web/,
+      # sodium.js and sqlite3.wasm built once per pin.
+      - name: Checks
+        run: dart run tool/check.dart --browsers=chrome,firefox

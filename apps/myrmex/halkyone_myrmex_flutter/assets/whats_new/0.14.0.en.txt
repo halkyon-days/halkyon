@@ -1,0 +1,6 @@
+- A task's row shows a paperclip with the number of its files.
+- Swiping away the add-task bar asks before throwing away what you typed.
+- The Share sheet shows members' pictures; an agent is invited as a Viewer.
+- Something shared with you opens fully as soon as its key arrives.
+- On mobile data, Sync now, Without files and Not now take effect on screen again.
+- Inviting someone no longer jumps, and a handle's @ sits in the field again.

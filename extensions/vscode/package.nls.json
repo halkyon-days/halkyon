@@ -1,0 +1,8 @@
+{
+  "description": "Practice coding scenarios from your Halkyon studysets in a virtual machine, checked and scheduled",
+  "view.practice": "Practice",
+  "command.pair": "Pair",
+  "command.virtualMachines": "Virtual machines",
+  "setting.multipassPath": "Where `multipass` is. Empty, it is looked for on the `PATH` and where its installer puts it.",
+  "setting.virtualMachinesKept": "How many virtual machines are kept on this computer. Past that, the one practiced in least recently is deleted when another is made, which asks first."
+}

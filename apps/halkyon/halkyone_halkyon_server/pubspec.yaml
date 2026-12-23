@@ -1,0 +1,61 @@
+name: halkyone_halkyon_server
+description: Starting point for a Serverpod server.
+# version: 1.0.0
+# homepage: https://www.example.com
+
+environment:
+  sdk: '^3.13.0'
+
+resolution: workspace
+
+dependencies:
+  clock: ^1.1.3
+  crypto: ^3.0.7
+  # What every Halkyon server has (ADR 0014): signing in, the account and its
+  # deletion, pruning, the instance's basics. A Serverpod module among the
+  # repository's shared packages.
+  halkyone_base_server:
+    path: ../../../packages/halkyone_base_server
+  # The sync engine's spaces kept in step with the module's shared spaces.
+  halkyone_sync_server:
+    path: ../../../packages/halkyone_sync_server
+  # Reads the pages profile links point to, for their rel="me" back-links.
+  html: ^0.15.6
+  # Mails email sign-in's codes over SMTP (ADR 0010).
+  mailer: ^7.2.0
+  serverpod: 4.2.0
+  serverpod_auth_idp_server: 4.2.0
+  serverpod_offline_sync_server: 4.2.0
+dev_dependencies:
+  # Time in tests that wait on timers (looking again for LanguageTool's languages).
+  fake_async: ^1.3.3
+  serverpod_test: 4.2.0
+  test: ^1.25.5
+
+serverpod:
+  # Companion Flutter apps that `serverpod start` can launch (Ctrl+R), keyed
+  # by a display alias. The default device is the web server, opening the
+  # machine's default browser when ready. All non-reserved properties are
+  # forwarded to `flutter run`. For the best IDE debugging experience, use
+  # `chrome` or a native target as the device. See the example below:
+  #
+  # Admin:
+  #   path: ../apps/admin_flutter
+  #   displayName: "Admin app"
+  #   auto_launch: true
+  #   device: chrome
+  #   target: lib/main.dart
+  #   web-hostname: 0.0.0.0
+  #   web-port: 8090
+  #   release: true
+  #   pub: false
+  #   dart-define:
+  #     API_URL=https://admin.example.com
+  #     FLAVOR=production
+  flutter_apps:
+    halkyon:
+      path: ../halkyone_halkyon_flutter
+      displayName: "Halkyon"
+      auto_launch: true
+      target: lib/driver.dart
+      device: linux

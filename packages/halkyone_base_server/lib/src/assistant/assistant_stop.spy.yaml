@@ -1,0 +1,14 @@
+### Why the model stopped.
+enum: AssistantStop
+serialized: byName
+values:
+  ### It finished its answer.
+  - end
+  ### It reached the ceiling on tokens, or the model's context.
+  - maxTokens
+  ### It calls tools, whose results the app sends in the next question.
+  - toolCalls
+  ### It declined, or the provider's filter stopped it.
+  - refused
+  ### Something else.
+  - other

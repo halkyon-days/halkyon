@@ -1,0 +1,27 @@
+### That an account's sessions ended (ADR 0017: its password changed, or was
+### reset), still to be told to a member of the instance (ADR 0016), so the
+### member ends that account's sessions there too: kept by the register until
+### the member confirms, and tried again hourly.
+class: SessionsEndedNotice
+serverOnly: true
+table: sessions_ended_notice
+fields:
+  ### The account: the person's ID in every service.
+  account: UuidValue
+  ### The member's web server, as the register's configuration names it.
+  member: String
+  ### The sessions created before this moment end, in UTC; those signed in
+  ### since stay.
+  endedBefore: DateTime
+  ### The session that stays all the same (the one that changed the
+  ### password); null for none. A session's ID is unique across the
+  ### instance's services, so it names one on one member at most.
+  keepSession: UuidValue?
+  ### How often telling the member has failed so far.
+  attempts: int
+  ### When it was last tried, in UTC; null before the first try.
+  lastAttemptAt: DateTime?
+indexes:
+  sessions_ended_notice_idx:
+    fields: account, member
+    unique: true

@@ -1,0 +1,4 @@
+- Choose how much an assistant thinks, and find the assistants by provider.
+- One budget for all your assistants, instead of one each.
+- Operators grant assistants to several people at once, each with one budget.
+- Spell checking comes back by itself a minute after LanguageTool didn't answer.

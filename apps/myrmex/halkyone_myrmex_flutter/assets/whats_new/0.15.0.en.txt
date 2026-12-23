@@ -1,0 +1,5 @@
+- Your data now lives on the new backend: sign up with a recovery phrase, then import the export you made before the update.
+- Myrmex has its own icon now: the ant it is named after.
+- Turn blocks into headings, lists or code, move or duplicate them with Notion's keys, or with + and ⠿ beside them.
+- Settings' Sync card follows the sync as it goes.
+- In Profile, tap your handle to learn what it is, long-press to copy it.

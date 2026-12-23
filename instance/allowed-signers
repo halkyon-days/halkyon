@@ -1,0 +1,5 @@
+# The keys whose signatures ./update.sh accepts on a release's SHA256SUMS: OpenPGP
+# primary key fingerprints, one a line, each one's public key in release-keys.asc. The
+# same keys sign main's commits and the releases' tags, which the repository's pre-push
+# hook (tool/check_signatures.sh) and its release tool check against this file.
+B172B9ED76A32EBCABA24A9F07F6FCF405488B64

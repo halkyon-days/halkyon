@@ -1,0 +1,74 @@
+# Myrmex's server (ADR 0057, D2): COMPOSE_FILE=compose.yaml:myrmex.yaml:…
+
+x-logging: &logging
+  driver: local
+  options:
+    max-size: 10m
+    max-file: "3"
+
+x-myrmex-environment: &myrmex-environment
+  SERVERPOD_DATABASE_HOST: postgres
+  SERVERPOD_DATABASE_NAME: myrmex
+  SERVERPOD_DATABASE_USER: myrmex
+  SERVERPOD_DATABASE_PASSWORD: ${MYRMEX_POSTGRES_PASSWORD:?run ./setup.sh, no MYRMEX_POSTGRES_PASSWORD in .env}
+  SERVERPOD_PASSWORD_serverSideSessionKeyHashPepper: ${MYRMEX_SESSION_KEY_HASH_PEPPER:?no MYRMEX_SESSION_KEY_HASH_PEPPER in .env}
+  SERVERPOD_PASSWORD_emailSignInPepper: ${MYRMEX_EMAIL_SIGN_IN_PEPPER:?no MYRMEX_EMAIL_SIGN_IN_PEPPER in .env}
+  SERVERPOD_PASSWORD_totpKey: ${MYRMEX_TOTP_KEY:?no MYRMEX_TOTP_KEY in .env}
+  SERVERPOD_PASSWORD_recoveryCodeKey: ${MYRMEX_RECOVERY_CODE_KEY:?no MYRMEX_RECOVERY_CODE_KEY in .env}
+  SERVERPOD_PASSWORD_signInDecoyKey: ${MYRMEX_SIGN_IN_DECOY_KEY:?no MYRMEX_SIGN_IN_DECOY_KEY in .env}
+  SERVERPOD_PASSWORD_pushVapidPrivateKey: ${MYRMEX_PUSH_VAPID_PRIVATE_KEY:?no MYRMEX_PUSH_VAPID_PRIVATE_KEY in .env}
+  SERVERPOD_PASSWORD_emailSmtpHost: ${EMAIL_SMTP_HOST:-}
+  SERVERPOD_PASSWORD_emailSmtpPort: ${EMAIL_SMTP_PORT:-}
+  SERVERPOD_PASSWORD_emailSmtpUser: ${EMAIL_SMTP_USER:-}
+  SERVERPOD_PASSWORD_emailSmtpPassword: ${EMAIL_SMTP_PASSWORD:-}
+  SERVERPOD_PASSWORD_emailFrom: ${MYRMEX_EMAIL_FROM:-${EMAIL_FROM:-}}
+  SERVERPOD_API_SERVER_PUBLIC_HOST: ${MYRMEX_DOMAIN:?no MYRMEX_DOMAIN in .env}
+  SERVERPOD_WEB_SERVER_PUBLIC_HOST: ${MYRMEX_DOMAIN:?no MYRMEX_DOMAIN in .env}
+  SIGN_UP: ${MYRMEX_SIGN_UP:-${SIGN_UP:-}}
+  ACCOUNT_DOMAIN: ${MYRMEX_ACCOUNT_DOMAIN:-}
+  PUSH_DISTRIBUTORS: ${PUSH_DISTRIBUTORS:-}
+  TRUSTED_PROXIES: 172.30.81.2 fd4a:6c6b:7e81::2
+  SOURCE_URL: ${SOURCE_URL:-}
+  DATA_LOCATION: ${DATA_LOCATION:-}
+  BACKUP_LOCATION: ${BACKUP_LOCATION:-}
+  WEATHER: ${MYRMEX_WEATHER:-${WEATHER:-}}
+  OPEN_METEO_API_KEY: ${OPEN_METEO_API_KEY:-}
+
+services:
+  myrmex-server:
+    image: ${MYRMEX_SERVER_IMAGE:?run ./update.sh, no MYRMEX_SERVER_IMAGE in images.env}
+    restart: unless-stopped
+    environment:
+      <<: *myrmex-environment
+    networks:
+      - default
+      - edge
+    depends_on:
+      myrmex-migrate:
+        condition: service_completed_successfully
+    logging: *logging
+
+  # Applies the migrations of the pinned image and exits (ADR 0057, D5); the server
+  # starts only once it succeeded, so a failing one stops the update while the old
+  # server keeps serving.
+  myrmex-migrate:
+    image: ${MYRMEX_SERVER_IMAGE:?run ./update.sh, no MYRMEX_SERVER_IMAGE in images.env}
+    restart: "no"
+    command: ["--apply-migrations"]
+    environment:
+      <<: *myrmex-environment
+      role: maintenance
+    depends_on:
+      databases:
+        condition: service_completed_successfully
+    logging: *logging
+
+  databases:
+    environment:
+      MYRMEX_PASSWORD: ${MYRMEX_POSTGRES_PASSWORD:?run ./setup.sh, no MYRMEX_POSTGRES_PASSWORD in .env}
+
+  caddy:
+    environment:
+      MYRMEX_DOMAIN: ${MYRMEX_DOMAIN:?no MYRMEX_DOMAIN in .env}
+    volumes:
+      - ./caddy/myrmex.caddy:/etc/caddy/sites/myrmex.caddy:ro

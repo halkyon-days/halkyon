@@ -1,0 +1,3 @@
+- In den Einstellungen lassen sich Karten und Notizen in OpenDyslexic oder Atkinson Hyperlegible anzeigen, und mit mehr Abstand zwischen Buchstaben, Wörtern und Zeilen.
+- In Firefox ist das Logo der App wieder ganz zu sehen.
+- Tab wandert der Reihe nach durch Seitenleiste, Bildschirm und Seitenbereich und überspringt Verborgenes.

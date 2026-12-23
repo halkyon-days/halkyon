@@ -1,0 +1,69 @@
+# Place search from the instance itself, Photon (Taygete's ADR 0030, Myrmex's ADR 0033,
+# D32), for Taygete's and Myrmex's servers: with taygete-places.yaml, myrmex-places.yaml
+# or both. The index of PHOTON_REGION (unset europe) downloaded and kept new by
+# places-data; some 8 GB of memory for Europe's (PHOTON_HEAP, PHOTON_MEMORY).
+
+x-logging: &logging
+  driver: local
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  places:
+    image: ${PLACES_IMAGE:?run ./update.sh, no PLACES_IMAGE in images.env}
+    restart: unless-stopped
+    user: "61179:61179"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,uid=61179,gid=61179
+    environment:
+      PHOTON_HEAP: ${PHOTON_HEAP:-6g}
+    volumes:
+      - places_data:/data
+    networks:
+      - places
+    mem_limit: ${PHOTON_MEMORY:-8g}
+    depends_on:
+      places-volume:
+        condition: service_completed_successfully
+    logging:
+      driver: none # what is searched says where people go
+
+  places-data:
+    image: ${PLACES_IMAGE:?run ./update.sh, no PLACES_IMAGE in images.env}
+    restart: unless-stopped
+    user: "61179:61179"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,uid=61179,gid=61179
+    command: ["/app/data.sh"]
+    environment:
+      PHOTON_REGION: ${PHOTON_REGION:-europe}
+    volumes:
+      - places_data:/data
+    networks:
+      - downloads
+    mem_limit: 256m
+    depends_on:
+      places-volume:
+        condition: service_completed_successfully
+    logging: *logging
+
+  # A new volume is root's: handed to Photon's user once, before it starts.
+  places-volume:
+    image: ${PLACES_IMAGE:?run ./update.sh, no PLACES_IMAGE in images.env}
+    restart: "no"
+    user: "0:0"
+    entrypoint: ["chown", "61179:61179", "/data"]
+    network_mode: none
+    volumes:
+      - places_data:/data
+
+networks:
+  places:
+    internal: true
+  downloads:
+
+volumes:
+  places_data:

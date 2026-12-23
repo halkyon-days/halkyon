@@ -1,0 +1,21 @@
+### A sitting the person kept (ADR 0038, D7): the practice or the timer, when
+### it started (a wall-clock time with the device's offset), how long it was
+### planned and how long was sat, all in its sealed payload; the instance sees
+### that it exists, its size and when it changed. Written once, deleted by the
+### person alone. Called a sitting, as Serverpod's `Session` is every
+### endpoint's. Synced.
+class: Sitting
+table: sitting
+database: sync
+fields:
+  ### The key it is sealed with (ADR 0002's envelope); never null in Enhydra,
+  ### where everything is sealed.
+  keyId: String?
+  ### The content, sealed: UTF-8 JSON with a `schemaVersion` once opened.
+  payload: ByteData
+  ### The sealing's nonce (ADR 0002's envelope).
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see content_key).
+  sitting_space_idx:
+    fields: spaceId

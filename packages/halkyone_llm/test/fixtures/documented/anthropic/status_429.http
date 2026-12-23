@@ -1,0 +1,5 @@
+HTTP 429
+content-type: application/json
+retry-after: 30
+
+{"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed the rate limit for your organization of 50 requests per minute."},"request_id":"req_011CSHoEeqs5C35K2UUqR7Fy"}

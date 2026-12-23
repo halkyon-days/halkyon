@@ -1,0 +1,11 @@
+### One of the account's passkeys, as its owner sees it.
+class: Passkey
+fields:
+  id: UuidValue
+  ### The password manager that keeps it, where it names a known one.
+  provider: String?
+  ### The host it signs in on.
+  host: String
+  createdAt: DateTime
+  ### When it last signed in; null until then.
+  lastUsedAt: DateTime?

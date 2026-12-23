@@ -1,0 +1,9 @@
+### One of the account's authenticators, as its owner sees them: never its
+### secret.
+class: Authenticator
+fields:
+  id: UuidValue
+  name: String
+  ### Whether a code from it was accepted; one that wasn't counts for nothing.
+  confirmed: bool
+  createdAt: DateTime

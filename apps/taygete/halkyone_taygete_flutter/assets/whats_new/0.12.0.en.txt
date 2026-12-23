@@ -1,0 +1,1 @@
+- Your data now lives on the new backend: sign up with a recovery phrase, then import the export you made before the update.

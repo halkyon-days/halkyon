@@ -1,0 +1,9 @@
+### What is around a point on the map (ADR 0033, D32): never stored by the
+### server, as a found place isn't.
+class: Nearby
+fields:
+  ### The address nearest the point, what names a pin; null where none is.
+  spot: Place?
+  ### The places to go to around it, nearest first: shops, restaurants and
+  ### the like, what a person more likely means than a house number.
+  places: List<Place>

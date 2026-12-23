@@ -1,0 +1,80 @@
+# Taygete's server (ADR 0057, D2): COMPOSE_FILE=compose.yaml:taygete.yaml:…
+
+x-logging: &logging
+  driver: local
+  options:
+    max-size: 10m
+    max-file: "3"
+
+x-taygete-environment: &taygete-environment
+  SERVERPOD_DATABASE_HOST: postgres
+  SERVERPOD_DATABASE_NAME: taygete
+  SERVERPOD_DATABASE_USER: taygete
+  SERVERPOD_DATABASE_PASSWORD: ${TAYGETE_POSTGRES_PASSWORD:?run ./setup.sh, no TAYGETE_POSTGRES_PASSWORD in .env}
+  SERVERPOD_PASSWORD_serverSideSessionKeyHashPepper: ${TAYGETE_SESSION_KEY_HASH_PEPPER:?no TAYGETE_SESSION_KEY_HASH_PEPPER in .env}
+  SERVERPOD_PASSWORD_emailSignInPepper: ${TAYGETE_EMAIL_SIGN_IN_PEPPER:?no TAYGETE_EMAIL_SIGN_IN_PEPPER in .env}
+  SERVERPOD_PASSWORD_totpKey: ${TAYGETE_TOTP_KEY:?no TAYGETE_TOTP_KEY in .env}
+  SERVERPOD_PASSWORD_recoveryCodeKey: ${TAYGETE_RECOVERY_CODE_KEY:?no TAYGETE_RECOVERY_CODE_KEY in .env}
+  SERVERPOD_PASSWORD_signInDecoyKey: ${TAYGETE_SIGN_IN_DECOY_KEY:?no TAYGETE_SIGN_IN_DECOY_KEY in .env}
+  SERVERPOD_PASSWORD_pushVapidPrivateKey: ${TAYGETE_PUSH_VAPID_PRIVATE_KEY:?no TAYGETE_PUSH_VAPID_PRIVATE_KEY in .env}
+  SERVERPOD_PASSWORD_emailSmtpHost: ${EMAIL_SMTP_HOST:-}
+  SERVERPOD_PASSWORD_emailSmtpPort: ${EMAIL_SMTP_PORT:-}
+  SERVERPOD_PASSWORD_emailSmtpUser: ${EMAIL_SMTP_USER:-}
+  SERVERPOD_PASSWORD_emailSmtpPassword: ${EMAIL_SMTP_PASSWORD:-}
+  SERVERPOD_PASSWORD_emailFrom: ${TAYGETE_EMAIL_FROM:-${EMAIL_FROM:-}}
+  SERVERPOD_API_SERVER_PUBLIC_HOST: ${TAYGETE_DOMAIN:?no TAYGETE_DOMAIN in .env}
+  SERVERPOD_WEB_SERVER_PUBLIC_HOST: ${TAYGETE_DOMAIN:?no TAYGETE_DOMAIN in .env}
+  SIGN_UP: ${TAYGETE_SIGN_UP:-${SIGN_UP:-}}
+  ACCOUNT_DOMAIN: ${TAYGETE_ACCOUNT_DOMAIN:-}
+  PUSH_DISTRIBUTORS: ${PUSH_DISTRIBUTORS:-}
+  TRUSTED_PROXIES: 172.30.81.2 fd4a:6c6b:7e81::2
+  SOURCE_URL: ${SOURCE_URL:-}
+  DATA_LOCATION: ${DATA_LOCATION:-}
+  BACKUP_LOCATION: ${BACKUP_LOCATION:-}
+  LOOP_FIRMWARE_RELAY: ${LOOP_FIRMWARE_RELAY:-}
+  WEATHER: ${TAYGETE_WEATHER:-${WEATHER:-}}
+  OPEN_METEO_API_KEY: ${OPEN_METEO_API_KEY:-}
+  MAP_STYLE_URL: ${MAP_STYLE_URL:-}
+  MAP_DARK_STYLE_URL: ${MAP_DARK_STYLE_URL:-}
+  MAP_SOURCE_NAME: ${MAP_SOURCE_NAME:-}
+  MAP_ATTRIBUTION: ${MAP_ATTRIBUTION:-}
+  MAP_ABOUT_URL: ${MAP_ABOUT_URL:-}
+
+services:
+  taygete-server:
+    image: ${TAYGETE_SERVER_IMAGE:?run ./update.sh, no TAYGETE_SERVER_IMAGE in images.env}
+    restart: unless-stopped
+    environment:
+      <<: *taygete-environment
+    networks:
+      - default
+      - edge
+    depends_on:
+      taygete-migrate:
+        condition: service_completed_successfully
+    logging: *logging
+
+  # Applies the migrations of the pinned image and exits (ADR 0057, D5); the server
+  # starts only once it succeeded, so a failing one stops the update while the old
+  # server keeps serving.
+  taygete-migrate:
+    image: ${TAYGETE_SERVER_IMAGE:?run ./update.sh, no TAYGETE_SERVER_IMAGE in images.env}
+    restart: "no"
+    command: ["--apply-migrations"]
+    environment:
+      <<: *taygete-environment
+      role: maintenance
+    depends_on:
+      databases:
+        condition: service_completed_successfully
+    logging: *logging
+
+  databases:
+    environment:
+      TAYGETE_PASSWORD: ${TAYGETE_POSTGRES_PASSWORD:?run ./setup.sh, no TAYGETE_POSTGRES_PASSWORD in .env}
+
+  caddy:
+    environment:
+      TAYGETE_DOMAIN: ${TAYGETE_DOMAIN:?no TAYGETE_DOMAIN in .env}
+    volumes:
+      - ./caddy/taygete.caddy:/etc/caddy/sites/taygete.caddy:ro

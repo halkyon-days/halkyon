@@ -1,0 +1,20 @@
+### The person's settings of Enhydra's (ADR 0038, D7, D11): one row of theirs,
+### under an ID keyed by their account, holding the bells, the screen kept on,
+### the timer's length, the favourite practices and whether the streak shows in
+### its sealed payload; the instance sees that it exists, its size and when it
+### changed. The last writer wins. Synced.
+class: EnhydraSettings
+table: meditate_settings
+database: sync
+fields:
+  ### The key it is sealed with (ADR 0002's envelope); never null in Enhydra,
+  ### where everything is sealed.
+  keyId: String?
+  ### The content, sealed: UTF-8 JSON with a `schemaVersion` once opened.
+  payload: ByteData
+  ### The sealing's nonce (ADR 0002's envelope).
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see content_key).
+  meditate_settings_space_idx:
+    fields: spaceId

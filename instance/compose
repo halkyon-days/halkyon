@@ -1,0 +1,9 @@
+#!/bin/sh
+# Docker Compose on this instance (ADR 0057, D2): .env (the apps chosen in COMPOSE_FILE,
+# the settings and secrets ./setup.sh wrote) and images.env (the images ./update.sh
+# pinned). `./compose ps`, `./compose logs -f halkyon-server`, …
+set -eu
+cd "$(dirname "$0")"
+[ -f .env ] || { echo "No .env here yet: run ./setup.sh first." >&2; exit 1; }
+[ -f images.env ] || { echo "No images.env here yet: run ./update.sh first." >&2; exit 1; }
+exec docker compose --env-file .env --env-file images.env "$@"

@@ -1,0 +1,22 @@
+### A key of a dictionary entry, one row each, for finding words as a text
+### writes them (`食べる`, `たべる`): `DictionaryEndpoint.withKeys` asks for
+### hundreds at once, which the entries' barred `searchKeys` could only
+### answer by reading the whole dictionary (1.2 s for JMdict); an index on
+### these answers at once. Written by the loader beside the entries, keys
+### with a space left out: text is looked up a word at a time.
+class: DictionaryKey
+table: dictionary_key
+fields:
+  ### The entry's source and meaning language, as on the entry.
+  source: String
+  glossLanguage: String
+  ### The key, in lower case, as the entry's `searchKeys` hold it.
+  key: String
+  ### The entry's id in its source, which with the two above finds it.
+  sourceId: String
+  ### The entry's rank, so the best entries of a key come first.
+  rank: int
+indexes:
+  # The entries with a key, in a dictionary.
+  dictionary_key_idx:
+    fields: source, glossLanguage, key

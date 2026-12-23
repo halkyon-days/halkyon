@@ -1,0 +1,25 @@
+### A practice item of a studyset (ADR 0082, D4; ADR 0084, D15): an environment, a
+### VM with a subject's tools, or a scenario, a challenge in one. Its content lives
+### in its revisions (PracticeItemRevision), as a card's does. Synced; its space owns
+### it.
+class: PracticeItem
+table: practice_item
+database: sync
+fields:
+  ### The studyset the item belongs to; the item goes with it.
+  studyset: Studyset?, relation(onDelete=Cascade, deferred)
+  ### 'environment' or 'scenario'; never changes.
+  kind: String
+  ### Where the item stands among its studyset's items of its kind: a fractional
+  ### index, last writer wins.
+  position: String
+  ### A scenario's environment, by its ID; null for an environment. Without a
+  ### relation, as a scenario may come before its environment in a sync.
+  environmentId: UuidValue?
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  practice_item_space_idx:
+    fields: spaceId
+  # A studyset's items of a kind, in order.
+  practice_item_studyset_idx:
+    fields: studysetId, kind, position

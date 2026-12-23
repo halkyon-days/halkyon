@@ -1,0 +1,24 @@
+### A step a device began and must finish within two minutes, once (ADR
+### 0017): signing in with SRP (the register's secret b and its B), or
+### proving the recovery phrase (a nonce to sign). For an address no account
+### has, a row all the same, so the answers look alike; it then names no
+### account.
+class: SignInChallenge
+serverOnly: true
+table: sign_in_challenge
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  ### The account, or null for an address nobody has.
+  authUserId: UuidValue?
+  ### What it is for.
+  purpose: SignInChallengePurpose
+  ### The keyed hash of the address it was begun for.
+  addressHash: String
+  ### SRP's b, or the nonce to sign, in hex; never sent for SRP.
+  secret: String
+  ### SRP's B, in hex; null for a nonce.
+  serverValue: String?
+  createdAt: DateTime
+indexes:
+  sign_in_challenge_created_idx:
+    fields: createdAt

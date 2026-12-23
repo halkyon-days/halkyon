@@ -1,0 +1,121 @@
+{
+  "@@locale": "en",
+  "formatAlignLeft": "Align left",
+  "formatAlignCenter": "Centre",
+  "formatAlignRight": "Align right",
+  "formatBold": "Bold",
+  "formatItalic": "Italic",
+  "formatUnderline": "Underline",
+  "formatSuperscript": "Superscript",
+  "formatSubscript": "Subscript",
+  "formatLink": "Link",
+  "linkTitle": "Link",
+  "linkText": "Text",
+  "linkAddress": "Address",
+  "linkAddressHint": "https://…",
+  "linkSave": "Save",
+  "linkRemove": "Remove link",
+  "commonCancel": "Cancel",
+  "editorInsert": "Insert",
+  "blockGroupText": "Text",
+  "blockGroupBlocks": "Blocks",
+  "blockGroupMedia": "Media",
+  "blockHeading": "Heading {level}",
+  "@blockHeading": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "blockText": "Text",
+  "@blockText": {
+    "description": "The kind of block that is a plain paragraph, in Turn into."
+  },
+  "blockActions": "Block",
+  "@blockActions": {
+    "description": "Title of the menu of a block: Turn into, Duplicate, Move up and down, Delete (Halkyon's ADR 0076)."
+  },
+  "editorHideKeyboard": "Hide the keyboard",
+  "@editorHideKeyboard": {"description": "The button at the end of a phone's format bar hiding the keyboard"},
+  "editorBackToKeyboard": "Back to the keyboard",
+  "@editorBackToKeyboard": {"description": "The same button while a list shows in the keyboard's place: closes it, bringing the keyboard back"},
+  "blockActionsTooltip": "Turn into, move or duplicate",
+  "@blockActionsTooltip": {
+    "description": "The format bar's button opening the block's menu."
+  },
+  "blockTurnInto": "Turn into",
+  "blockDuplicate": "Duplicate",
+  "blockMoveUp": "Move up",
+  "blockMoveDown": "Move down",
+  "blockDelete": "Delete",
+  "blockAddTooltip": "Click to add below\nAlt-click to add above",
+  "@blockAddTooltip": {
+    "description": "The + beside a block under the mouse, as Notion's (Halkyon's ADR 0076, D1)."
+  },
+  "blockDragTooltip": "Drag to move\nClick or Ctrl+/ for the menu",
+  "@blockDragTooltip": {
+    "description": "The ⠿ beside a block under the mouse, as Notion's."
+  },
+  "blockBulletedList": "Bulleted list",
+  "blockNumberedList": "Numbered list",
+  "blockChecklist": "Checklist",
+  "blockQuote": "Quote",
+  "blockListItem": "List item",
+  "blockChecklistItem": "To-do",
+  "editorSlashHint": "Type / to insert a block, or just start typing",
+  "blockDivider": "Divider",
+  "blockTable": "Table",
+  "blockRemove": "Remove",
+  "blockUnknown": "This part needs a newer version of the app.",
+  "formatCode": "Code",
+  "blockCode": "Code block",
+  "codeTitle": "Code",
+  "codeLanguage": "Language",
+  "codeLanguageNone": "Plain text",
+  "codeHint": "Write or paste code here",
+  "codeIndent": "Indent",
+  "codeOutdent": "Outdent",
+  "codeCopy": "Copy code",
+  "codeCopied": "Copied",
+  "codeEdit": "Edit code",
+  "codeEmpty": "An empty code block",
+  "codeLabelIn": "Code, {language}",
+  "@codeLabelIn": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "codeUseForNew": "Use {language} for new code blocks here",
+  "@codeUseForNew": {
+    "description": "Offered on the code screen once another language is chosen: new code blocks where this one is written (a studyset and its topics) start in it.",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "codeFormat": "Format (Ctrl+S saves too)",
+  "@codeFormat": {
+    "description": "The code screen's button laying the code out in its language, as Ctrl+S does before saving."
+  },
+  "codeNotFormatted": "Not formatted: {error}",
+  "@codeNotFormatted": {
+    "description": "Under the code screen's buttons when its code doesn't parse: the formatter's message, saying where.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "codeSave": "Save",
+  "codeDiscardTitle": "Discard the changes?",
+  "codeDiscard": "Discard",
+  "codeKeep": "Keep writing",
+  "editorOutline": "Contents",
+  "@editorOutline": {
+    "description": "What a screen reader names the outline of a page's headings beside its text, as Notion's (the developer's, 19 Dec 2026)."
+  }
+}

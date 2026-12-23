@@ -1,0 +1,5 @@
+### A text wasn't checked (ADR 0024).
+exception: GrammarRefusedException
+fields:
+  ### Why.
+  reason: GrammarRefusal

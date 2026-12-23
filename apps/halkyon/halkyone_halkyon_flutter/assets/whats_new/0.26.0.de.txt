@@ -1,0 +1,6 @@
+- Die Navigationsleiste sitzt wieder unten; ein Tabwechsel schickt eine sanfte Welle darüber.
+- Beim Lernen kommt die nächste Karte, sobald du bewertest.
+- Lernsets endgültig löschen, Karten verschieben, Unterhaltungen löschen (mit Rückgängig), Diskussionen und Rückmeldungen: alles sofort.
+- Das Mikrofon diktiert über die Spracheingabe-App, etwa FUTO Voice Input.
+- Ein dunkles App-Symbol.
+- Wiederherstellungsdateien nennen ihre Instanz.

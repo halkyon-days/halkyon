@@ -1,0 +1,29 @@
+### A person's public profile as the app shows it (ADR 0005, rule 2): never
+### whose it is, only who they say they are.
+class: Profile
+fields:
+  ### The handle as its person wrote it.
+  handle: String
+  ### The handle with the account domain, as the fediverse knows it
+  ### (`ada@halkyon.eu`).
+  address: String
+  ### The name shown beside the handle; empty for none.
+  displayName: String
+  ### A few words about the person; empty for none.
+  bio: String
+  ### Pages about the person, in their order.
+  links: List<String>
+  ### Those of [links] whose pages link back to [pageUrl] with `rel="me"`
+  ### (ADR 0011). Null from servers that predate it: none.
+  verifiedLinks: List<String>?
+  ### The profile's page on the web (`https://halkyon.eu/@ada`),
+  ### which a person's other pages link back to. Null where the instance
+  ### has none, and from servers that predate it.
+  pageUrl: String?
+  ### Where their avatar is, a PNG; null for none.
+  avatarUrl: String?
+  ### Whether the handle is fixed, as its person has published.
+  handleFixed: bool
+  ### For an agent (Halkyon's ADR 0044, D45), its owner's handle; null for a
+  ### person.
+  agentOf: String?

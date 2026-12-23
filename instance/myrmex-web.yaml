@@ -1,0 +1,16 @@
+# Myrmex's web app (Halkyon's ADR 0046): with myrmex.yaml. MYRMEX_WEB_ORIGIN its site
+# (https://web.example.org); ./update.sh fetches the build of Myrmex's newest release into
+# web/myrmex/, checked against its signed SHA256SUMS, and the server's
+# plain calls allow that origin alone (WEB_APP_ORIGIN).
+
+services:
+  caddy:
+    environment:
+      MYRMEX_WEB_ORIGIN: ${MYRMEX_WEB_ORIGIN:?no MYRMEX_WEB_ORIGIN in .env}
+    volumes:
+      - ./caddy/myrmex-web.caddy:/etc/caddy/sites/myrmex-web.caddy:ro
+      - ./web:/srv/web:ro
+
+  myrmex-server:
+    environment:
+      WEB_APP_ORIGIN: ${MYRMEX_WEB_ORIGIN:?no MYRMEX_WEB_ORIGIN in .env}

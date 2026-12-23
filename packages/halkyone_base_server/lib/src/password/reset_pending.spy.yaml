@@ -1,0 +1,5 @@
+### A reset asked for (ADR 0017): it takes effect at [takesEffectAt], unless
+### the account's owner signs in before; a mail said so.
+class: ResetPending
+fields:
+  takesEffectAt: DateTime

@@ -1,0 +1,24 @@
+### An authenticator app an account's TOTP codes come from (ADR 0017): its
+### secret, encrypted with the instance's `totpKey` (XChaCha20-Poly1305, bound
+### to this row's account and ID), and the step of the last code it gave that
+### was accepted, so no code passes twice. An account may have several; one
+### confirmed with a code is what makes it usable.
+class: TotpAuthenticator
+serverOnly: true
+table: totp_authenticator
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  ### The account: its person's ID (deleted with them, `deletePerson`).
+  authUserId: UuidValue
+  ### What the person calls it ("Phone").
+  name: String
+  ### The secret: version (1 byte), nonce (24), cipher text with its tag.
+  secret: ByteData
+  ### When a code from it was first accepted; null until then.
+  confirmedAt: DateTime?
+  ### The TOTP step of the last code from it that was accepted.
+  lastStep: int?
+  createdAt: DateTime
+indexes:
+  totp_authenticator_person_idx:
+    fields: authUserId

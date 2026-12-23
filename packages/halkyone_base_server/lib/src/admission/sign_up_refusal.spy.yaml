@@ -1,0 +1,8 @@
+### Why a sign-up was refused (Halkyon's ADR 0021, D19 and D25).
+enum: SignUpRefusal
+serialized: byName
+values:
+  ### The instance takes no new accounts (SIGN_UP=closed).
+  - closed
+  ### As many new accounts wait for an operator as may wait at once.
+  - tooManyWaiting

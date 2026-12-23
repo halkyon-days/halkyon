@@ -1,0 +1,5 @@
+- Deine Daten liegen jetzt im neuen Backend: Registriere dich per Wiederherstellungsphrase und importiere deinen Export.
+- Verwandle Blöcke in Überschriften, Listen oder Code, verschiebe oder dupliziere sie mit Notions Tasten oder mit + und ⠿ daneben.
+- Codeblöcke beginnen in der Sprache des Lernsets; Strg+S formatiert Go und Dart und speichert.
+- Rückgängig beim Lernen zeigt die Abstände wie vor der Bewertung.
+- Flüssigerer Lernfortschritt, Entdecken und Themen, kleinere Korrekturen.

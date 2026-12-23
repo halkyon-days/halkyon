@@ -1,0 +1,11 @@
+### What LanguageTool found in a text (ADR 0024). Neither the text nor this is
+### kept.
+class: GrammarCheck
+fields:
+  ### What it found, in the text's order; at most 200.
+  matches: List<GrammarMatch>
+  ### The language it checked in (`de-DE`): the one asked for, or the one it
+  ### recognised where none was.
+  language: String
+  ### Whether it found more than [matches] hold.
+  truncated: bool

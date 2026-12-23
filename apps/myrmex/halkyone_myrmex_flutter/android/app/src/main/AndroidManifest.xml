@@ -1,0 +1,133 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- The app talks to its instance: release builds need this too (Flutter's
+         template grants it to debug and profile builds only). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Tasks' reminders (ADR 0033, D5, D31): shown (POST_NOTIFICATIONS comes
+         with flutter_local_notifications, asked once a reminder is planned),
+         scheduled again after a restart, and at the minute: from Android 13 on
+         through USE_EXACT_ALARM, granted with the install to an app reminding
+         of what a person planned; on 12 and 12L, which don't know it, through
+         SCHEDULE_EXACT_ALARM, granted there unless taken back, and declared up
+         to API 32 alone (from 14 on it is off until the person allows it in
+         Alarms & reminders; without exact alarms a reminder may come minutes
+         late). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32"/>
+    <!-- A task's title dictated in quick add (ADR 0033, D29): the microphone,
+         asked for once the person taps it, and the device's speech recogniser,
+         which Android 11 and later only shows the app when it is declared
+         below. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Reminders at a place (ADR 0033, D32), on arriving or leaving: the
+         system's proximity alerts, which need the precise position, with the
+         app closed too. Fine is asked for as a person chooses such a reminder,
+         then, told why, "Allow all the time" in the system's settings. The
+         position stays on the device; the map centres on it. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION"/>
+    <!-- Watching the places waiting, the app closed (ADR 0033, D32). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+    <!-- No backup and no transfer to another phone (ADR 0033, step 5, as
+         Taygete's ADR 0030, D53): the reminders scheduled, with their tasks'
+         titles, are kept unsealed. Through Android 11 allowBackup and
+         fullBackupContent stop both, from 12 on the extraction rules stop the
+         transfer. -->
+    <application
+        android:label="${appLabel}"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        tools:targetApi="s">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Shows the reminders scheduled, and schedules them again after a
+             restart or an update (flutter_local_notifications). -->
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <!-- A reminder's Snooze action (ADR 0033, D4), the app closed too. -->
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
+        <!-- The checks after a place's crossed (ADR 0033, D32), and the watching
+             started anew after a restart or an update. Sent by the system
+             through this app's own pending intents, so not exported. -->
+        <service
+            android:name=".LocationWatchService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+        <receiver android:exported="false" android:name=".LocationReminderReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Links in a note: the editor asks whether one can open before it
+             opens it, which Android answers only for what is declared
+             (ADR 0033, D38). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="http"/>
+        </intent>
+        <!-- The device's speech recogniser, for dictation (ADR 0033, D29). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
+        <!-- The voice input app dictation opens first (Enhydra's ADR 0038, D18),
+             FUTO Voice Input or Google's, which records itself. -->
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH"/>
+        </intent>
+    </queries>
+</manifest>

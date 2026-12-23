@@ -1,0 +1,4 @@
+- Settings can show cards and notes in OpenDyslexic or Atkinson Hyperlegible, and with wider spacing between letters, words and lines.
+- PDFs may be as large as your instance allows, up to 500 MB, set by its operator.
+- Read the books of your Jellyfin server in Halkyon, add them to a studyset, and see which are already in one or on Explore.
+- In Firefox, the app's logo shows whole again.

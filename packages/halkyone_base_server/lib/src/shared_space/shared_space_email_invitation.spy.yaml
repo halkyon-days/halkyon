@@ -1,0 +1,28 @@
+### An invitation to a shared space mailed to an address (ADR 0044, D37,
+### D38): whoever opens its link and proves the address with a mailed code
+### joins, until it lapses 14 days after it was mailed. The instance keeps
+### only the address's keyed hash, as it does for sign-in (Halkyon Learn's
+### ADR 0010), and the hash of the link's token: inviting again means
+### typing the address again.
+class: SharedSpaceEmailInvitation
+serverOnly: true
+table: shared_space_email_invitation
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  sharedSpaceId: UuidValue, relation(parent=shared_space, onDelete=Cascade)
+  ### HMAC-SHA256 of the address, keyed with the register's pepper.
+  addressHash: String
+  ### SHA-256 of the link's token, in hex.
+  tokenHash: String
+  ### The role they will have; never the Owner's.
+  role: SharedSpaceRole
+  ### Who invited them.
+  invitedBy: UuidValue
+  invitedAt: DateTime
+indexes:
+  shared_space_email_invitation_address_idx:
+    fields: sharedSpaceId, addressHash
+    unique: true
+  shared_space_email_invitation_token_idx:
+    fields: tokenHash
+    unique: true

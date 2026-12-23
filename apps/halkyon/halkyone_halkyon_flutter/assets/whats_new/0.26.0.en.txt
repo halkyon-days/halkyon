@@ -1,0 +1,6 @@
+- The navigation bar sits at the bottom edge again; switching tabs sends a soft wave across it.
+- While studying, the next flashcard shows the moment you rate one.
+- Deleting a studyset for good, moving flashcards and deleting a conversation (with Undo) now happen at once, as do discussions and feedback.
+- The microphone dictates through your phone's voice input app, such as FUTO Voice Input.
+- A dark app icon.
+- Saved recovery files name their instance.

@@ -1,0 +1,22 @@
+### A person's email address as a way to sign in (Halkyon's ADR
+### 0010): only a keyed hash of it, never the address. The instance mails a
+### code only to an address someone has just typed, and can't write to
+### anyone otherwise.
+class: EmailIdentity
+serverOnly: true
+table: email_identity
+fields:
+  ### The person: the AuthUser's id.
+  authUserId: UuidValue
+  ### HMAC-SHA256 of the address, lower-cased, keyed with the instance's
+  ### emailSignInPepper, in hex (`addressHash` in email.dart).
+  addressHash: String
+  createdAt: DateTime
+indexes:
+  ### One address per person, and each address one person's.
+  email_identity_person_idx:
+    fields: authUserId
+    unique: true
+  email_identity_address_idx:
+    fields: addressHash
+    unique: true

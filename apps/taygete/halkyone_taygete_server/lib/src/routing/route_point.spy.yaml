@@ -1,0 +1,6 @@
+### A point on the earth, in degrees (WGS 84): a waypoint asked for, or a
+### point of a route planned (ADR 0030, D44).
+class: RoutePoint
+fields:
+  lat: double
+  lon: double

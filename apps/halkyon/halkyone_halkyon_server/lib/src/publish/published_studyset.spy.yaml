@@ -1,0 +1,38 @@
+### A studyset its person published (ADR 0005, rule 3): found at
+### `<account domain>/@<handle>/<slug>`, its releases kept in a git repository
+### of its own, named by its public id. Server only.
+class: PublishedStudyset
+serverOnly: true
+table: published_studyset
+fields:
+  ### Its identity for good, made at its first publish: never a synced row's
+  ### id, which devices make (anyone could make one with another's id in
+  ### their own space).
+  publicId: UuidValue
+  ### The studyset published, in its person's space: the root of what each
+  ### release holds.
+  studysetId: UuidValue
+  ### Who published it: the AuthUser's id.
+  authUserId: UuidValue
+  ### Its name in its location, chosen at the first publish and fixed from
+  ### then on (`japanese`).
+  slug: String
+  ### When it was first published, in UTC.
+  createdAt: DateTime
+  ### When its author took it off Explore, in UTC; null while it is on.
+  ### Nobody can add it then, and copies get no updates; its releases stay.
+  withdrawnAt: DateTime?
+  ### How many people learn it here, as last counted (`countLearnersOf`):
+  ### with an identity, having chosen to be counted, studying a copy of it
+  ### on 3 or more days of the last 30. Only ever shown rounded, from 5 on.
+  learners: int, default=0
+indexes:
+  published_studyset_public_idx:
+    fields: publicId
+    unique: true
+  published_studyset_studyset_idx:
+    fields: authUserId, studysetId
+    unique: true
+  published_studyset_slug_idx:
+    fields: authUserId, slug
+    unique: true

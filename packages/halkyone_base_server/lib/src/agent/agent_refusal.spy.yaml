@@ -1,0 +1,19 @@
+### Why a call about agents was refused (Halkyon's ADR 0044, D45).
+enum: AgentRefusal
+serialized: byName
+values:
+  ### The operator switched agents off (`AGENTS=off`).
+  - agentsOff
+  ### The person has as many agents as they may (5).
+  - tooMany
+  ### An agent asked for what only people do, or a person for what only
+  ### agents do.
+  - notForAgents
+  ### No agent of yours is that: another person's answers alike.
+  - noSuchAgent
+  ### No token is that, or it lapsed.
+  - notValid
+  ### The agent set its keys already.
+  - keysSet
+  ### Too many sign-ins from this network this hour.
+  - tooManyAttempts

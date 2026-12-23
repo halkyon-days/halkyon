@@ -1,0 +1,5 @@
+- Teile ein Projekt über sein Menü, weise Mitgliedern Aufgaben zu und sieh, wer was kommentiert.
+- Du wirst benachrichtigt, wenn dir jemand eine Aufgabe zuweist oder eine deiner Aufgaben kommentiert.
+- Änderungen anderer Geräte und geteilter Projekte erscheinen binnen Sekunden.
+- Einstellungen → Synchronisierung weckt die geschlossene App per UnifiedPush, etwa ntfy (Android).
+- Einstellungen › Alles exportieren sichert Projekte und Eingang in einer Datei; Projekt importieren holt sie zurück.

@@ -1,0 +1,17 @@
+### A member's public keys, as the register keeps them, which a device pins
+### the first time it sees them and seals keys to (ADR 0044, D3 and D18).
+### Named by the member's account ID, as the space's synced rows name their
+### authors: a device pins keys per person, across every space it shares
+### with them.
+class: SharedSpaceMemberKeys
+fields:
+  person: UuidValue
+  ### Their membership, as the members list names them (Myrmex's ADR 0052,
+  ### D8: a comment's writer's face); null from an instance before it.
+  member: UuidValue?
+  ### Their handle; null without a public profile.
+  handle: String?
+  ### X25519's, which keys are sealed to.
+  encryption: ByteData
+  ### Ed25519's, which their signatures check against.
+  signing: ByteData

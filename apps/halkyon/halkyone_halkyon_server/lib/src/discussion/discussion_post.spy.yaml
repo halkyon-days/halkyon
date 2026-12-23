@@ -1,0 +1,61 @@
+### A question, an answer or a comment in a published studyset's discussions
+### (ADR 0013): written through the instance's endpoints and held by it, not
+### synced, for everyone signed in to read. Server only: the app gets views.
+class: DiscussionPost
+serverOnly: true
+table: discussion_post
+fields:
+  ### A UUID v7, so ids count nothing.
+  id: UuidValue?, defaultPersist=random_v7
+  ### The published studyset discussed; its discussions go with it.
+  publishedStudysetId: int, relation(parent=published_studyset, onDelete=Cascade)
+  ### 'question', 'answer' or 'comment'.
+  kind: String
+  ### The question an answer or a comment is in; null for a question. What
+  ### is in a question goes with it.
+  questionId: UuidValue?, relation(parent=discussion_post, onDelete=Cascade)
+  ### What a comment is on, its question or an answer; null otherwise.
+  parentId: UuidValue?, relation(parent=discussion_post, onDelete=Cascade)
+  ### Who wrote it; null once it is deleted while others' replies are under
+  ### it, which keep it, its title and text gone.
+  authUserId: UuidValue?
+  ### A question's: what it is about, as the release names it ('studyset'
+  ### for the published studyset or a topic in it, 'card', 'note', 'step'),
+  ### the item's id, and the release.
+  targetKind: String?
+  targetItem: String?
+  targetVersion: int?
+  ### A question's topics, between bars: the studysets from the published
+  ### one down to the one its target is in (`|<id>|<id>|`), so a topic lists
+  ### what is asked within it.
+  topics: String?
+  ### A question's title.
+  title: String?
+  ### What it says: rich text (the app's document JSON) for a question or an
+  ### answer, plain text for a comment; empty once deleted.
+  body: String
+  ### When it was written and last edited, in UTC.
+  createdAt: DateTime
+  editedAt: DateTime?
+  ### A question's: when anything last happened in it (a post, an edit, an
+  ### answer accepted), in UTC, which lists are ordered by; else when it was
+  ### written.
+  activeAt: DateTime
+  ### When its writer deleted it, in UTC, while others' replies are under it.
+  deletedAt: DateTime?
+  ### When the studyset's author hid it, in UTC: then only its writer and the
+  ### author see it.
+  hiddenAt: DateTime?
+  ### A question's answer its asker accepted, and when, in UTC.
+  acceptedAnswerId: UuidValue?
+  acceptedAt: DateTime?
+indexes:
+  # A published studyset's questions.
+  discussion_post_studyset_idx:
+    fields: publishedStudysetId, kind
+  # What is in a question.
+  discussion_post_question_idx:
+    fields: questionId
+  # What a person wrote: their inbox, deleting them, how much they post.
+  discussion_post_writer_idx:
+    fields: authUserId

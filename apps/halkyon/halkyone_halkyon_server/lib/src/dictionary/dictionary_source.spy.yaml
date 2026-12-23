@@ -1,0 +1,33 @@
+### A dictionary the instance holds: one source in one meaning language, as
+### loaded from its file. The app lists the credits where it names its data
+### sources; the file's hash tells the loader whether it changed since.
+class: DictionarySource
+table: dictionary_source
+fields:
+  ### The source (`jmdict`).
+  source: String
+  ### Its version (`3.6.2 (2026-10-05)`).
+  sourceVersion: String
+  ### What it holds: `words` (JMdict) or `characters` (KANJIDIC2). A string
+  ### rather than an enum, so an app older than a new kind can leave out
+  ### what it doesn't know.
+  kind: String, default='words'
+  ### The words' language (`ja`).
+  language: String
+  ### The meanings' language (`en`).
+  glossLanguage: String
+  ### The data's licence, an SPDX identifier.
+  license: String
+  ### Everything it is drawn from.
+  credits: List<DictionaryCredit>
+  ### How many entries it has.
+  entryCount: int
+  ### The file it was loaded from, and the file's SHA-256.
+  fileName: String
+  fileHash: String
+  ### When it was loaded, in UTC.
+  loadedAt: DateTime
+indexes:
+  dictionary_source_idx:
+    fields: source, glossLanguage
+    unique: true

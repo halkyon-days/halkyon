@@ -1,0 +1,3 @@
+- Codeblöcke im Rich Text, mit Farben für viele Sprachen und einer eigenen Ansicht zum Schreiben.
+- Das /-Menü öffnet sich direkt an der Zeile, in der du tippst.
+- Tab wandert der Reihe nach durch Seitenleiste, Bildschirm und Seitenbereich und überspringt Verborgenes.

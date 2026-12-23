@@ -1,0 +1,2 @@
+- Importing an archive again adds only what isn't there yet, so an import that was cut off can simply be repeated.
+- Importing a large archive no longer runs out of memory: its files are read one at a time.

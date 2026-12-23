@@ -1,0 +1,28 @@
+### A question as a list shows it.
+class: DiscussionSummary
+fields:
+  questionId: UuidValue
+  ### The published studyset it is on, and its title.
+  publicId: UuidValue
+  studysetTitle: String
+  ### Its title; empty once deleted.
+  title: String
+  ### Who asked it; null once deleted, or without a public profile.
+  asker: FeedbackPerson?
+  askerIsAuthor: bool
+  ### What it is about.
+  target: DiscussionTarget
+  ### When it was asked, and when anything last happened in it, in UTC.
+  createdAt: DateTime
+  activeAt: DateTime
+  ### How many answers the viewer sees, and whether one is accepted.
+  answers: int
+  accepted: bool
+  deleted: bool
+  hidden: bool
+  ### Whether the viewer asked it.
+  mine: bool
+  ### Whether others wrote in it since the viewer last read it, where it is
+  ### theirs to follow: they asked, answered or commented, or it is on their
+  ### studyset.
+  unseen: bool

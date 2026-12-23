@@ -1,0 +1,48 @@
+### An entry of a dictionary the instance holds (JMdict, …): reference data for
+### everyone, owned by no one and never synced. The server loads it from a
+### dictionary file (dictionary_loader.dart; the format is the curator's README).
+### A card made from it copies what it needs and keeps the source and id only as
+### a soft reference, so loading a newer version never touches cards.
+class: DictionaryEntry
+table: dictionary_entry
+fields:
+  ### The source its file names (`jmdict`).
+  source: String
+  ### Its id in the source.
+  sourceId: String
+  ### The words' language, a BCP 47 tag (`ja`).
+  language: String
+  ### The meanings' language (`en`).
+  glossLanguage: String
+  ### How the word is shown.
+  headword: String
+  ### How it is read; null when the headword is its own reading.
+  reading: String?
+  ### Its order among the source's entries, lower first.
+  rank: int
+  ### Its labels between bars (`|common|jlpt:n5|`), for LIKE to find one.
+  labels: String
+  ### What a search matches, lower case, between bars
+  ### (`|食べる|たべる|taberu|eat|`). A search reads them from
+  ### `DictionarySearchKey` since 2026-10-17; these stay for a dictionary
+  ### loaded before, until it loads again, and for the server a deploy
+  ### replaces, until a later release drops them.
+  searchKeys: String
+  ### What a search matches after every searchKeys match: spellings people
+  ### type that aren't quite right (`sushi` for すうし), between bars too;
+  ### kept as searchKeys are.
+  looseKeys: String
+  ### The entry as cards take it: its JSON, as the file holds it.
+  entry: String
+  ### A digest of what cards take of it (headword, reading, entry): a card
+  ### keeps the one it was made from, and a different one means the source
+  ### corrected the entry since. Empty until the source is loaded again.
+  version: String, default=''
+indexes:
+  # An entry by its source and id; loading replaces one source at a time.
+  dictionary_entry_source_idx:
+    fields: source, glossLanguage, sourceId
+    unique: true
+  # A dictionary's entries in their order, for what is picked by a label.
+  dictionary_entry_rank_idx:
+    fields: source, glossLanguage, rank

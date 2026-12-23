@@ -1,0 +1,21 @@
+### Something LanguageTool found in a text it checked (ADR 0024): where, what
+### is wrong, and what could stand there instead.
+class: GrammarMatch
+fields:
+  ### Where it starts in the text checked, in UTF-16 code units, as Dart's
+  ### strings and LanguageTool's (Java's) count them.
+  offset: int
+  ### How long it is, counted so.
+  length: int
+  ### What is wrong, in a sentence, as the rule of the language checked says
+  ### it.
+  message: String
+  ### The same in a few words; may be empty.
+  shortMessage: String
+  ### What could stand there instead, the likeliest first; at most 8, none
+  ### where the rule only points something out.
+  replacements: List<String>
+  ### LanguageTool's rule (`MORFOLOGIK_RULE_EN_US`).
+  rule: String
+  ### Its category (`TYPOS`, `GRAMMAR`, `STYLE`).
+  category: String

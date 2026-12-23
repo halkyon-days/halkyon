@@ -1,0 +1,25 @@
+### A chunk of a day's 24/7 heart rate from the Polar Loop (ADR 0030, D37):
+### up to three hours of samples, in its sealed payload (D7) as a workout's
+### series are, sealed for its day (`bound`). Its ID is made from its day's and
+### its place in the day, so the day read again rewrites the same chunks.
+### Synced; it goes with its day.
+class: DaySeries
+table: day_series
+database: sync
+fields:
+  ### The day it is part of.
+  day: Day?, relation(onDelete=Cascade, deferred)
+  ### The key it is sealed with (ADR 0002's envelope); never null in Taygete.
+  keyId: String?
+  ### The content, sealed: gzipped UTF-8 JSON with a `schemaVersion` once
+  ### opened.
+  payload: ByteData
+  ### The sealing's nonce (ADR 0002's envelope).
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see content_key).
+  day_series_space_idx:
+    fields: spaceId
+  # A day's chunks, to read them together.
+  day_series_day_idx:
+    fields: dayId

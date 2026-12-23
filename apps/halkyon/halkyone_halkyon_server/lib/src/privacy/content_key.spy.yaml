@@ -1,0 +1,27 @@
+### A data key of the person's (ADR 0019): a private studyset's, which encrypts
+### everything in its tree, or their personal key, which encrypts their tags
+### and settings. Sealed on a device to the account's X25519 key and signed by
+### it (halkyone_keys' `sealDataKey`), so only the person's devices open it;
+### the instance keeps it as it is. Synced, so keys arrive with the data, work
+### offline and go with the space. Never updated: a studyset made private again
+### gets a new key.
+class: ContentKey
+table: content_key
+database: sync
+fields:
+  ### The key's ID, which the rows it encrypts name in their `keyId`.
+  dataKeyId: String
+  ### 'studyset' for a private studyset's key, 'personal' for the person's.
+  kind: String
+  ### The top-level studyset a studyset key is of; null for the personal key.
+  ### A plain id: the key outlives nothing it encrypts, and arrives in any
+  ### order.
+  studysetId: UuidValue?
+  ### The sealed key: the sealer's Ed25519 signature, then the sealed box.
+  sealedKey: ByteData
+  ### When it was made, in UTC.
+  createdAt: DateTime
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  content_key_space_idx:
+    fields: spaceId

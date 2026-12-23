@@ -1,0 +1,19 @@
+# An instance another server's proxy publishes (HAProxy or any proxy speaking the PROXY
+# protocol), its host reached through a tunnel or a private network, as halkyon.li's
+# host at home is (Halkyon Days' ADR 0039). Caddy then listens on 443 at
+# FORWARDED_ADDRESS alone, so nothing of the instance answers elsewhere (the home
+# network), and takes each visitor's address from the proxy's PROXY header, trusted from
+# FORWARDED_FROM alone, so the servers' limits count visitors, not the proxy. No 80 (the
+# proxy's server sends plain HTTP on to HTTPS) and no HTTP/3 (a proxy routing TCP
+# carries no UDP). Certificates come through the TLS-ALPN challenge, which reaches here
+# unopened.
+
+services:
+  caddy:
+    # In place of compose.yaml's 80, 443 and 443/udp, never beside them.
+    ports: !override
+      - "${FORWARDED_ADDRESS:?set FORWARDED_ADDRESS in .env, the address the proxy reaches}:443:443"
+    environment:
+      FORWARDED_FROM: ${FORWARDED_FROM:?set FORWARDED_FROM in .env, the proxy's address as a range}
+    volumes:
+      - ./caddy/forwarded.caddy:/etc/caddy/global/forwarded.caddy:ro

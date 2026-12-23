@@ -1,0 +1,142 @@
+/* The editor's own colours and fonts, whatever its theme. */
+body {
+  padding: 8px 16px 24px;
+  line-height: 1.5;
+}
+h2 {
+  font-size: 1.2em;
+  margin: 4px 0 12px;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: 4px;
+}
+button:focus-visible,
+summary:focus-visible,
+a:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+.main,
+.plain {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  padding: 6px 12px;
+}
+.main {
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+}
+.main:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+.plain {
+  color: var(--vscode-button-secondaryForeground);
+  background: var(--vscode-button-secondaryBackground);
+}
+.plain:hover {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+.link {
+  display: block;
+  margin: 4px 0;
+  padding: 4px 0;
+  border: 0;
+  color: var(--vscode-textLink-foreground);
+  background: none;
+  text-align: start;
+}
+.link:hover {
+  text-decoration: underline;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin: 4px 0;
+  padding: 8px 12px;
+  color: var(--vscode-foreground);
+  background: var(--vscode-list-hoverBackground);
+  text-align: start;
+}
+.row span {
+  overflow-wrap: anywhere;
+}
+.row small {
+  flex: none;
+}
+.row:hover {
+  color: var(--vscode-list-activeSelectionForeground);
+  background: var(--vscode-list-activeSelectionBackground);
+}
+.ratings {
+  display: flex;
+  gap: 8px;
+}
+.quiet,
+small {
+  color: var(--vscode-descriptionForeground);
+}
+.row:hover small {
+  color: inherit;
+}
+.good {
+  color: var(--vscode-testing-iconPassed, var(--vscode-foreground));
+}
+.bad {
+  color: var(--vscode-errorForeground);
+}
+.hint {
+  margin: 12px 0;
+  padding: 4px 12px;
+  border-inline-start: 3px solid var(--vscode-textBlockQuote-border);
+  background: var(--vscode-textBlockQuote-background);
+}
+pre {
+  overflow: auto;
+  max-height: 24em;
+  padding: 8px;
+  border-radius: 4px;
+  font-family: var(--vscode-editor-font-family);
+  font-size: var(--vscode-editor-font-size);
+  background: var(--vscode-textCodeBlock-background);
+}
+code {
+  font-family: var(--vscode-editor-font-family);
+}
+table {
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 4px 8px;
+  border: 1px solid var(--vscode-widget-border, currentColor);
+}
+.busy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--vscode-progressBar-background);
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  animation: turn 1s linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 6s;
+  }
+}

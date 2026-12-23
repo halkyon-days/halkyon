@@ -1,0 +1,33 @@
+### The ways a person signs in, besides their sessions.
+class: SignInWays
+fields:
+  email: bool
+  ### A password that signs in (ADR 0017, SRP's), which an address needs
+  ### for resets.
+  password: bool, default=false
+  ### The account's keys, under the password that signs in (ADR 0017): since
+  ### SimpleLogin's accounts went (ADR 0055, D7), as [password].
+  keys: bool, default=false
+  ### A handle (ADR 0020, D5), private or public: an account of before
+  ### without one is asked for it as it takes a password or keys (D28).
+  handle: bool, default=false
+  ### A confirmed authenticator: the password signs in only with one.
+  authenticator: bool, default=false
+  ### The account signs in with its password alone: it had a confirmed
+  ### authenticator (a reset may have left it without one since), so a
+  ### code by mail no longer signs into it (ADR 0017).
+  passwordOnly: bool, default=false
+  ### A second factor works: a confirmed authenticator, and no reset of the
+  ### authenticators that took effect. Where none does, deleting the account
+  ### takes a code by mail in place of a TOTP or recovery code.
+  secondFactorWorks: bool, default=false
+  ### When a session of the account was last ended for ten wrong proofs in
+  ### a row, the owner's warning until they dismiss it or set a new
+  ### password (ADR 0017, the fourth reading); null for none.
+  sessionEndedForProofsAt: DateTime?
+  ### When a reset of the authenticators waiting (or due, not carried out)
+  ### takes effect, so a signed-in device shows it and its owner calls it
+  ### off with their proof (ADR 0017, the full reading's H1); null for none.
+  authenticatorResetAt: DateTime?
+  ### When a reset of the account waiting (or due) takes effect, alike.
+  accountResetAt: DateTime?

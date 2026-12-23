@@ -1,0 +1,27 @@
+### The codes an account's second factor refused in a row (ADR 0017; the
+### second reading's M4): whoever knows the password guesses codes, and
+### after every tenth refused in a row codes wait, an hour, then twice as
+### long each time. One row per account and way the codes came
+### (`SecondFactorPath`, the full reading's M3); the rows go once a code is
+### accepted.
+class: SecondFactorFailures
+serverOnly: true
+table: second_factor_failures
+fields:
+  ### The account: its person's ID (deleted with them, `deletePerson`).
+  authUserId: UuidValue
+  ### Which way the codes came: after the password, or the phrase.
+  path: SecondFactorPath, default=password
+  ### Codes refused in a row since the last accepted.
+  failures: int
+  ### How many waits began since the last accepted code: the next lasts an
+  ### hour times two to their number, `longestCodeWait` at the most.
+  waits: int
+  ### Until when no code is taken; null before the first wait.
+  waitUntil: DateTime?
+  updatedAt: DateTime
+indexes:
+  ### One row per account and way.
+  second_factor_failures_person_idx:
+    fields: authUserId, path
+    unique: true

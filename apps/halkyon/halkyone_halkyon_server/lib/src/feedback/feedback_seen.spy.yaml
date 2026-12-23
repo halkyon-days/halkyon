@@ -1,0 +1,14 @@
+### When a person last read a thread of reports and suggestions, for their
+### inbox to count what is new. Server only.
+class: FeedbackSeen
+serverOnly: true
+table: feedback_seen
+fields:
+  authUserId: UuidValue
+  threadId: UuidValue
+  ### When, in UTC.
+  seenAt: DateTime
+indexes:
+  feedback_seen_pair_idx:
+    fields: authUserId, threadId
+    unique: true

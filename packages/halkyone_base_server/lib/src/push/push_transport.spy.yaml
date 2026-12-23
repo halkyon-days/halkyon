@@ -1,0 +1,7 @@
+### How a device is pushed to (Halkyon's ADR 0054, D3).
+enum: PushTransport
+serialized: byName
+values:
+  ### Web Push (RFC 8030, 8291, 8292), as UnifiedPush's distributors take
+  ### it.
+  - webPush

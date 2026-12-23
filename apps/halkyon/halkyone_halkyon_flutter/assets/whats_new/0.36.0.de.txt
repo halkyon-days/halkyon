@@ -1,0 +1,7 @@
+- Mit dir Geteiltes öffnet sich ganz, sobald sein Schlüssel ankommt.
+- Ein geteiltes Lernset öffnet sich sofort; ein Agent wird als Betrachter eingeladen.
+- Das Teilen-Blatt zeigt die Bilder der Mitglieder.
+- Das Wörterbuch erscheint nur in Lernsets über Sprachen.
+- Über einer Bewertung steht ihr Tastenkürzel; Umschalt+Eingabe bricht eine Zeile um.
+- Vorder- und Rückseite zu wechseln behält den Fortschritt der Runde.
+- Viele kleinere Korrekturen beim Lernen, Einladen und im Assistenten.

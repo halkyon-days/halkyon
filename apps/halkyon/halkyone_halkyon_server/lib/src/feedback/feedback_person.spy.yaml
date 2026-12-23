@@ -1,0 +1,10 @@
+### Someone in a thread, as their public profile shows them.
+class: FeedbackPerson
+fields:
+  handle: String
+  displayName: String
+  avatarUrl: String?
+  ### For an agent (Halkyon's ADR 0044, D45), its owner's handle; null for a
+  ### person. What the agent suggests is marked as a language model's once
+  ### taken (the developer's, 18 Nov 2026).
+  agentOf: String?

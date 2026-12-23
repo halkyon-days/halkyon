@@ -1,0 +1,26 @@
+### A learning path having a tag, as CardTag is for cards (ADR 0004): one row per
+### assignment, never updated, so concurrent edits merge without losing either; a
+### path with the same tag twice counts once. Paths share the person's tags with
+### cards and notes. Synced; goes with its path and its tag.
+class: LearningPathTag
+table: learning_path_tag
+database: sync
+fields:
+  ### The path tagged.
+  # The learning path it names, by its ID alone, without a relation (Halkyon's ADR
+  # 0044, D26): this row is the person's own, and the learning path may be in a
+  # space they share, which the sync engine never links into. Deleting the
+  # learning path deletes this row on the device that deletes it.
+  pathId: UuidValue
+  ### The tag it has.
+  tag: Tag?, relation(onDelete=Cascade, deferred)
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  learning_path_tag_space_idx:
+    fields: spaceId
+  # A path's tags.
+  learning_path_tag_path_idx:
+    fields: pathId
+  # A tag's paths.
+  learning_path_tag_tag_idx:
+    fields: tagId

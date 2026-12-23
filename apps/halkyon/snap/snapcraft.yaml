@@ -1,0 +1,179 @@
+# Halkyon's Linux app as a Snap, built in LXD by the release tool (`dart run
+# tool/release.dart halkyon`): snapcraft builds one recipe a folder, from its
+# snap/snapcraft.yaml, so the tool builds this one in a clone of the repository at the
+# release's tag with this folder in place of the clone's snap/ (`SnapRelease.projectPath`),
+# but for snap/local/, which the recipes share (ADR 0045, step 3: until then this
+# recipe was the root's snap/). By hand, the same: in such a clone, `snapcraft pack`.
+#
+# It builds what is committed (the source is the clone's HEAD, the tag), never a
+# working tree with its build caches, and always for halkyon.li. Flutter is
+# pinned like the local and CI one (FLUTTER_VERSION in .github/workflows/ci.yaml):
+# snapcraft's own Flutter plugin can only take a channel and can't pass
+# --dart-define, so the build is spelled out below.
+name: halkyon
+title: Halkyon
+base: core24
+adopt-info: halkyon # the version, from the app's pubspec.yaml
+summary: Learn with flashcards, studied offline and synced between your devices
+description: |
+  Halkyon is a spaced-repetition app for your own material: studysets of
+  flashcards, notes, learning paths and PDFs, reviewed on an FSRS schedule. Every
+  studyset is made by its learners: build yours for any subject, or copy one that
+  someone published. It works offline and syncs between your devices.
+
+  Learn from what you watch: play films and shows from your Jellyfin server,
+  and every subtitle line is split into dictionary words, with readings above
+  and the translation below. Tap a word, and it is a flashcard.
+
+  Dictionaries for Japanese, Chinese, Korean, German, Greek and English; kanji,
+  hanzi and Hangul written by hand, each stroke checked; exam plans for the
+  JLPT, HSK and Korean levels, with a daily pace to your exam's date; and
+  studysets published to Explore and copied, later releases coming in as
+  merges that keep your own edits.
+
+  You sign in with an email address, a password and an authenticator app. It
+  connects to halkyon.li, the project's instance, or to any other: everything
+  an instance needs is in the repository, to run your own. The app is AGPL-3.0
+  and the server SSPL-1.0, so all of its code is public.
+
+  Questions and reports: support@halkyon.app
+license: AGPL-3.0-or-later
+source-code: https://code.halkyon.app/halkyon-days/halkyon
+# The project's, not an instance's: the app works with any instance.
+website: https://halkyon.app/learn
+# No contact or issues: the Store refuses an upload whose links aren't http(s) URLs
+# ("Links must be http(s):// URLs", checked with snapcraft v9.1.4 on 2026-10-14),
+# though snapcraft's reference allows mail addresses there (canonical/snapcraft#6062
+# asks for them). Reports come by mail until people can open an account on the issue
+# tracker, so the address is in the description.
+# The app's icon with rounded corners, made by the repository's tool/app_icons.py; also the desktop file's.
+icon: snap/gui/halkyon.png
+grade: stable
+confinement: strict
+platforms:
+  amd64:
+
+lint:
+  ignore:
+    # PDFium is loaded by name while the app runs, which the linter can't see.
+    - library:
+        - bin/lib/libpdfium.so
+
+apps:
+  halkyon:
+    command: bin/halkyone_halkyon_flutter
+    # How the session is kept: see snap/local/secret-backend, which the
+    # recipes share.
+    command-chain: [bin/secret-backend]
+    # GTK, WebKitGTK, GStreamer and libsecret come from the GNOME runtime; files
+    # and the browser go through the desktop's portals.
+    extensions: [gnome]
+    plugs:
+      - network
+      # The browser hands a passkey's answer back on a loopback port (ADR 0077).
+      - network-bind
+      - audio-playback
+      # Never connected by itself; whoever connects it by hand gets the keyring.
+      - password-manager-service
+
+parts:
+  flutter:
+    plugin: nil
+    source: https://github.com/flutter/flutter.git
+    source-tag: '3.47.8'
+    source-depth: 1
+    build-packages:
+      - clang
+      - cmake
+      - curl
+      - git
+      - libgtk-3-dev
+      - lld
+      - llvm-18
+      - ninja-build
+      - pkg-config
+      - unzip
+      - xz-utils
+      - zip
+    override-build: |
+      mkdir -p "$CRAFT_PART_INSTALL/usr/libexec" "$CRAFT_PART_INSTALL/usr/bin"
+      cp -r "$CRAFT_PART_SRC" "$CRAFT_PART_INSTALL/usr/libexec/flutter"
+      ln -s ../libexec/flutter/bin/flutter "$CRAFT_PART_INSTALL/usr/bin/flutter"
+      ln -s ../libexec/flutter/bin/dart "$CRAFT_PART_INSTALL/usr/bin/dart"
+      "$CRAFT_PART_INSTALL/usr/bin/flutter" --disable-analytics
+      "$CRAFT_PART_INSTALL/usr/bin/flutter" precache --linux
+    # Needed to build, not in the Snap.
+    override-prime: ''
+
+  halkyon:
+    after: [flutter]
+    plugin: nil
+    source: .
+    source-type: git
+    # The sound player links GStreamer, which the GNOME SDK lacks; the GNOME
+    # runtime brings the same GStreamer (1.24) to run. The video player
+    # (media_kit, for Jellyfin) links libmpv, which neither has: the Snap
+    # brings Ubuntu's libmpv2 with what it needs (ffmpeg's libraries), or the
+    # app wouldn't start. sodium's build hook compiles libsodium with its
+    # configure script and make (ADR 0017), with the clang above.
+    build-packages:
+      - libgstreamer1.0-dev
+      - libgstreamer-plugins-base1.0-dev
+      - libmpv-dev
+      - make
+    stage-packages:
+      - libmpv2
+    override-build: |
+      set -eu
+      export PATH="$CRAFT_STAGE/usr/bin:$PATH"
+      cd apps/halkyon/halkyone_halkyon_flutter
+      craftctl set version="$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)"
+      flutter pub get --enforce-lockfile
+      flutter build linux --release \
+        --dart-define=SERVER_URL=https://halkyon.li/
+      mkdir -p "$CRAFT_PART_INSTALL/bin"
+      cp -r build/linux/x64/release/bundle/. "$CRAFT_PART_INSTALL/bin/"
+      # ffmpeg's speech recognition (libsphinxbase) links libblas.so.3 and
+      # liblapack.so.3, which Ubuntu keeps in blas/ and lapack/ and links into
+      # the library folder from its packages' install scripts
+      # (update-alternatives), which staging never runs: without these links
+      # the app doesn't start. The linter doesn't notice, as the build
+      # machine has them.
+      lib="$CRAFT_PART_INSTALL/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR"
+      mkdir -p "$lib"
+      ln -sf blas/libblas.so.3 "$lib/libblas.so.3"
+      ln -sf lapack/liblapack.so.3 "$lib/liblapack.so.3"
+
+  secret-backend:
+    plugin: dump
+    source: snap/local
+    organize:
+      secret-backend: bin/secret-backend
+
+  # Staged packages bring their whole dependency tree, also what the GNOME
+  # runtime and the base hold already: libmpv's ffmpeg brought Ubuntu's older
+  # librsvg, cairo, pango, harfbuzz and gdk-pixbuf, which came first on the
+  # library path and hid the runtime's newer ones from its GTK (its SVG
+  # loader failed for a function only the runtime's librsvg has). So every
+  # file the runtime or the base has at the same path goes, as the GNOME
+  # extension's reference shows, but only under usr/ and never a directory:
+  # its example removes every path the base has, and core24's bin and lib are
+  # links, so it would take the app's bin/ with them. blas/ and lapack/ stay:
+  # the runtime has them too, but the links into them are the app's own.
+  cleanup:
+    after: [halkyon, secret-backend]
+    plugin: nil
+    build-snaps: [core24, gnome-46-2404]
+    override-prime: |
+      set -eu
+      for snap in core24 gnome-46-2404; do
+        cd "/snap/$snap/current/usr"
+        find . \( -type f -o -type l \) -print0 |
+          while IFS= read -r -d '' path; do
+            case "$path" in */blas/* | */lapack/*) continue ;; esac
+            target="$CRAFT_PRIME/usr/$path"
+            if [ -L "$target" ] || [ -f "$target" ]; then
+              rm -f "$target"
+            fi
+          done
+      done

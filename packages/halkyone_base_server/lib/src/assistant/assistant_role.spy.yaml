@@ -1,0 +1,8 @@
+### Who said a turn of a conversation with an assistant.
+enum: AssistantRole
+serialized: byName
+values:
+  ### The person, with the tools' results their app adds.
+  - user
+  ### The model.
+  - assistant

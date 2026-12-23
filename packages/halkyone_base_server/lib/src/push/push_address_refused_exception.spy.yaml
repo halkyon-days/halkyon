@@ -1,0 +1,4 @@
+### A push address was refused; nothing changed.
+exception: PushAddressRefusedException
+fields:
+  reason: PushAddressRefusal

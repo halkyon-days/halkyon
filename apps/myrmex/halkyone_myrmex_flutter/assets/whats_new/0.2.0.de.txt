@@ -1,0 +1,6 @@
+- Erinnerungen zu eigener Uhrzeit, und Dauern.
+- Schnelles Hinzufügen ist eine Leiste über der Tastatur und versteht „vor“ einem Tag, Dauern und Zeiten wie !30m und !1pm.
+- Neues Aussehen: abgerundete Zeilen, ein neues Heute, Projekte in eigener Farbe; zum Synchronisieren herunterziehen.
+- Eine Aufgabe öffnet sich halb hoch; Anzeige zeigt Layouts als Bilder.
+- Ein Fragezeichen erklärt eine Einstellung.
+- Der Schlüssel für die Authenticator-App lässt sich kopieren, Codes haben sechs Ziffern.

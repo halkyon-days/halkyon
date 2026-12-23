@@ -1,0 +1,24 @@
+name: halkyone_vscode
+description: >-
+  Halkyon's extension for VS Code and VSCodium (Halkyon's ADR 0082, D7, D10):
+  it sets practice scenarios up in Multipass VMs, checks them and rates them
+  in Halkyon. Pure Dart, compiled to JavaScript.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  clock: ^1.1.1
+  crypto: ^3.0.7
+  equatable: ^3.0.0
+  # What Halkyon and the extension say to each other (ADR 0082, D7).
+  halkyone_practice_link:
+    path: ../../packages/halkyone_practice_link
+  # Tasks and hints are Markdown.
+  markdown: ^7.3.0
+
+dev_dependencies:
+  test: ^1.31.1

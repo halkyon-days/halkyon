@@ -1,0 +1,10 @@
+.env
+.env.new
+images.env
+images.env.new
+assistants.env
+backups/
+web/
+.lock
+kit.version
+*.kit-new

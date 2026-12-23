@@ -1,0 +1,25 @@
+### A step of a course (Halkyon's ADR 0079): its own row, so two devices changing
+### different steps both keep their change; its content in the payload, last writer
+### wins. Synced; it goes with its course.
+class: CourseStep
+table: course_step
+database: sync
+fields:
+  ### The course the step belongs to; the step goes with it.
+  course: Course?, relation(onDelete=Cascade, deferred)
+  ### Where the step stands in its course: a fractional index, last writer wins.
+  position: String
+  ### The key it is sealed with, its course's; null when readable.
+  keyId: String?
+  ### The content as UTF-8 JSON (course_payload.dart); its sealed form where keyId
+  ### names a key.
+  payload: ByteData
+  ### The encryption nonce; null when readable, like keyId.
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  course_step_space_idx:
+    fields: spaceId
+  # A course's steps, in order.
+  course_step_course_idx:
+    fields: courseId, position

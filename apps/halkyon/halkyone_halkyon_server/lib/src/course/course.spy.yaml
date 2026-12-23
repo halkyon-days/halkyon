@@ -1,0 +1,20 @@
+### A course (Halkyon's ADR 0079): the person's plan through what they learn, its
+### steps in CourseStep. Made in the person's own space; shared, it is copied into a
+### space of its own the server makes, as a studyset is (ADR 0084, D15). Its content
+### lives in the payload, last writer wins. Synced; its space owns it.
+class: Course
+table: course
+database: sync
+fields:
+  ### The key it is sealed with (ADR 0019): the person's own in their space, the
+  ### shared space's in one; null when readable.
+  keyId: String?
+  ### The content as UTF-8 JSON, course_payload.dart's {"schemaVersion", "title",
+  ### …}; its sealed form where keyId names a key.
+  payload: ByteData
+  ### The encryption nonce; null when readable, like keyId.
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  course_space_idx:
+    fields: spaceId

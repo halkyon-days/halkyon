@@ -1,0 +1,19 @@
+### What a part of a turn is.
+enum: AssistantPartKind
+serialized: byName
+values:
+  ### Text ([AssistantPart.text]; in the model's turn, what the provider
+  ### wants back with it in [AssistantPart.extra]).
+  - text
+  ### An image ([AssistantPart.mediaType], [AssistantPart.bytes]).
+  - image
+  ### A call of a tool ([AssistantPart.callId], [AssistantPart.name], its
+  ### input as JSON in [AssistantPart.json], what the provider wants back
+  ### with it in [AssistantPart.extra]).
+  - toolCall
+  ### A tool's result ([AssistantPart.callId], [AssistantPart.text],
+  ### [AssistantPart.isError]).
+  - toolResult
+  ### A block only the provider reads ([AssistantPart.protocol], the block
+  ### as JSON in [AssistantPart.json]), sent back to it unchanged.
+  - providerBlock

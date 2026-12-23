@@ -1,0 +1,29 @@
+### A file attached to a task's description or to a comment (Halkyon's ADR
+### 0043, D8): its name, media type and size, and what it is attached to, in
+### its sealed payload (ADR 0033, D5); the file itself is sealed too, kept
+### in halkyone_base's store (D2) and fetched when shown. The instance sees
+### that it exists, its size and the sealed file's hash, not what it is
+### attached to. Never changed: deleted with what it is attached to, or on
+### its own. Synced.
+class: Attachment
+table: attachment
+database: sync
+fields:
+  ### The sealed file's SHA-256, in lowercase hex: its name in the store,
+  ### which the server reads to serve it and to count and prune the files
+  ### (`myrmex_files.dart`). The hash of sealed bytes says nothing of the file.
+  sha256: String
+  ### The key it is sealed with (ADR 0002's envelope); never null in Todo,
+  ### where everything is sealed.
+  keyId: String?
+  ### The content, sealed: UTF-8 JSON with a `schemaVersion` once opened.
+  payload: ByteData
+  ### The sealing's nonce (ADR 0002's envelope).
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see content_key).
+  attachment_space_idx:
+    fields: spaceId
+  # A space's live files, for the room counted and the pruning.
+  attachment_hash_idx:
+    fields: spaceId, sha256

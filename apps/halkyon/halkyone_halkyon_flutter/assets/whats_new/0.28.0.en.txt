@@ -1,0 +1,2 @@
+- Halkyon's icon shows the kingfisher larger.
+- Texts that still said "Learn" now say "Halkyon".

@@ -1,0 +1,21 @@
+### The person's favourite course (Halkyon's ADR 0079, A5): theirs alone, in their
+### own space, whoever else follows the course. One row a favourite, deleted when it
+### is no longer one. Synced.
+class: CourseFavourite
+table: course_favourite
+database: sync
+fields:
+  ### The course.
+  # By its ID alone, without a relation (Halkyon's ADR 0044, D26): the course may
+  # be in a space the person shares. Deleting the course deletes this row on the
+  # device that deletes it.
+  courseId: UuidValue
+  ### When it became a favourite, in UTC. Two devices starring at once make two
+  ### rows: the latest counts.
+  starredAt: DateTime
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  course_favourite_space_idx:
+    fields: spaceId
+  course_favourite_course_idx:
+    fields: courseId

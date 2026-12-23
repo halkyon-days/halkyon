@@ -1,0 +1,6 @@
+### A new authenticator (ADR 0017): the `otpauth://` URI its app reads from a
+### QR code, shown this once, and the ID a code from it confirms.
+class: AuthenticatorEnrolment
+fields:
+  authenticator: UuidValue
+  uri: String

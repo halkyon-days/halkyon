@@ -1,0 +1,46 @@
+# LanguageTool for Halkyon's grammar checks (Halkyon's ADR 0024): with halkyon.yaml.
+# Its language model for telling languages apart (fastText), where wanted, goes into the
+# languagetool_fasttext volume.
+
+x-logging: &logging
+  driver: local
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  languagetool:
+    image: meyay/languagetool@sha256:80de71abb2d797511240c3b47e0b4d1ed855ada49c92c8d2ee152f9aa1725aec
+    restart: unless-stopped
+    user: "61081:61081"
+    read_only: true
+    tmpfs:
+      - /tmp:exec,size=64m,uid=61081,gid=61081
+    environment:
+      JAVA_XMS: 256m
+      JAVA_XMX: 1g
+    volumes:
+      - languagetool_fasttext:/fasttext
+    mem_limit: 2g
+    depends_on:
+      languagetool-volume:
+        condition: service_completed_successfully
+    logging:
+      driver: none # what is checked is people's writing: never logged
+
+  # A new volume is root's: handed to LanguageTool's user once, before it starts.
+  languagetool-volume:
+    image: meyay/languagetool@sha256:80de71abb2d797511240c3b47e0b4d1ed855ada49c92c8d2ee152f9aa1725aec
+    restart: "no"
+    user: "0:0"
+    entrypoint: ["chown", "61081:61081", "/fasttext"]
+    network_mode: none
+    volumes:
+      - languagetool_fasttext:/fasttext
+
+  halkyon-server:
+    environment:
+      LANGUAGETOOL_URL: http://languagetool:8081/
+
+volumes:
+  languagetool_fasttext:

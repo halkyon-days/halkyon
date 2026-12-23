@@ -1,0 +1,17 @@
+### A studyset of a counted person's that is a copy of a published one, as
+### their device reports it (ADR 0019, D3): the instance can't read a private
+### copy's origin. Replaced with each report; gone once they stop being
+### counted. Never sent.
+class: LearningCopy
+table: learning_copy
+serverOnly: true
+fields:
+  ### Whose copy it is.
+  authUserId: UuidValue
+  ### The publication's public id.
+  publicationId: String
+  ### The person's studyset that is part of the copy.
+  studysetId: UuidValue
+indexes:
+  learning_copy_person_idx:
+    fields: authUserId

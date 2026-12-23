@@ -1,0 +1,6 @@
+- Train starts again on Android: 0.1.0 crashed on start.
+- Strength plans and sessions, equipment by place and a plate calculator.
+- Each workout's weather, and reminders to move with workouts suggested from your steps.
+- The Polar Loop detects your training itself; Health Connect's permissions fixed on Android 14 and later.
+- One Profile for every Halkyon app, and a new dumbbell icon.
+- Train on the Linux desktop, as a snap.

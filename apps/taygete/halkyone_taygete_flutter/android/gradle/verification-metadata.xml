@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Polar's BLE SDK comes from JitPack (ADR 0030, D34), which builds it from
+  Polar's repository itself: its files are pinned here by their SHA-256, as
+  JitPack served them on 28 Oct 2026, so that a file changed there fails the
+  build. Media3, the recording's music player (ADR 0030, D48), is pinned so
+  too, as Google's Maven served it on 29 Oct 2026, written by Gradle
+  (its option write-verification-metadata, sha256). Everything else comes from
+  Google's and Maven Central's repositories and is trusted as before.
+-->
+<verification-metadata xmlns="https://schema.gradle.org/dependency-verification"
+                       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                       xsi:schemaLocation="https://schema.gradle.org/dependency-verification https://schema.gradle.org/dependency-verification/dependency-verification-1.3.xsd">
+   <configuration>
+      <verify-metadata>true</verify-metadata>
+      <verify-signatures>false</verify-signatures>
+      <trusted-artifacts>
+         <trust group="^(?!(com[.]github[.]polarofficial|androidx[.]media3)$).*$" regex="true"/>
+      </trusted-artifacts>
+   </configuration>
+   <components>
+      <component group="androidx.media3" name="media3-common" version="1.10.1">
+         <artifact name="media3-common-1.10.1.aar">
+            <sha256 value="39686f54ff6baf8cbc841199afd55619533eaef2ab6cd0efc32b8a3c55dd88c3" origin="Google's Maven, 29 Oct 2026"/>
+         </artifact>
+         <artifact name="media3-common-1.10.1.module">
+            <sha256 value="a81b2f0ebc256fe0e09f05d93c5259ade5bf44707748b9295343bee67575d9c2" origin="Google's Maven, 29 Oct 2026"/>
+         </artifact>
+      </component>
+      <component group="androidx.media3" name="media3-container" version="1.10.1">
+         <artifact name="media3-container-1.10.1.aar">
+            <sha256 value="a198b62c577fa434941282fbfa31eb66ff0ff308a6573edf0b5dd01f4e38445d" origin="Google's Maven, 29 Oct 2026"/>
+         </artifact>
+         <artifact name="media3-container-1.10.1.module">
+            <sha256 value="e2a1c62c7e5d1013b906bc6ff5056db3e797cda4505e2d7d229524b24ca67a0e" origin="Google's Maven, 29 Oct 2026"/>
+         </artifact>
+      </component>
+      <!-- CameraX's camera-video asks for it (1.9.0, resolved to 1.10.1), as the
+           camera plugin brings CameraX in for scanning a hand-over's code (Halkyon's
+           ADR 0072, A14); as Gradle fetched it from Google's Maven, 28 Nov 2026, each
+           file's SHA-1 as its cache folder names it. -->
+      <component group="androidx.media3" name="media3-muxer" version="1.10.1">
+         <artifact name="media3-muxer-1.10.1.aar">
+            <sha256 value="a1b91bfd26d8eeaa1db23f01abaed4ab3565bfa34e4466f34f79e0166d1961c2" origin="Google's Maven, 28 Nov 2026"/>
+         </artifact>
+         <artifact name="media3-muxer-1.10.1.module">
+            <sha256 value="029b2ff82c842c0ba197ffe00c95ebe3b7eae2214eb794494bccf99f19f1de12" origin="Google's Maven, 28 Nov 2026"/>
+         </artifact>
+      </component>
+      <!-- A release build resolves each plugin on its own as well: there the camera
+           plugin's own classpath keeps CameraX's 1.9.0 of these three, which no build
+           before Taygete 0.11.0 met. As Google's Maven served them, 4 Dec 2026, each
+           file fetched from it directly matching what Gradle wrote (its option
+           write-verification-metadata, sha256). -->
+      <component group="androidx.media3" name="media3-common" version="1.9.0">
+         <artifact name="media3-common-1.9.0.aar">
+            <sha256 value="714114bf8a56fe44f0f78b499ae7ea3bed52391313794c8abdc1b687700d42aa" origin="Google's Maven, 4 Dec 2026"/>
+         </artifact>
+         <artifact name="media3-common-1.9.0.module">
+            <sha256 value="02d42f8fd7cc53c385256f417df73a5cf30e8b7c5635ca5786148518ce711b75" origin="Google's Maven, 4 Dec 2026"/>
+         </artifact>
+      </component>
+      <component group="androidx.media3" name="media3-container" version="1.9.0">
+         <artifact name="media3-container-1.9.0.aar">
+            <sha256 value="f73cea4fe8a2bf9eb6462bfb7a547d1aaf55395d0007eed6fadb129b56927c0d" origin="Google's Maven, 4 Dec 2026"/>
+         </artifact>
+         <artifact name="media3-container-1.9.0.module">
+            <sha256 value="5a5f4d796aa34a3480ea75df73892d68eba7cd4bc239c116eee3816ce973d469" origin="Google's Maven, 4 Dec 2026"/>
+         </artifact>
+      </component>
+      <component group="androidx.media3" name="media3-muxer" version="1.9.0">
+         <artifact name="media3-muxer-1.9.0.aar">
+            <sha256 value="452b182d84cfe20d1154d999107b9aac7c218ad8ee208d35d067916a92a02031" origin="Google's Maven, 4 Dec 2026"/>
+         </artifact>
+         <artifact name="media3-muxer-1.9.0.module">
+            <sha256 value="e22678eed7457db37ceb4f14d96c761fa5055a114b4750892cf42b820a791428" origin="Google's Maven, 28 Nov 2026"/>
+         </artifact>
+      </component>
+      <component group="androidx.media3" name="media3-database" version="1.10.1">
+         <artifact name="media3-database-1.10.1.aar">
+            <sha256 value="520e6f814e42a7d428db187ac073b453c0fcba0f4f5f4edd1cf33fafd2cfb740" origin="Google's Maven, 29 Oct 2026"/>
+         </artifact>
+         <artifact name="media3-database-1.10.1.module">
+            <sha256 value="c380fea161e80d8074215a20e86e3dc2c2d825de964ca87aee66c8331f5ae252" origin="Google's Maven, 29 Oct 2026"/>
+         </artifact>
+      </component>
+      <component group="androidx.media3" name="media3-datasource" version="1.10.1">
+         <artifact name="media3-datasource-1.10.1.aar">
+            <sha256 value="e22f9f779047ce951152c793af094593e7cbb52475a82d56fa4f869fd319e700" origin="Google's Maven, 29 Oct 2026"/>
+         </artifact>
+         <artifact name="media3-datasource-1.10.1.module">
+            <sha256 value="9d32d2ec6a983ee9f418bcc05777aa23eee4db37bf794f44fb66a05d6f22e963" origin="Google's Maven, 29 Oct 2026"/>
+         </artifact>
+      </component>
+      <component group="androidx.media3" name="media3-decoder" version="1.10.1">
+         <artifact name="media3-decoder-1.10.1.aar">
+            <sha256 value="a9fb2b8fa1d54b4a8d6bda98a1c655b04d59c74b3ace7e2503e9e39830f13aee" origin="Google's Maven, 29 Oct 2026"/>
+         </artifact>
+         <artifact name="media3-decoder-1.10.1.module">
+            <sha256 value="388d5226366edd1facf8eec42cb5420871a46032d545286e90eaea8454789580" origin="Google's Maven, 29 Oct 2026"/>
+         </artifact>
+      </component>
+      <component group="androidx.media3" name="media3-exoplayer" version="1.10.1">
+         <artifact name="media3-exoplayer-1.10.1.aar">
+            <sha256 value="19090f829afbbb595d67618f59c212f72b433ac01dc72b47594cf42552c8ed61" origin="Google's Maven, 29 Oct 2026"/>
+         </artifact>
+         <artifact name="media3-exoplayer-1.10.1.module">
+            <sha256 value="ba0b9ef325fa114baa0f2fbdb4caf54029606924be1999f4af02bed5f079756b" origin="Google's Maven, 29 Oct 2026"/>
+         </artifact>
+      </component>
+      <component group="androidx.media3" name="media3-extractor" version="1.10.1">
+         <artifact name="media3-extractor-1.10.1.aar">
+            <sha256 value="3c823279356b64f4215a8c6cb1e6bfa60c533351a651786ad6fa69ad001ef1b1" origin="Google's Maven, 29 Oct 2026"/>
+         </artifact>
+         <artifact name="media3-extractor-1.10.1.module">
+            <sha256 value="b3eb755d7373e4fd199ff80814005f3b303693dfb8ace16b5b9482655d49d493" origin="Google's Maven, 29 Oct 2026"/>
+         </artifact>
+      </component>
+      <component group="com.github.polarofficial" name="polar-ble-sdk" version="8.3.0">
+         <artifact name="polar-ble-sdk-8.3.0.aar">
+            <sha256 value="f207c8b4a1812890e4737ac5c72b46bbcb1889826ef89d82ddc66c5772a826d0" origin="JitPack, 28 Oct 2026"/>
+         </artifact>
+         <artifact name="polar-ble-sdk-8.3.0.module">
+            <sha256 value="00ddeeac9e681cdfa411dd4cb6834968c0b08c18efff7debbd9d6379200293fc" origin="JitPack, 28 Oct 2026"/>
+         </artifact>
+         <artifact name="polar-ble-sdk-8.3.0.pom">
+            <sha256 value="1bceb6bf7e24262b196a3a7d55b94dadbfbe9428fe5aa998e20d4e6b4a4e1285" origin="JitPack, 28 Oct 2026"/>
+         </artifact>
+      </component>
+   </components>
+</verification-metadata>

@@ -1,0 +1,5 @@
+- Änderungen deiner anderen Geräte und von Leuten, mit denen du teilst, erscheinen bei offener App binnen Sekunden.
+- Einstellungen → Synchronisierung kann die geschlossene App über eine UnifiedPush-App wie ntfy wecken (Android).
+- Einstellungen › Sicherung exportiert deine ganze Bibliothek als ein Archiv; Importieren in der Bibliothek holt sie zurück.
+- Der Name der App steht beim ersten Start in breiten Fenstern wieder in der Mitte.
+- Kleinere Korrekturen beim Lernen und in Fehler melden.

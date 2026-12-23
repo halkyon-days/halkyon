@@ -1,0 +1,8 @@
+{
+  "description": "Übe Programmier-Szenarien aus deinen Halkyon-Lernsets in einer virtuellen Maschine, geprüft und nach Plan wiederholt",
+  "view.practice": "Übung",
+  "command.pair": "Pair (verbinden)",
+  "command.virtualMachines": "Virtuelle Maschinen",
+  "setting.multipassPath": "Wo `multipass` ist. Leer wird es im `PATH` gesucht und dort, wo sein Installationsprogramm es ablegt.",
+  "setting.virtualMachinesKept": "Wie viele virtuelle Maschinen auf diesem Computer bleiben. Darüber hinaus wird die am längsten nicht genutzte gelöscht, wenn eine andere erstellt wird, was vorher fragt."
+}

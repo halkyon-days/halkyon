@@ -1,0 +1,20 @@
+### A discussion as the app shows it: the question, its answers, the accepted
+### one first, then the oldest first, and the comments on both, oldest first.
+class: DiscussionView
+fields:
+  question: DiscussionPostView
+  ### The published studyset it is on: its public id, title and location.
+  publicId: UuidValue
+  studysetTitle: String
+  location: String
+  ### What it is about.
+  target: DiscussionTarget
+  answers: List<DiscussionPostView>
+  comments: List<DiscussionPostView>
+  acceptedAnswerId: UuidValue?
+  ### Whether the viewer asked it, and so may accept an answer.
+  asker: bool
+  ### Whether the viewer is the studyset's author, and so may hide posts.
+  author: bool
+  ### Why the viewer may not write in it; null when they may.
+  refusal: DiscussionRefusal?

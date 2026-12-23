@@ -1,0 +1,21 @@
+### A workout (ADR 0030, D14): a run, a ride, a row. Everything about it is in
+### its sealed payload (D7): its type, when it started and ended, its name,
+### notes and totals; the instance sees that it exists, its size and when it
+### changed. Changed when edited, the last writer winning, as a studyset's
+### payload in Learn; its samples are its series (`workout_series`), which
+### never change. Synced.
+class: Workout
+table: workout
+database: sync
+fields:
+  ### The key it is sealed with (ADR 0002's envelope); never null in Taygete,
+  ### where everything is sealed.
+  keyId: String?
+  ### The content, sealed: UTF-8 JSON with a `schemaVersion` once opened.
+  payload: ByteData
+  ### The sealing's nonce (ADR 0002's envelope).
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see content_key).
+  workout_space_idx:
+    fields: spaceId

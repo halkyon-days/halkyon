@@ -1,0 +1,10 @@
+### A file doesn't fit: it would take the caller past what they may keep, or the
+### instance past what it keeps in all. Nothing was stored.
+exception: FileLimitExceededException
+fields:
+  ### Whether the instance is full, rather than the caller's own room.
+  instanceFull: bool
+  ### What the caller may keep, in bytes.
+  limitBytes: int
+  ### What the caller keeps now, in bytes.
+  usedBytes: int

@@ -1,0 +1,14 @@
+### A file a device downloads to look Japanese up by itself (ADR 0012): MeCab's
+### IPADIC, which cuts text into words, or a dictionary as the instance holds it.
+### The app keeps one of each name and downloads it again when its hash changes.
+class: DeviceDictionaryFile
+fields:
+  ### What it is: `mecab-ipadic`, or a dictionary by its source and meaning
+  ### language (`jmdict-en`).
+  name: String
+  ### Where to download it, on the instance's web server.
+  url: String
+  ### Its SHA-256, in hex.
+  sha256: String
+  ### Its size, in bytes.
+  size: int

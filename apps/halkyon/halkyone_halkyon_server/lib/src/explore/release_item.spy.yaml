@@ -1,0 +1,7 @@
+### One JSON file of a release.
+class: ReleaseItem
+fields:
+  ### Its path in the release.
+  path: String
+  ### Its content.
+  json: String

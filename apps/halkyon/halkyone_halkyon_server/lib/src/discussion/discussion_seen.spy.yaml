@@ -1,0 +1,15 @@
+### When a person last read a discussion, for their inbox to say what is new.
+### Server only.
+class: DiscussionSeen
+serverOnly: true
+table: discussion_seen
+fields:
+  authUserId: UuidValue
+  ### The question; the row goes with it.
+  questionId: UuidValue, relation(parent=discussion_post, onDelete=Cascade)
+  ### When, in UTC.
+  seenAt: DateTime
+indexes:
+  discussion_seen_pair_idx:
+    fields: authUserId, questionId
+    unique: true

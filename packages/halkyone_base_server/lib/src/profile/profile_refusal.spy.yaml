@@ -1,0 +1,29 @@
+### Why saving or removing a public profile was refused; nothing changed.
+enum: ProfileRefusal
+serialized: byName
+values:
+  ### The handle isn't 1 to 30 letters (a to z), digits or underscores.
+  - handleInvalid
+  ### The handle is kept for the instance (`admin`, `support`, …).
+  - handleReserved
+  ### Someone else has the handle, whatever its case.
+  - handleTaken
+  ### The person has published: their handle can't change, nor their profile
+  ### go, any more.
+  - published
+  ### The display name is longer than 30 characters.
+  - displayNameTooLong
+  ### The bio is longer than 500 characters.
+  - bioTooLong
+  ### More than 4 links.
+  - tooManyLinks
+  ### A link isn't an absolute HTTP(S) URL of at most 2,000 characters.
+  - linkInvalid
+  ### The avatar isn't a PNG of at most 1 MB.
+  - avatarInvalid
+  ### The links were checked too often in the last hour.
+  - tooManyLinkChecks
+  ### Too many answers about new handles in the last hour (checking them,
+  ### saving, signing up or blocking with them): each tells which handles
+  ### exist.
+  - tooManyHandleChecks

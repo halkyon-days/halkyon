@@ -1,0 +1,27 @@
+#!/bin/sh
+# An app server's own commands (ADR 0057, D4), run in a container of its image beside the
+# running one, never over the network:
+#   ./instance halkyon operator you@example.org   names that account operator, approving it
+#   ./instance halkyon operator --remove <address> takes the role back (never the last)
+#   ./instance halkyon operators                   lists the operators
+#   ./instance halkyon waiting                     lists who waits, with their four words
+#   ./instance halkyon approve <address>           approves an account waiting
+#   ./instance halkyon secrets                     a new .env's secrets for that app
+set -eu
+cd "$(dirname "$0")"
+case ${1:-} in
+  halkyon | myrmex | taygete | enhydra) app=$1; shift ;;
+  *)
+    echo "Usage: ./instance <halkyon|myrmex|taygete|enhydra> <command>" >&2
+    echo "  (./instance halkyon help: the commands)" >&2
+    exit 64
+    ;;
+esac
+# Secrets need no running instance, nor an .env holding them already (an app switched
+# on later): its pinned image alone, run on its own.
+if [ "${1:-}" = secrets ]; then
+  image=$(sed -n "s/^$(echo "$app" | tr a-z A-Z)_SERVER_IMAGE=//p" images.env 2>/dev/null)
+  [ -n "$image" ] || { echo "No image of $app pinned: add $app.yaml to COMPOSE_FILE, ./update.sh --pin" >&2; exit 1; }
+  exec docker run --rm --entrypoint ./bin/instance "$image" "$@"
+fi
+exec ./compose --progress quiet run --rm --no-deps --entrypoint ./bin/instance "$app-server" "$@"

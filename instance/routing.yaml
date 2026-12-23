@@ -1,0 +1,70 @@
+# Taygete's routes from the instance itself, BRouter (Taygete's ADR 0030): with
+# taygete.yaml. The segments of BROUTER_REGION (unset Europe's box) downloaded and kept new
+# by taygete-routing-segments; asked by Taygete's server alone, on a network of their own.
+
+x-logging: &logging
+  driver: local
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  taygete-routing:
+    image: ${TAYGETE_ROUTING_IMAGE:?run ./update.sh, no TAYGETE_ROUTING_IMAGE in images.env}
+    restart: unless-stopped
+    user: "61177:61177"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,uid=61177,gid=61177
+    volumes:
+      - routing_segments:/segments4:ro
+    networks:
+      - routing
+    mem_limit: 640m
+    depends_on:
+      taygete-routing-volume:
+        condition: service_completed_successfully
+    logging:
+      driver: none # routes asked for say where people go
+
+  taygete-routing-segments:
+    image: ${TAYGETE_ROUTING_IMAGE:?run ./update.sh, no TAYGETE_ROUTING_IMAGE in images.env}
+    restart: unless-stopped
+    user: "61177:61177"
+    read_only: true
+    command: ["/app/segments.sh"]
+    environment:
+      BROUTER_REGION: ${BROUTER_REGION:--25,35,40,70}
+    volumes:
+      - routing_segments:/segments4
+    networks:
+      - downloads
+    mem_limit: 64m
+    depends_on:
+      taygete-routing-volume:
+        condition: service_completed_successfully
+    logging: *logging
+
+  # A new volume is root's: handed to the routing's user once, before it starts.
+  taygete-routing-volume:
+    image: ${TAYGETE_ROUTING_IMAGE:?run ./update.sh, no TAYGETE_ROUTING_IMAGE in images.env}
+    restart: "no"
+    user: "0:0"
+    entrypoint: ["chown", "61177:61177", "/segments4"]
+    network_mode: none
+    volumes:
+      - routing_segments:/segments4
+
+  taygete-server:
+    environment:
+      BROUTER_URL: http://taygete-routing:17777/
+    networks:
+      - routing
+
+networks:
+  routing:
+    internal: true
+  downloads:
+
+volumes:
+  routing_segments:

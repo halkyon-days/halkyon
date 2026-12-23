@@ -1,0 +1,1 @@
+- Nach dem Start zeigt die Bibliothek die Zahlen jedes Lernsets sofort und aktualisiert sie, sobald sie neu berechnet sind.

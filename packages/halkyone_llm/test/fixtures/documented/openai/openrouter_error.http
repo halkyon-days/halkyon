@@ -1,0 +1,9 @@
+HTTP 200
+content-type: text/event-stream
+
+: OPENROUTER PROCESSING
+
+data: {"id":"gen-1761400600-a","object":"chat.completion.chunk","created":1761400600,"model":"mistralai/mistral-small","provider":"Mistral","choices":[{"index":0,"delta":{"role":"assistant","content":"„Hund“"},"finish_reason":null}]}
+
+data: {"id":"gen-1761400600-a","object":"chat.completion.chunk","created":1761400600,"model":"mistralai/mistral-small","provider":"Mistral","error":{"code":"server_error","message":"Provider disconnected"},"choices":[{"index":0,"delta":{"content":""},"finish_reason":"error"}]}
+

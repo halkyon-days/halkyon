@@ -1,0 +1,13 @@
+### A file of the latest release of a studyset on Explore whose SHA-256
+### starts as asked (Halkyon's ADR 0048, D9): the whole hash, which the
+### device matches against its own, and the studyset holding it.
+class: PublishedFileMatch
+fields:
+  ### The file's SHA-256, in lowercase hex.
+  sha256: String
+  ### The published studyset's public id, as Explore names it.
+  publicId: UuidValue
+  ### Its latest release's title.
+  title: String
+  ### Its latest release's version.
+  version: int

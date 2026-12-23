@@ -1,0 +1,6 @@
+- Voice mode: talk with the assistant, spoken back and forth.
+- + in the assistant opens Camera, Photos and Files, and shows what goes along.
+- The assistant's field spans the screen, its buttons stay put as who answers changes.
+- A studyset is made private in Edit; the lock beside it only shows it.
+- Explanations wait behind a question mark beside their title.
+- An authenticator's key can be copied, and its codes have six digits.

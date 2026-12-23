@@ -1,0 +1,3 @@
+- Settings can show cards and notes in OpenDyslexic or Atkinson Hyperlegible, and with wider spacing between letters, words and lines.
+- In Firefox, the app's logo shows whole again.
+- Tab moves through the side bar, the screen and the pane in turn, skipping what is hidden.

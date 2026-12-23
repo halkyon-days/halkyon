@@ -1,0 +1,12 @@
+### What a sign-in challenge is for.
+enum: SignInChallengePurpose
+serialized: byName
+values:
+  ### Signing in with the password (SRP).
+  - password
+  ### Proving the recovery phrase by signing a nonce with the account's key.
+  - keyProof
+  ### Proving the password while signed in, to change it, set a new phrase
+  ### or delete the account: counted per account, never toward the
+  ### address's proofs, so strangers' guesses hold no signed-in owner back.
+  - change

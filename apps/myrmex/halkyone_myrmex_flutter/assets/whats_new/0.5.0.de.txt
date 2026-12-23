@@ -1,0 +1,9 @@
+- Halkyon Todo heißt jetzt Myrmex, in Erdbeerrot, unter myrmex.li.
+- Verknüpfe einen Kalender mit einem Projekt: seine Termine erscheinen dort.
+- Aufgaben können Wetter brauchen: trocken, sonnig, ruhig, mild.
+- In Kalender und 3 Tage: über die Stunden ziehen fügt eine Aufgabe hinzu.
+- Dateien an Aufgaben und Kommentaren.
+- Unteraufgaben ziehen; Rechtsklick öffnet das Menü.
+- Ton oder Vibration beim Erledigen.
+- Mobile Daten: Sync fragt zuerst.
+- Seitenleiste mit Projekten in breiten Fenstern.

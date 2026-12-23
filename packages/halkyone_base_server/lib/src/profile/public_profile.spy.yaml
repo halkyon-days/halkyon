@@ -1,0 +1,43 @@
+### A person's public face (Halkyon's ADR 0005, rule 2; ADR 0016): the
+### handle others find them by on the instance's account domain
+### (`ada@halkyon.eu`), a display name, a bio, links and an avatar,
+### the same in every service of the instance. Only people with an identity
+### have one; deleting the person deletes it. Never sent as it is: apps get a
+### `Profile`, without the person's id.
+class: PublicProfile
+serverOnly: true
+table: public_profile
+fields:
+  ### The person: the AuthUser's id.
+  authUserId: UuidValue
+  ### The handle as its person wrote it (`Ada`).
+  handle: String
+  ### The handle in lower case: handles are one whatever their case.
+  handleKey: String
+  ### The name shown beside the handle; empty for none.
+  displayName: String
+  ### A few words about the person; empty for none.
+  bio: String
+  ### Pages about the person (their site, their other accounts), absolute
+  ### HTTP(S) URLs, in their order.
+  links: List<String>
+  ### Those of [links] whose pages link back to the profile's page with
+  ### `rel="me"`, as checked when asked (ADR 0011); null for none. A link
+  ### changed, or a handle, loses its check.
+  verifiedLinks: List<String>?
+  ### The SHA-256 of their avatar, a PNG in the public storage at
+  ### `avatars/<hash>.png` (named by its content, never by the person, so its
+  ### URL tells nothing about whose it is); null for none.
+  avatarHash: String?
+  ### When the person first published; the handle can't change from then
+  ### on, as followers and links refer to it. Null until then.
+  firstPublishedAt: DateTime?
+  ### When the profile last changed, in UTC.
+  updatedAt: DateTime
+indexes:
+  public_profile_person_idx:
+    fields: authUserId
+    unique: true
+  public_profile_handle_idx:
+    fields: handleKey
+    unique: true

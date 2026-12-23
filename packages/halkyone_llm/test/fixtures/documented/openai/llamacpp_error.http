@@ -1,0 +1,7 @@
+HTTP 200
+content-type: text/event-stream
+
+data: {"choices":[{"finish_reason":null,"index":0,"delta":{"role":"assistant","content":null}}],"created":1761400500,"id":"chatcmpl-x3Yb","model":"gpt-oss-20b","system_fingerprint":"b6900","object":"chat.completion.chunk"}
+
+data: {"error":{"code":500,"message":"the request exceeds the available context size","type":"server_error"}}
+

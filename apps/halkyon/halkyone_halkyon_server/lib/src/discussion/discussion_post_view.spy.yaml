@@ -1,0 +1,26 @@
+### A question, an answer or a comment as the app shows it.
+class: DiscussionPostView
+fields:
+  id: UuidValue
+  ### 'question', 'answer' or 'comment'.
+  kind: String
+  ### What a comment is on, its question or an answer; null otherwise.
+  parentId: UuidValue?
+  ### Who wrote it, as their public profile shows them; null once deleted,
+  ### or when its writer has no public profile any more.
+  by: FeedbackPerson?
+  ### Whether its writer is the published studyset's author.
+  fromAuthor: bool
+  ### A question's title.
+  title: String?
+  ### What it says: rich text (the document's JSON), a comment's plain text;
+  ### empty once deleted.
+  body: String
+  ### When it was written and last edited, in UTC.
+  createdAt: DateTime
+  editedAt: DateTime?
+  deleted: bool
+  ### Whether the author hid it: then only its writer and the author see it.
+  hidden: bool
+  ### Whether the viewer wrote it.
+  mine: bool

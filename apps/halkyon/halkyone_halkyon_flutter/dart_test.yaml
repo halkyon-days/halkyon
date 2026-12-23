@@ -1,0 +1,8 @@
+tags:
+  # Tests against a running server (`serverpod start`), such as the sync tests in
+  # test/sync/ (ADR 0001, rule 9). tool/check.sh skips them; run them with
+  # `flutter test -t requires-server`.
+  requires-server: {}
+  # Benchmarks on a real local sync database (test/benchmark/), skipped unless
+  # HALKYON_BENCHMARK is set: `HALKYON_BENCHMARK=1 flutter test -t benchmark`.
+  benchmark: {}

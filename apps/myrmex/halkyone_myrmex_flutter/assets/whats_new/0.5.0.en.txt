@@ -1,0 +1,9 @@
+- Halkyon Todo is now Myrmex, in strawberry, at myrmex.li.
+- Link a calendar to a project: its events show beside your tasks.
+- Tasks can need dry, sunny, calm or mild weather.
+- In Calendar and 3-day, drag across the hours to add a task.
+- Attach files to tasks and comments.
+- Drag sub-tasks into order; right click a task for its menu.
+- A chime or tap when you complete a task.
+- On mobile data, sync asks first.
+- A side bar with your projects in wide windows.

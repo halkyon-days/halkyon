@@ -1,0 +1,7 @@
+### A category of the operator's own (ADR 0038, D16), with its names, beside
+### Enhydra's own, which the app names.
+class: LibraryCategory
+fields:
+  key: String
+  english: String
+  german: String

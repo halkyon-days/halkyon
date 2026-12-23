@@ -1,0 +1,46 @@
+# The Docker build context is the repository root. Nothing secret, local or bulky
+# goes into it: the servers' and the curator's Dockerfiles copy whole package folders
+# (each every package it resolves, which test/deploy/images_test.dart holds to its
+# pubspecs, so none of them may be left out here).
+
+# Secrets and local state
+**/config/passwords.yaml
+# Dictionary files: tens of megabytes, mounted on an instance, never built in
+apps/halkyon/halkyone_halkyon_server/dictionaries/
+deploy/dictionaries/
+# BRouter's segments, the map's tiles, Photon's database: gigabytes, mounted on an
+# instance, never built in
+deploy/brouter/segments/
+deploy/maps/tiles/
+deploy/photon/data/
+# Published studysets' repositories of a development server
+apps/halkyon/halkyone_halkyon_server/repositories/
+# A development server's and the tests' databases
+**/.serverpod/
+deploy/.env
+**/*.log
+
+# Tooling and build output
+.git/
+**/.dart_tool/
+**/build/
+.vscode/
+.claude/
+
+# Not needed to build the server or the curator
+apps/halkyon/halkyone_halkyon_flutter/
+apps/halkyon/halkyone_halkyon_client/
+apps/halkyon/tool/
+apps/myrmex/halkyone_myrmex_flutter/
+apps/myrmex/halkyone_myrmex_client/
+apps/taygete/halkyone_taygete_flutter/
+apps/taygete/halkyone_taygete_client/
+packages/halkyone_app/
+packages/halkyone_editor/
+packages/halkyone_interop/
+packages/halkyone_keys/
+packages/halkyone_ui/
+docs/
+snap/
+NEXT.md
+SHARED-PACKAGES.md

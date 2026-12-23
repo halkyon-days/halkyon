@@ -1,0 +1,2 @@
+- Melde dich mit einem Passkey aus deinem Passwortmanager an, und füge Passkeys unter Profil, Passkeys hinzu oder entferne sie.
+- Unter Linux meldest du dich mit einem Passkey über deinen Browser an und fügst dort auch Passkeys hinzu.

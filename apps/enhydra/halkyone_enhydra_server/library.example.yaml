@@ -1,0 +1,97 @@
+# An operator's library for Enhydra (ADR 0038, D16): this file,
+# named library.yaml, at the top of the folder MEDITATE_LIBRARY_DIR names,
+# with the recordings and pictures it lists below it. The server reads it as
+# it starts and again every ten minutes; check a folder before deploying it
+# with `dart run bin/check_library.dart <folder>` (in this package).
+#
+# Every entry here is made up, as a sample: write your own, and offer only
+# what you may (the licence and credit are required, and shown in the app).
+#
+# The format's version.
+version: 1
+
+# Categories of your own, beside Enhydra's (meditation, sleep-story, sound,
+# movement, autogenic-training, progressive-muscle-relaxation, routine,
+# dream-journey, knowledge, morning-story, other), named in English and
+# German. Optional.
+categories:
+  - key: breathwork
+    english: Breathwork
+    german: Atemarbeit
+
+# What there is to listen to.
+items:
+  # The id is your stable slug (a-z, 0-9, -): people's favourites, sittings
+  # and lessons done refer to it, so never change it once offered.
+  - id: evening-body-scan
+    title: An evening body scan
+    category: meditation
+    description: Attention moves slowly from the feet to the crown.
+    speaker: Sample Speaker
+    # BCP 47: en, de, de-CH, …
+    language: en
+    # Paths are relative to this folder, and must stay inside it.
+    image: images/body-scan.jpg
+    # Required: the licence you offer it under, and whom to credit.
+    licence: CC BY 4.0
+    licence-url: https://creativecommons.org/licenses/by/4.0/
+    credit: Sample Speaker, recorded for this instance
+    # One or more recordings, by length or voice; a duration in seconds, or
+    # as m:ss or h:mm:ss.
+    audio:
+      - file: audio/body-scan-10.mp3
+        label: 10 minutes
+        duration: "10:12"
+      - file: audio/body-scan-20.mp3
+        label: 20 minutes
+        duration: 1205
+
+  - id: soft-rain
+    title: Soft rain
+    category: sound
+    description: Rain on a roof, to sit with in silence.
+    language: en
+    licence: CC0 1.0
+    credit: Sample Recordist
+    audio:
+      - file: audio/soft-rain.ogg
+        duration: "30:00"
+
+  - id: box-breathing
+    title: Box breathing
+    category: breathwork
+    speaker: Sample Speaker
+    language: en
+    licence: CC BY 4.0
+    credit: Sample Speaker
+    audio:
+      - file: audio/box-breathing.mp3
+        duration: "5:30"
+
+  - id: abendliche-ruhe
+    title: Abendliche Ruhe
+    category: sleep-story
+    description: Eine kurze Geschichte zum Einschlafen.
+    speaker: Beispielsprecherin
+    language: de
+    licence: CC BY-SA 4.0
+    credit: Beispielsprecherin
+    audio:
+      - file: audio/abendliche-ruhe.m4a
+        duration: "14:40"
+
+# Courses: lessons in order, each one of the items above.
+courses:
+  - id: a-calm-week
+    title: A calm week
+    description: Three evenings to begin with.
+    category: meditation
+    language: en
+    image: images/calm-week.png
+    lessons:
+      - item: evening-body-scan
+        title: Evening one, the body
+      - item: box-breathing
+        title: Evening two, the breath
+      - item: soft-rain
+        title: Evening three, listening

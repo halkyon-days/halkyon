@@ -1,0 +1,7 @@
+- Der Sprachmodus ist weg; das Mikrofon diktiert in deine Frage, bis du es stoppst.
+- Die Knöpfe der Frage stehen in einer Reihe; wer antwortet, zeigt das Modell in der Farbe seines Anbieters.
+- Die Frage bleibt offen, wenn du den Tab wechselst.
+- Im Lernset flackert und springt das Fragefeld nicht mehr.
+- Karteikarten aus einem Text ist aus „Material hinzufügen“ raus.
+- Die Einstellungen listen die Wörterbücher auf diesem Gerät.
+- Widgets auf der Startseite bleiben, wo du sie ablegst.

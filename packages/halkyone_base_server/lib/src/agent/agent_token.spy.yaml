@@ -1,0 +1,21 @@
+### The token an agent signs in with (Halkyon's ADR 0044, D12, D43, D45):
+### one an agent, 32 random bytes shown to its owner once, kept as their
+### SHA-256 alone. It lapses 90 days after it was last used.
+class: AgentToken
+serverOnly: true
+table: agent_token
+fields:
+  ### The agent's account.
+  agentId: UuidValue
+  ### SHA-256 of the token as the agent sends it, in hex.
+  tokenHash: String
+  createdAt: DateTime
+  ### When the agent last signed in with it; null while never.
+  lastUsedAt: DateTime?
+indexes:
+  agent_token_agent_idx:
+    fields: agentId
+    unique: true
+  agent_token_hash_idx:
+    fields: tokenHash
+    unique: true

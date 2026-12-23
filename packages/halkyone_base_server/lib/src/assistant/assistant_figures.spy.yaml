@@ -1,0 +1,31 @@
+### What one person used of one assistant on one UTC day (Halkyon Learn's
+### ADR 0021, D3, point 8, D41 and D42): never what they asked, nor the
+### answer. Kept 3 months, deleted with the person. Kept by the register
+### alone.
+class: AssistantFigures
+serverOnly: true
+table: assistant_figures
+fields:
+  ### The person: their ID (deleted with them, `deletePerson`).
+  authUserId: UuidValue
+  ### The assistant's ID.
+  assistant: String
+  ### The UTC day, at its midnight.
+  day: DateTime
+  ### The requests forwarded.
+  requests: int
+  ### The input tokens the provider counted.
+  inputTokens: int
+  ### The output tokens the provider counted, thinking included.
+  outputTokens: int
+  ### What it cost at the prices of the time, in millionths of the
+  ### currency; 0 where the assistant had no prices.
+  costMicros: int
+indexes:
+  ### One row per person, assistant and day, which each request adds to.
+  assistant_figures_day_idx:
+    fields: authUserId, assistant, day
+    unique: true
+  ### The days pruned after 3 months.
+  assistant_figures_age_idx:
+    fields: day

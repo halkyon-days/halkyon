@@ -1,0 +1,14 @@
+### A course of the instance's library (ADR 0038, D16): lessons in order, each
+### a library item.
+class: LibraryCourse
+fields:
+  ### The operator's stable slug, which lessons done refer to.
+  id: String
+  title: String
+  description: String?
+  category: String
+  ### Its language, as BCP 47.
+  language: String
+  ### Its picture's served name, if it has one.
+  image: String?
+  lessons: List<LibraryLesson>

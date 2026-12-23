@@ -1,0 +1,6 @@
+### Mailing a code, accepting it, or signing in with an email address was
+### refused; nothing changed.
+exception: EmailSignInRefusedException
+fields:
+  ### Why it was refused.
+  reason: EmailSignInRefusal

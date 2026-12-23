@@ -1,0 +1,7 @@
+- Erinnerungen kommen auf die Minute; Todo fragt vorher um Erlaubnis.
+- Heute: Layout Kalender, Aufgaben ziehst du aus dem Plan auf eine Stunde.
+- „Aufgabe hinzufügen“ hebt Daten beim Tippen hervor, die Rücktaste lässt ein Wort Text bleiben, diktieren geht auch.
+- „Projekt hinzufügen“ ist eine eigene Seite, mit Unterprojekten und Favoriten.
+- Unteraufgaben öffnen sich im Blatt ihrer Aufgabe.
+- Uhrzeiten bleiben, Projekte behalten ihre Anzeige.
+- Einstellungen: Darstellung und Sprache wählen.

@@ -1,0 +1,5 @@
+HTTP 429
+content-type: application/json
+retry-after: 20
+
+{"error":{"message":"Rate limit reached for gpt-5-mini in organization org-x on requests per min (RPM): Limit 500, Used 500, Requested 1.","type":"requests","param":null,"code":"rate_limit_exceeded"}}

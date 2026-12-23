@@ -1,0 +1,7 @@
+- Aufzeichnungen folgen dem GPS wieder auf Handys, auf denen sie darauf warteten.
+- Die Auto-Pause zu Fuß nutzt GPS, wo das Handy keine Schritte zählt.
+- Nach einer Minute ohne GPS fragt die Aufzeichnung, ob der Standort an und genau ist.
+- Die Karte ist im dunklen Design dunkel.
+- Eine Trainingsseite schließt eckig an die Leiste mit der Sportart an.
+- Die Hauttemperatur läuft nicht mehr rückwärts, der Puls fällt nicht mehr ab.
+- Einstellungen: Darstellung und Sprache wählen.

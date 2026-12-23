@@ -1,0 +1,22 @@
+### A person's settings that follow them to every device (ADR 0004): study goals
+### now, other preferences later. The content lives in the payload, so a new
+### setting changes the payload's schema version, not this synced table.
+###
+### Meant as one row per person. Two devices creating it while offline make two;
+### the app then keeps the one with the smallest id, folding the other's settings
+### in. Its id is random like every other row's: an id derived from the person
+### could be claimed first by someone else, and would then break their sync.
+class: PersonSettings
+table: person_settings
+database: sync
+fields:
+  ### The encryption key's id; always null (ADR 0002), as on studysets.
+  keyId: String?
+  ### The content as UTF-8 JSON: {"schemaVersion", …}.
+  payload: ByteData
+  ### The encryption nonce; always null, like keyId.
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  person_settings_space_idx:
+    fields: spaceId

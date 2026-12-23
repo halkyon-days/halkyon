@@ -1,0 +1,77 @@
+# Taygete's map from the instance itself (Taygete's ADR 0030): with taygete.yaml. The
+# tiles of MAP_REGION (west,south,east,north; unset Europe's box) cut from Protomaps'
+# daily build and kept new by taygete-maps-refresh, served behind a key Taygete's server
+# hands its apps (MAP_KEY_SECRET, which ./setup.sh makes).
+
+x-logging: &logging
+  driver: local
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  taygete-maps:
+    image: ${TAYGETE_MAPS_IMAGE:?run ./update.sh, no TAYGETE_MAPS_IMAGE in images.env}
+    restart: unless-stopped
+    user: "61178:61178"
+    read_only: true
+    volumes:
+      - map_tiles:/tiles:ro
+    networks:
+      - tiles
+    mem_limit: 512m
+    depends_on:
+      taygete-maps-volume:
+        condition: service_completed_successfully
+    logging:
+      driver: none # which tiles are asked for says where people look
+
+  taygete-maps-refresh:
+    image: ${TAYGETE_MAPS_IMAGE:?run ./update.sh, no TAYGETE_MAPS_IMAGE in images.env}
+    restart: unless-stopped
+    user: "61178:61178"
+    read_only: true
+    command: ["/app/tiles.sh"]
+    environment:
+      MAP_REGION: ${MAP_REGION:--25,35,45,75}
+    volumes:
+      - map_tiles:/tiles
+    networks:
+      - downloads
+    # Cutting Europe out of Protomaps' build at zoom 15 takes more than 512 MB: pmtiles was
+    # killed at that cap each time it began (14 and 15 Dec 2026), the tiles staying old. It
+    # cuts once a month and sleeps between.
+    mem_limit: 1536m
+    depends_on:
+      taygete-maps-volume:
+        condition: service_completed_successfully
+    logging: *logging
+
+  # A new volume is root's: handed to the tiles' user once, before they start.
+  taygete-maps-volume:
+    image: ${TAYGETE_MAPS_IMAGE:?run ./update.sh, no TAYGETE_MAPS_IMAGE in images.env}
+    restart: "no"
+    user: "0:0"
+    entrypoint: ["chown", "61178:61178", "/tiles"]
+    network_mode: none
+    volumes:
+      - map_tiles:/tiles
+
+  taygete-server:
+    environment:
+      MAP_TILES_URL: https://${TAYGETE_DOMAIN}/tiles/europe/{z}/{x}/{y}.mvt
+      SERVERPOD_PASSWORD_mapKeySecret: ${MAP_KEY_SECRET:?run ./setup.sh, no MAP_KEY_SECRET in .env}
+
+  caddy:
+    volumes:
+      - ./caddy/taygete-maps.caddy:/etc/caddy/taygete/maps.caddy:ro
+    networks:
+      tiles: {}
+
+networks:
+  tiles:
+    internal: true
+  downloads:
+
+volumes:
+  map_tiles:

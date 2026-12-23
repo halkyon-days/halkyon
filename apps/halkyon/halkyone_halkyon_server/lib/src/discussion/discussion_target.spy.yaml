@@ -1,0 +1,8 @@
+### What a question is about: the published studyset or a topic in it
+### ('studyset'), or one of its cards, notes or steps ('card', 'note',
+### 'step'), by its id in release [version].
+class: DiscussionTarget
+fields:
+  kind: String
+  item: String
+  version: int

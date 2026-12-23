@@ -1,0 +1,24 @@
+### The proofs a signed-in session sent in a row without one accepted
+### (`OwnerProof`, the password and a code; ADR 0017, the third reading):
+### every change of how an account is secured. They count per session,
+### never toward the account's waits (whoever holds a session or knows the
+### password would hold its owner out of their codes), and the tenth wrong in
+### a row ends the session. The row goes once a proof is accepted, with the
+### session, or with the person.
+class: SessionCodeFailures
+serverOnly: true
+table: session_code_failures
+fields:
+  ### The server-side session's ID (its `authId`).
+  sessionId: UuidValue
+  ### Its person (deleted with them, `deletePerson`).
+  authUserId: UuidValue
+  ### Proofs sent in a row since the last accepted, counted before each is
+  ### checked.
+  failures: int
+  updatedAt: DateTime
+indexes:
+  ### One row per session.
+  session_code_failures_session_idx:
+    fields: sessionId
+    unique: true

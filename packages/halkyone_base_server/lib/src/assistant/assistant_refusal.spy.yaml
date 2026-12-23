@@ -1,0 +1,35 @@
+### Why an assistant refused, or failed (Halkyon's ADR 0021).
+enum: AssistantRefusal
+serialized: byName
+values:
+  ### The person has no grant of it, or the instance doesn't set it (any
+  ### more), or this service offers no assistant (D43).
+  - notGranted
+  ### The person hasn't agreed to what goes where, or it moved to another
+  ### provider since (D40).
+  - notAgreed
+  ### A day's or a month's limit of the person's budget is reached (D58);
+  ### [AssistantRefusedException.resetsAt] says when it resets.
+  - limitReached
+  ### The question names an effort the assistant doesn't offer: above the
+  ### operator's highest, or where it has none to choose (D63).
+  - invalidEffort
+  ### The question holds an image, and the assistant reads none.
+  - imagesNotRead
+  ### The question can't be sent: a turn out of place, or a tool call's
+  ### JSON unreadable.
+  - malformed
+  ### The question is larger than the instance forwards: its text, or an
+  ### image.
+  - tooLarge
+  ### The person has as many questions on their way as they may at once.
+  - tooManyAtOnce
+  ### The provider refuses the instance's key or its account.
+  - providerKey
+  ### The provider is busy or overloaded for now;
+  ### [AssistantRefusedException.retryAfterSeconds] may say for how long.
+  - providerBusy
+  ### The provider refused the question: too long for the model, say.
+  - providerRefused
+  ### The provider failed, couldn't be reached, or answered unreadably.
+  - providerFailed

@@ -1,0 +1,7 @@
+type: module
+# The name its endpoints have in a host's client (`client.base.emailCode`);
+# a host may choose another in its own generator.yaml.
+nickname: base
+
+client_package_path: ../halkyone_base_client
+server_test_tools_path: test/integration/test_tools

@@ -1,0 +1,6 @@
+- Favourites: hearts instead of stars, on Home and in the sidebar; the Library shelves your studysets by when you last used them.
+- On wide screens the assistant opens beside what you look at, cards too.
+- Hints can be copied and show furigana, pinyin, zhuyin or Hangul; older hints get readings from a studyset's menu.
+- Invitations wait in your Inbox, and sharing is much faster.
+- Smoother panes and scrolling; Ctrl+B opens the sidebar.
+- A new device finishes its first sync of a large library.

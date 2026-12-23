@@ -1,0 +1,14 @@
+### A person's budget for all their assistants together (Halkyon's ADR
+### 0021, D58 and D59): a limit per UTC day and per UTC month, in money and
+### in tokens, each null for none. Whichever runs out first stops them: the
+### money the assistants with prices, the tokens every assistant.
+class: AssistantLimits
+fields:
+  ### The most a UTC day may cost, in millionths of the instance's currency.
+  dailyCostMicros: int?
+  ### The most a UTC month may cost, in millionths of the currency.
+  monthlyCostMicros: int?
+  ### The most tokens a UTC day may use, input and output together.
+  dailyTokens: int?
+  ### The most tokens a UTC month may use.
+  monthlyTokens: int?

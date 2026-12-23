@@ -1,0 +1,3 @@
+- The Library lists your favourites first again, on a shelf of their own.
+- Library › ⋮ exports your whole library too, and Add missing files takes files this device lacks back from an archive.
+- You sign in with your email address, a password and an authenticator app; SimpleLogin is gone.

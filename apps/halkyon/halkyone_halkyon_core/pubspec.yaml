@@ -1,0 +1,36 @@
+name: halkyone_halkyon_core
+description: >-
+  Halkyon's content in pure Dart (Halkyon's ADR 0044, D49): its models,
+  payload codecs, privacy, the synced gateways and the repositories of
+  studysets, cards, notes, tags, feedback and what they need, shared by the
+  app and Halkyon's agent, which runs without Flutter.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  clock: ^1.1.3
+  crypto: ^3.0.7
+  equatable: ^3.0.0
+  # Sibling positions (ADR 0004): rocicorp's algorithm.
+  fractional_indexing_dart: ^1.0.7
+  # The envelope, the account's keys, shared spaces' keys, people's files
+  # and rich text.
+  halkyone_content:
+    path: ../../../packages/halkyone_content
+  halkyone_core:
+    path: ../../../packages/halkyone_core
+  halkyone_halkyon_client:
+    path: ../halkyone_halkyon_client
+  # A person's own Jellyfin server's API (ADR 0048), for the app and the agent.
+  http: ^1.6.0
+  # What a gateway shows its tests alone (`@visibleForTesting`).
+  meta: ^1.16.0
+  # The synced database's session, as the app's sync opens it.
+  serverpod_offline_sync_client: 4.2.0
+
+dev_dependencies:
+  test: ^1.31.1

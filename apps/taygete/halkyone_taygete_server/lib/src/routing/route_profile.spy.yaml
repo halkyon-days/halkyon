@@ -1,0 +1,12 @@
+### How a route is planned (ADR 0030, D44): running on Taygete's own BRouter
+### profile, hiking (`hiking-mountain`), a road bike (`fastbike`), a trekking
+### bike (`trekking`), gravel (`gravel`) or a mountain bike (`mtb`).
+enum: RouteProfile
+serialized: byName
+values:
+  - run
+  - hike
+  - roadBike
+  - trekkingBike
+  - gravel
+  - mtb

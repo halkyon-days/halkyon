@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Halkyon
+Comment=Learn with flashcards, studied offline and synced between your devices
+Exec=halkyon
+Icon=${SNAP}/meta/gui/halkyon.png
+Terminal=false
+Categories=Education;
+StartupWMClass=one.halky.halkyon

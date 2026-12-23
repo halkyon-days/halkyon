@@ -1,0 +1,21 @@
+### What a link to join a shared space says before anyone joins (ADR 0044,
+### D39): what it holds and as whom, and who invites, never its content's
+### names, which are sealed.
+class: SharedSpaceJoinPreview
+fields:
+  ### What the space holds, in the host's words.
+  kind: String
+  ### The role joining gives.
+  role: SharedSpaceRole
+  ### Whether it is an invitation mailed to an address, which joining
+  ### proves with a mailed code (D37); else the space's own link.
+  byEmail: bool
+  ### The handle of who invites: whoever mailed it, or the space's Owner
+  ### for its link; null without a public profile.
+  inviterHandle: String?
+  ### Their display name; empty without one.
+  inviterName: String
+  ### When a mailed invitation lapses; null for a link.
+  lapsesAt: DateTime?
+  ### Whether the caller is a member already; false for nobody signed in.
+  member: bool

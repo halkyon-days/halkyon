@@ -1,0 +1,9 @@
+# The apps no longer in the F-Droid repository, by their IDs: tool/fdroid_retire.sh takes
+# them out of its working folder, tool/fdroid_repo.sh fetches none of them back. Their
+# APKs stay with their releases on code.halkyon.app.
+#
+# Learn, Todo and Train under their IDs before Halkyon Days (ADR 0045, ADR 0056), today
+# one.halky.halkyon, one.halky.myrmex and one.halky.taygete; retired 24 Nov 2026.
+app.halkyon.learn
+app.halkyon.todo
+app.halkyon.train

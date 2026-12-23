@@ -1,0 +1,47 @@
+name: halkyone_editor
+description: "Halkyon's rich text: the editor, the read-only view and the document they keep, shared by its apps."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ^3.44.4
+
+dependencies:
+  # Our fork of the editor's main branch, moved to win32 v6 so the apps can stay in the
+  # pub workspace, and reading the browser's platform through package:web so it
+  # compiles to WebAssembly (ADR 0046, D7); pinned to a signed commit of its branch
+  # halkyon/web-platform, on top of halkyon/win32-v6. The same URL and ref as
+  # Halkyon's, which pub requires of one resolution.
+  appflowy_editor:
+    git:
+      url: https://code.halkyon.app/halkyon-days/appflowy-editor.git
+      ref: 40ea0841ce5ca530ffe698b671083031bb12d463
+  equatable: ^3.0.0
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  flutter_localizations:
+    sdk: flutter
+  # RichContent, the document the editor keeps, pure Dart (Halkyon's ADR
+  # 0044, D49), which this package exports.
+  halkyone_content:
+    path: ../halkyone_content
+  halkyone_ui:
+    path: ../halkyone_ui
+  intl: ^0.20.3
+  lucide_icons_flutter: ^3.1.20
+  material_ui: ^1.5.0
+  # Code's colours (Halkyon's ADR 0062, D8): highlight.js's grammars in Dart.
+  re_highlight: ^0.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  generate: true
+  assets:
+    # highlight.js's licence, for the licence list (registerEditorLicenses).
+    - assets/LICENSE-highlightjs.txt

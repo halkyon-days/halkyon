@@ -1,0 +1,1 @@
+- In der Web-App kannst du dich mit SimpleLogin anmelden.

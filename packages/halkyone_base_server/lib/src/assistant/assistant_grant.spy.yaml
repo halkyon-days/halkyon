@@ -1,0 +1,26 @@
+### An assistant an operator granted a person (Halkyon's ADR 0021, D2,
+### D4 and point 6), and whether they agreed to what goes where (D40); their
+### budget is their own (`AssistantBudget`, D58). Kept by the register
+### alone.
+class: AssistantGrant
+serverOnly: true
+table: assistant_grant
+fields:
+  ### The person: their ID (deleted with them, `deletePerson`).
+  authUserId: UuidValue
+  ### The assistant's ID, as the operator set it (`ASSISTANTS`). A grant of
+  ### one no longer set stays, unused, until it is set again (D44).
+  assistant: String
+  ### When it was granted.
+  grantedAt: DateTime
+  ### When the person agreed to what goes where; null until they have.
+  agreedAt: DateTime?
+  ### What they agreed to: the protocol and the provider's host
+  ### (`anthropic api.anthropic.com`). Moved to another provider, the
+  ### assistant asks again.
+  agreedTo: String?
+indexes:
+  ### One grant per person and assistant.
+  assistant_grant_person_idx:
+    fields: authUserId, assistant
+    unique: true

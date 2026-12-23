@@ -1,0 +1,5 @@
+- Changes from your other devices and from people you share with show up within seconds while the app is open.
+- Settings → Sync can wake the closed app to sync, through a UnifiedPush app such as ntfy (Android).
+- Settings › Backup exports your whole library as one archive; the Library's Import takes it back.
+- The app's name is centred again on the first start in wide windows.
+- Smaller fixes in study sessions and Report an error.

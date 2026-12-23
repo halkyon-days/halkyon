@@ -1,0 +1,6 @@
+### The person asked for has no public profile here, or the caller has none
+### to change.
+exception: ProfileNotFoundException
+fields:
+  ### What was looked for: `profile`.
+  what: String

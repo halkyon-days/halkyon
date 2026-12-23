@@ -1,0 +1,16 @@
+# Lint rules for the whole pub workspace: LeanCode's strict set (leancode_lint), which
+# raises most rules to warnings and turns on strict casts, inference and raw types, plus
+# its analyzer plugin with rules for blocs, Equatable and Flutter layout.
+#
+# Analyzer plugins can only be enabled here, at the root of a pub workspace, and they only
+# apply to packages whose analysis_options.yaml includes this file: every package's does.
+include: package:leancode_lint/analysis_options.yaml
+
+plugins:
+  leancode_lint: ^27.0.0
+
+analyzer:
+  # Others' plugins, patched for their Gradle files alone (third_party/README.md),
+  # are analysed and formatted as their authors keep them.
+  exclude:
+    - third_party/**

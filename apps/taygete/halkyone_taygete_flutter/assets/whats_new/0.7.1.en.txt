@@ -1,0 +1,2 @@
+- Taygete now offers taygete.li, the project's instance, when you first start it.
+- Signing up on an instance that approves new accounts now sets up your authenticator before the wait; "No authenticator yet?" on the code step finishes an account that waited without one, and recovery codes are numbered.

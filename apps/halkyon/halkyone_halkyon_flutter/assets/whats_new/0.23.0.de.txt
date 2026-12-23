@@ -1,0 +1,7 @@
+- Lerne auf der Startseite weiter, deine Lernsets zuletzt gelernt zuerst, und ein klarerer Fortschritt.
+- Der Assistent: Dateien anhängen, Fragen sprechen und ein Dialog auf dem Desktop.
+- Entdecken filtert danach, was eine Lizenz erlaubt.
+- Ein Profil für alle Halkyon-Apps und Learns eigenes Symbol.
+- Die Wörter deiner Wiederherstellungsphrase werden beim Eintippen vorgeschlagen.
+- Nichts von Learn geht mehr in Androids Sicherung.
+- Neuigkeiten erscheinen nach jedem Update.

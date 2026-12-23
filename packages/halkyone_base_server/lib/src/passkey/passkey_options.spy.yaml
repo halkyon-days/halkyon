@@ -1,0 +1,7 @@
+### What a device asks a passkey with (ADR 0077): the ceremony, which its
+### answer names, and WebAuthn's options in the JSON its specification gives
+### them, as Credential Manager and browsers take it.
+class: PasskeyOptions
+fields:
+  ceremony: UuidValue
+  options: String

@@ -1,0 +1,77 @@
+{
+  "@@locale": "en",
+  "brand": "Halkyon",
+  "@brand": {
+    "description": "The brand's word, above an app's own in its wordmark (\"Halkyon\" over \"Learn\")."
+  },
+  "close": "Close",
+  "cancel": "Cancel",
+  "undo": "Undo",
+  "dragToReorder": "Drag to reorder",
+  "reorder": "Reorder",
+  "reorderDone": "Done",
+  "requiredField": "Required",
+  "@requiredField": {
+    "description": "Below a required field while it is empty."
+  },
+  "decrease": "Decrease",
+  "increase": "Increase",
+  "typeANumber": "Type a number",
+  "gone": "This no longer exists. It may have been deleted on another device.",
+  "moreInfo": "More info",
+  "copiedToClipboard": "Copied to clipboard",
+  "copy": "Copy",
+  "paletteColorName": "{name, select, carrot{Carrot} cerise{Cerise} cobalt{Cobalt} copper{Copper} enzian{Enzian} fern{Fern} forest{Forest} ocean{Ocean} olive{Olive} pacific{Pacific} pickle{Pickle} pine{Pine} pink{Pink} plum{Plum} purple{Purple} reef{Reef} sahara{Sahara} slateblue{Slate blue} soil{Soil} strawberry{Strawberry} other{{name}}}",
+  "@paletteColorName": {
+    "description": "A colour of the palette content can take, by its stored name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "colorPickerLabel": "Colour: {color}",
+  "@colorPickerLabel": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "explain": "What's this?",
+  "@explain": {
+    "description": "Tooltip of the question mark that opens a text explaining a section or setting (HelpButton)."
+  },
+  "openSidebar": "Open sidebar",
+  "@openSidebar": {
+    "description": "Tooltip of the toggle at the foot of the rail opening it into a sidebar with labels."
+  },
+  "closeSidebar": "Close sidebar",
+  "@closeSidebar": {
+    "description": "Tooltip of the toggle at the foot of the sidebar closing it into the rail."
+  },
+  "clearSearch": "Clear search",
+  "@clearSearch": {
+    "description": "Tooltip of the cross at the end of a list's search, emptying it (ListSearchBar)."
+  },
+  "search": "Search",
+  "@search": {
+    "description": "Tooltip of the search button in an app bar, which grows into the field (SearchAppBar), unless a screen names its own."
+  },
+  "closeSearch": "Close search",
+  "@closeSearch": {
+    "description": "Tooltip of the button closing a search opened in an app bar (SearchAppBar): the arrow before it on a phone, on wider windows the × at its end."
+  },
+  "searchValues": "Search",
+  "@searchValues": {
+    "description": "Hint of the search among a filter's many values (showFilterValuesSheet)."
+  },
+  "clearFilter": "Clear",
+  "@clearFilter": {
+    "description": "Button unticking every value of a filter (showFilterValuesSheet)."
+  },
+  "backToTop": "Back to top",
+  "@backToTop": {
+    "description": "The button taking a long list back to its top (BackToTop)."
+  }
+}

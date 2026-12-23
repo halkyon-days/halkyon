@@ -1,0 +1,20 @@
+### A lesson of a library course the person did (ADR 0038, D16): the course's
+### and the item's ids as the operator names them, and when, all in its sealed
+### payload; the instance sees that it exists, its size and when it changed.
+### One row a lesson, under an ID keyed by the account, so every device of
+### theirs writes the same one; deleted by the person alone. Synced.
+class: LessonDone
+table: lesson_done
+database: sync
+fields:
+  ### The key it is sealed with (ADR 0002's envelope); never null in Enhydra,
+  ### where everything is sealed.
+  keyId: String?
+  ### The content, sealed: UTF-8 JSON with a `schemaVersion` once opened.
+  payload: ByteData
+  ### The sealing's nonce (ADR 0002's envelope).
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see content_key).
+  lesson_done_space_idx:
+    fields: spaceId

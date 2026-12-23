@@ -1,0 +1,28 @@
+# The instance's sites (ADR 0057, D2): each app's file and each sidecar's mounts its
+# own into sites/ (and the maps theirs into taygete/), so only enabled ones are served.
+# Caddy gets and renews their certificates itself, as their domains point here.
+
+# Global options a setting adds (forwarded.yaml: behind another server's proxy); none
+# without.
+{
+	import global/*.caddy
+}
+
+# A web app's site (Halkyon's ADR 0046, D18): the build ./update.sh fetched and checked,
+# under web/<app>/current; its arguments the app and the API's origin.
+(web_app) {
+	encode zstd gzip
+	root * /srv/web/{args[0]}/current
+	header {
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Embedder-Policy require-corp
+		Cross-Origin-Resource-Policy same-origin
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' {args[1]} https: wss:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+		Referrer-Policy no-referrer
+		X-Content-Type-Options nosniff
+		Cache-Control no-cache
+	}
+	file_server
+}
+
+import sites/*.caddy

@@ -1,0 +1,5 @@
+- Share a project from its menu, assign its tasks to members, and see who wrote each comment.
+- You're notified when someone assigns you a task or comments on one of yours.
+- Changes from your other devices and from people you share with show up within seconds.
+- Settings → Sync can wake the closed app through UnifiedPush, e.g. ntfy (Android).
+- Settings › Export everything saves all projects and the Inbox in one file; Import a project takes it back.

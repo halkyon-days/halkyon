@@ -1,0 +1,18 @@
+### What the app asks an operator's assistant (Halkyon's ADR 0021,
+### point 7): the whole conversation each time, as the instance keeps none.
+class: AssistantQuestion
+fields:
+  ### The assistant's ID.
+  assistant: String
+  ### What the model is told first; empty for nothing.
+  system: String
+  ### The conversation, ending with the person's turn.
+  messages: List<AssistantMessage>
+  ### The tools it may call.
+  tools: List<AssistantTool>
+  ### The ceiling on the answer's tokens, the effort's at most
+  ### (`LlmEffort.outputCeiling`).
+  maxOutputTokens: int
+  ### How much the assistant thinks first, among those it offers
+  ### (`AssistantOffer.efforts`, D63); null: the operator's default for it.
+  effort: AssistantEffort?

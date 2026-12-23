@@ -1,0 +1,21 @@
+### A day as the person's Polar Loop counted it (ADR 0030, D37): its date, its
+### steps, distance, calories and time in each activity class, its Nightly
+### Recharge and skin temperature, all in its sealed payload (D7). One row per
+### person and date, its ID made from both on the device, so a day read again
+### (today, as it goes on) or on another phone writes the same row, the last
+### writer winning. Its heart rate is its series (`day_series`). Synced.
+class: Day
+table: day
+database: sync
+fields:
+  ### The key it is sealed with (ADR 0002's envelope); never null in Taygete.
+  keyId: String?
+  ### The content, sealed: gzipped UTF-8 JSON with a `schemaVersion` once
+  ### opened.
+  payload: ByteData
+  ### The sealing's nonce (ADR 0002's envelope).
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see content_key).
+  day_space_idx:
+    fields: spaceId

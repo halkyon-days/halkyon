@@ -1,0 +1,39 @@
+### A passkey an account signs in with (ADR 0077; ADR 0084, D15), as the
+### register keeps it: its public key, which its answers check against, and
+### the account's private keys sealed by its PRF secret, which only a device
+### the passkey answers on can open.
+class: AccountPasskey
+serverOnly: true
+table: account_passkey
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  ### The account: its person's ID (deleted with them, `deletePerson`).
+  authUserId: UuidValue
+  ### The host it was made for (WebAuthn's relying party), the only one it
+  ### answers.
+  relyingParty: String
+  ### The credential's ID, in base64url.
+  credentialId: String
+  ### Its public key, as the COSE key it came as.
+  publicKey: ByteData
+  ### Its signature counter, which must go on; zero where it keeps none.
+  signCount: int
+  ### Whether it may be backed up (synced), which never changes.
+  backupEligible: bool
+  ### Which password manager made it, where it says so.
+  aaguid: UuidValue
+  ### The account's private keys under the passkey's key:
+  ### XChaCha20-Poly1305's nonce.
+  keysNonce: ByteData
+  ### …and what it sealed.
+  keysCipherText: ByteData
+  createdAt: DateTime
+  ### When it last signed in; null until then.
+  lastUsedAt: DateTime?
+indexes:
+  account_passkey_person_idx:
+    fields: authUserId
+  ### A credential belongs to one account.
+  account_passkey_credential_idx:
+    fields: credentialId
+    unique: true

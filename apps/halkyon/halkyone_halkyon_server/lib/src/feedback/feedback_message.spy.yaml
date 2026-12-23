@@ -1,0 +1,27 @@
+### A reply in a thread of reports and suggestions (FeedbackThread): by the
+### thread's writer or by the published studyset's author, in their own
+### space, so it works offline; the server gathers the replies of both. The
+### thread is named by its id, as it may be another person's (so no foreign
+### key: a device holds only its person's rows). Never changed but to blank
+### it. Synced.
+class: FeedbackMessage
+table: feedback_message
+database: sync
+fields:
+  ### The thread replied in.
+  threadId: UuidValue
+  ### The encryption key's id; null, plaintext, but in a private shared
+  ### studyset (ADR 0002, ADR 0019).
+  keyId: String?
+  ### Its content: UTF-8 JSON with a `schemaVersion` and its text.
+  payload: ByteData
+  ### The encryption nonce, or a readable row's signature; null, as for
+  ### keyId.
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  feedback_message_space_idx:
+    fields: spaceId
+  # A thread's replies.
+  feedback_message_thread_idx:
+    fields: threadId

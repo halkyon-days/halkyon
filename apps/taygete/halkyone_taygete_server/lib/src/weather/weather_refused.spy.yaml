@@ -1,0 +1,8 @@
+### Why the instance answers no weather (ADR 0036): `off` where the operator
+### switched it off, `invalid` for a place off the earth or a span it doesn't
+### take (empty, longer than `WorkoutWeather.maxSpan`, before 1940 or more
+### than a day ahead), `tooOften` beyond `WorkoutWeather.perMinute` requests
+### a minute, `unreachable` where Open-Meteo didn't answer.
+exception: WeatherRefused
+fields:
+  reason: String

@@ -1,0 +1,20 @@
+name: halkyone_halkyon_curator
+description: >-
+  Turns dictionary downloads (JMdict, KANJIDIC2, Wiktionary, KRDict, Unihan
+  and the lists on top) into the dictionary files an instance serves and
+  devices look words up in themselves.
+publish_to: none
+
+environment:
+  sdk: '^3.13.0'
+
+resolution: workspace
+
+dependencies:
+  archive: ^4.0.7
+  args: ^2.7.0
+  crypto: ^3.0.7
+  xml: ^7.0.1
+
+dev_dependencies:
+  test: ^1.25.5

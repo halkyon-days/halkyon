@@ -1,0 +1,7 @@
+### Why the instance answers no forecast (ADR 0033, D40): `off` where the
+### operator switched it off, `invalid` for a place off the earth, `tooOften`
+### beyond `Forecasts.perMinute` requests a minute, `unreachable` where
+### Open-Meteo didn't answer.
+exception: WeatherRefused
+fields:
+  reason: String

@@ -1,0 +1,3 @@
+- Das Teilen-Blatt zeigt das Bild jedes Mitglieds, und ein Tipp darauf öffnet sein Profil.
+- Bei mobilen Daten wirken Jetzt synchronisieren, Ohne Dateien und Nicht jetzt wieder sichtbar, ebenso Jetzt synchronisieren in den Einstellungen.
+- Jemanden einzuladen springt nicht mehr, wenn eine E-Mail-Adresse erkannt wird, und das @ eines Handles steht wieder im Feld.

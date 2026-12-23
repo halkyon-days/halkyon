@@ -1,0 +1,16 @@
+### A shared space as its member sees it.
+class: SharedSpaceInfo
+fields:
+  ### The sync engine's space.
+  id: UuidValue
+  ### What it holds, in the host's words.
+  kind: String
+  ### The caller's role in it.
+  role: SharedSpaceRole
+  createdAt: DateTime
+  ### Whether the caller hasn't seen it since someone else made them a
+  ### member (D40).
+  isNew: bool, default=false
+  ### The handle of whoever made the caller a member, while it [isNew];
+  ### null without a public profile, or otherwise.
+  sharedBy: String?

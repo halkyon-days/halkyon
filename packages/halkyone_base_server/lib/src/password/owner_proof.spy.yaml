@@ -1,0 +1,22 @@
+### What a signed-in owner proves to change how their account is secured
+### (ADR 0017; the third reading, as Proton has it): the password's SRP
+### proof for a challenge `password.beginChange` gave, bound to the base URL
+### the device addressed and to what it approves (SRP's identity carries a
+### purpose and the digest of what is set, which the register works out from
+### the call that brings the proof, so a proof made for one change counts for
+### no other), and a TOTP code from one of the account's confirmed
+### authenticators or one of its recovery codes. Adding an authenticator once
+### one is confirmed, removing a confirmed one, new recovery codes, a new
+### recovery phrase and a new password take it: a session alone never gets a
+### code checked.
+class: OwnerProof
+fields:
+  challenge: UuidValue
+  clientValue: ByteData
+  clientProof: ByteData
+  ### The instance's base URL the device addressed (scheme, host, port,
+  ### path): the server it reached checks it is its own before the
+  ### register binds the proof to it.
+  instanceUrl: String
+  totpCode: String?
+  recoveryCode: String?

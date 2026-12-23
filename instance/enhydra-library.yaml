@@ -1,0 +1,13 @@
+# Enhydra's library of guided meditations from the host's folder ENHYDRA_LIBRARY, read
+# alone (Enhydra's ADR 0038, D16): with enhydra.yaml. Its manifest, library.yaml, as
+# enhydra/library.example.yaml has it, commented. A folder is checked, what the server
+# would refuse of it named, with the image the kit runs:
+#
+#   ./compose run --rm --no-deps --entrypoint ./bin/check_library enhydra-server /library
+
+services:
+  enhydra-server:
+    environment:
+      MEDITATE_LIBRARY_DIR: /library
+    volumes:
+      - ${ENHYDRA_LIBRARY:?no ENHYDRA_LIBRARY in .env}:/library:ro

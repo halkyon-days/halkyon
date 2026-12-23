@@ -1,0 +1,14 @@
+### One of an account's recovery codes (ADR 0017), standing in for a TOTP
+### code once: HMAC-SHA256 of the code under the instance's
+### `recoveryCodeKey`, never the code. Using it deletes it.
+class: RecoveryCode
+serverOnly: true
+table: recovery_code
+fields:
+  ### The account: its person's ID (deleted with them, `deletePerson`).
+  authUserId: UuidValue
+  ### The code's keyed hash, in hex.
+  hash: String
+indexes:
+  recovery_code_person_idx:
+    fields: authUserId

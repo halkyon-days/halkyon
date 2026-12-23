@@ -1,0 +1,9 @@
+# The worker and wasm of tool/web_sqlite.dart, for the browser tests (README).
+/test/sqlite3.wasm
+/test/db_worker.js
+/test/db_worker.js.map
+# The test worker's builds of tool/web_workers.dart --tests (README).
+/test/test_worker.dart.js
+/test/test_worker.mjs
+/test/test_worker.wasm
+/test/dart_worker.js

@@ -1,0 +1,6 @@
+- Favoriten: Herzen statt Sterne, auf der Startseite und in der Seitenleiste; die Bibliothek ordnet nach letzter Nutzung.
+- Auf breiten Bildschirmen steht der Assistent neben dem Gezeigten.
+- Hinweise lassen sich kopieren und zeigen Furigana, Pinyin, Zhuyin oder Hangul; ältere bekommen Lesungen übers Menü.
+- Einladungen warten im Posteingang, Teilen geht viel schneller.
+- Sanfteres Scrollen; Strg+B öffnet die Seitenleiste.
+- Große Bibliotheken synchronisieren auf neuen Geräten vollständig.

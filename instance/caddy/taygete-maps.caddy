@@ -1,0 +1,11 @@
+# The instance's own map (maps.yaml): the styles from Taygete's server, the tiles from
+# the tile server for a key Taygete's server hands its apps.
+handle /map/style/* {
+	reverse_proxy taygete-server:8082
+}
+handle_path /tiles/* {
+	forward_auth taygete-server:8082 {
+		uri /map/tile-key
+	}
+	reverse_proxy taygete-maps:8080
+}

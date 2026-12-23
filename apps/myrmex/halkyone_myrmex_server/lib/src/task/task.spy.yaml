@@ -1,0 +1,21 @@
+### A task (ADR 0033, D6): everything about it is in its sealed payload (D5):
+### its title and description, its project, section and parent (a sub-task's),
+### its place among its siblings, its date, deadline, priority and labels,
+### when it was completed; the instance sees that it exists, its size and
+### when it changed, nor which project it is in. Changed when edited, the
+### last writer winning. Synced.
+class: Task
+table: task
+database: sync
+fields:
+  ### The key it is sealed with (ADR 0002's envelope); never null in Todo,
+  ### where everything is sealed.
+  keyId: String?
+  ### The content, sealed: UTF-8 JSON with a `schemaVersion` once opened.
+  payload: ByteData
+  ### The sealing's nonce (ADR 0002's envelope).
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see content_key).
+  task_space_idx:
+    fields: spaceId

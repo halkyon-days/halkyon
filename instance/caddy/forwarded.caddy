@@ -1,0 +1,23 @@
+# Caddy's global options behind another server's proxy (forwarded.yaml), which the
+# Caddyfile's global options import.
+
+servers {
+	listener_wrappers {
+		# The visitor's address from the proxy's PROXY header, trusted from
+		# FORWARDED_FROM alone (Docker hands a published port's connections on with
+		# their own source address).
+		proxy_protocol {
+			timeout 5s
+			allow {$FORWARDED_FROM}
+		}
+		tls
+	}
+	# No HTTP/3, which runs over UDP: no client is sent looking for it at the proxy.
+	protocols h1 h2
+}
+
+# Certificates through the TLS-ALPN challenge alone, which reaches here through the
+# proxy unopened; port 80 isn't published.
+cert_issuer acme {
+	disable_http_challenge
+}

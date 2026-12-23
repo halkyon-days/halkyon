@@ -1,0 +1,21 @@
+### That an account is gone, still to be told to a member of the instance
+### (ADR 0016), so the member deletes that person's data too: kept by the
+### register until the member confirms, and tried again hourly.
+class: AccountDeletionNotice
+serverOnly: true
+table: account_deletion_notice
+fields:
+  ### The account that went: the person's ID in every service.
+  account: UuidValue
+  ### The member's web server, as the register's configuration names it.
+  member: String
+  ### When the account went, in UTC.
+  createdAt: DateTime
+  ### How often telling the member has failed so far.
+  attempts: int
+  ### When it was last tried, in UTC; null before the first try.
+  lastAttemptAt: DateTime?
+indexes:
+  account_deletion_notice_idx:
+    fields: account, member
+    unique: true

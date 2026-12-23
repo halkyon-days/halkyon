@@ -1,0 +1,6 @@
+- In der Web-App kannst du dich mit SimpleLogin anmelden.
+- Karteikarten, die ein Assistent erstellt hat, tragen ein Funkeln, bis du sie bearbeitest.
+- Auf Android sitzt Halkyons Eisvogel jetzt mittig im App-Symbol, und größer.
+- Die Karten der Bibliothek sind kompakter, das Fach eines Lernsets steht wieder bei seinem Inhalt.
+- Ein Lernset, das du auf der Startseite öffnest, öffnet sich jetzt in der Bibliothek.
+- Halkyon friert nicht mehr ein, während es eine große Bibliothek öffnet.

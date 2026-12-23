@@ -1,0 +1,76 @@
+/// Halkyon's look, shared by its apps: the theme around cobalt and copper
+/// (`appTheme`), the bundled Noto Sans (`appFontFamily`), Material 3's
+/// window sizes (`WindowSize`), and the widgets every app's screens are
+/// built of, with their texts in English and German
+/// (`HalkyonUiLocalizations`, whose delegate an app adds to its own).
+library;
+
+export 'l10n/halkyone_ui_localizations.dart';
+export 'src/layout/readable_width.dart';
+export 'src/layout/window_size.dart';
+export 'src/theme/app_fonts.dart';
+export 'src/theme/app_primary.dart';
+export 'src/theme/app_theme.dart';
+export 'src/theme/brand.dart';
+export 'src/theme/palette_color.dart';
+export 'src/theme/readable_tone.dart';
+export 'src/theme/reading_look.dart';
+export 'src/theme/stacked_pages.dart';
+export 'src/theme/theme_extras.dart';
+export 'src/widget/adaptive_sheet.dart';
+export 'src/widget/app_loading_indicator.dart';
+export 'src/widget/app_shortcut.dart' show AppShortcut, primaryShortcut;
+export 'src/widget/back_to_top.dart';
+export 'src/widget/brand_wordmark.dart';
+export 'src/widget/chevron_field.dart';
+export 'src/widget/collapsing_row.dart';
+export 'src/widget/confirm_dialog.dart';
+export 'src/widget/count_badge.dart';
+export 'src/widget/count_stepper.dart';
+export 'src/widget/cut_text.dart';
+export 'src/widget/day_calendar_icon.dart';
+export 'src/widget/empty_list_message.dart';
+export 'src/widget/explained_title.dart';
+export 'src/widget/field_label.dart';
+export 'src/widget/flush_navigation_bar.dart';
+export 'src/widget/folding_title.dart';
+export 'src/widget/found_by_id.dart';
+export 'src/widget/halkyon_icons.dart';
+export 'src/widget/haptics.dart';
+export 'src/widget/help_button.dart';
+export 'src/widget/icon_image.dart';
+export 'src/widget/icon_tag.dart';
+export 'src/widget/keyboard_back_on_resume.dart';
+export 'src/widget/launch_screen.dart';
+export 'src/widget/lift_while_dragged.dart';
+export 'src/widget/lifted_menu.dart';
+export 'src/widget/list_filters.dart';
+export 'src/widget/list_search_bar.dart';
+export 'src/widget/loading_dash.dart';
+export 'src/widget/more_info_sheet.dart';
+export 'src/widget/navigation_frame.dart';
+export 'src/widget/palette_color_picker.dart';
+export 'src/widget/pane_reveal.dart';
+export 'src/widget/pull_to_filter.dart';
+export 'src/widget/reorder_grip.dart';
+export 'src/widget/reorder_toggle.dart';
+export 'src/widget/screen_tabs.dart';
+export 'src/widget/screen_tint.dart';
+export 'src/widget/scroll_hiding_header.dart';
+export 'src/widget/search_app_bar.dart';
+export 'src/widget/section_card.dart';
+export 'src/widget/section_title.dart';
+export 'src/widget/sheet_tiles.dart';
+export 'src/widget/sidebar_item.dart';
+export 'src/widget/sidebar_section.dart';
+export 'src/widget/skeleton.dart';
+export 'src/widget/sliver_centered.dart';
+export 'src/widget/smooth_wheel_scroll.dart';
+export 'src/widget/staggered_entrance.dart';
+export 'src/widget/tab_top_scroll.dart';
+export 'src/widget/tab_visibility.dart';
+export 'src/widget/text_limits.dart';
+export 'src/widget/tinted_frame.dart';
+export 'src/widget/title_with_kicker.dart';
+export 'src/widget/top_gradient.dart';
+export 'src/widget/undo_snack_bar.dart';

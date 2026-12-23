@@ -1,0 +1,4 @@
+### A call about agents was refused; nothing changed.
+exception: AgentRefusedException
+fields:
+  reason: AgentRefusal

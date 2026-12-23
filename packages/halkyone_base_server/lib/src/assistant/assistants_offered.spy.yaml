@@ -1,0 +1,18 @@
+### What an instance offers the person who asks, of assistants (Halkyon
+### Halkyon's ADR 0021): those granted to them, their budget and what is used
+### of it, and whether they may add their own keys.
+class: AssistantsOffered
+fields:
+  ### The assistants granted to them that are set, in the operator's order.
+  assistants: List<AssistantOffer>
+  ### Whether they may add their own keys here (D5, D6).
+  ownKeys: bool
+  ### The currency costs are in (ISO 4217).
+  currency: String
+  ### Their budget for all of them together (D58); every limit null for
+  ### none.
+  budget: AssistantLimits
+  ### What this UTC day used so far.
+  usedToday: AssistantUse
+  ### What this UTC month used so far.
+  usedThisMonth: AssistantUse

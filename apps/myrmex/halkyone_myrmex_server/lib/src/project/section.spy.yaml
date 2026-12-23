@@ -1,0 +1,19 @@
+### A section of a project (ADR 0033, D6): its name, description, project and
+### place among the project's sections, all in its sealed payload (D5); the
+### instance sees that it exists, its size and when it changed. Changed when
+### edited, the last writer winning. Synced.
+class: Section
+table: section
+database: sync
+fields:
+  ### The key it is sealed with (ADR 0002's envelope); never null in Todo,
+  ### where everything is sealed.
+  keyId: String?
+  ### The content, sealed: UTF-8 JSON with a `schemaVersion` once opened.
+  payload: ByteData
+  ### The sealing's nonce (ADR 0002's envelope).
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see content_key).
+  section_space_idx:
+    fields: spaceId

@@ -1,0 +1,35 @@
+### A report or a suggestion on a published studyset (ADR 0005, rule 6):
+### written in its writer's own space, so it works offline; the server gathers
+### each publication's for its author's inbox and for everyone learning it to
+### read (public unless the author hides it). What it says is in its payload:
+### what it is about (the studyset, or one of its cards, notes or steps, by
+### its id in the release, and the release), a report's category and text, a
+### suggestion's message and the content it proposes, and the files that
+### content names. Never changed but to blank it. Synced.
+class: FeedbackThread
+table: feedback_thread
+database: sync
+fields:
+  ### The published studyset it is on (its public id): a column, for the
+  ### server to gather by; for a thread in a shared space, the space's id
+  ### (Halkyon's ADR 0044, D46).
+  publicationId: UuidValue
+  ### 'report' or 'suggestion'; 'space-report' or 'space-suggestion' in a
+  ### shared space, sealed with its studyset's key where that is private.
+  ### A kind an app doesn't know is skipped.
+  kind: String
+  ### The encryption key's id; null, plaintext, but in a private shared
+  ### studyset (ADR 0002, ADR 0019).
+  keyId: String?
+  ### Its content: UTF-8 JSON with a `schemaVersion`.
+  payload: ByteData
+  ### The encryption nonce, or a readable row's signature; null, as for
+  ### keyId.
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  feedback_thread_space_idx:
+    fields: spaceId
+  # A publication's threads, for its inbox and its readers.
+  feedback_thread_publication_idx:
+    fields: publicationId

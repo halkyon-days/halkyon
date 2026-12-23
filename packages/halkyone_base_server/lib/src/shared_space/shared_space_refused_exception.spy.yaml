@@ -1,0 +1,4 @@
+### A call about a shared space was refused; nothing changed.
+exception: SharedSpaceRefusedException
+fields:
+  reason: SharedSpaceRefusal

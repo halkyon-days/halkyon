@@ -1,0 +1,5 @@
+- Kurse bringen deine Lernsets in eine Reihenfolge: die Kapitel eines Buchs nacheinander, eigene Schritte wie eine Prüfung. Jeder Schritt zeigt, wie viele Karteikarten du gelernt hast, und öffnet sein Kapitel zum Lernen. Erstelle einen über das Menü der Bibliothek.
+- „Über“ hat „Diagnose kopieren“: was zuletzt schiefging.
+- Halkyon startet schneller.
+- Bei der Anmeldung auf einem weiteren Gerät sind deine Daten sofort da.
+- Die Anmeldung mit Passkey unter Linux funktioniert jetzt.

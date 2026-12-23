@@ -1,0 +1,10 @@
+### How many accounts an operator's screen lists (Halkyon's ADR 0021,
+### D62): each row of its overview.
+class: OperatorCounts
+fields:
+  ### The accounts that wait, new or suspended.
+  waiting: int
+  ### The instance's operators.
+  operators: int
+  ### Every account.
+  accounts: int

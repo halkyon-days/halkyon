@@ -1,0 +1,14 @@
+# Flutter's gen-l10n: the strings in lib/l10n/*.arb become
+# HalkyonEditorLocalizations, generated into lib/l10n/halkyone_editor_localizations*.dart
+# (committed, never edited or formatted by hand, as halkyone_ui's).
+# halkyone_editor_en.arb, the template, is British English, also the fallback;
+# halkyone_editor_en_US.arb overrides what American English spells differently;
+# halkyone_editor_en_GB.arb is empty; German says "du".
+arb-dir: lib/l10n
+template-arb-file: halkyone_editor_en.arb
+output-dir: lib/l10n
+output-localization-file: halkyone_editor_localizations.dart
+output-class: HalkyonEditorLocalizations
+# `HalkyonEditorLocalizations.of(context).foo` without a `!`: apps install the
+# delegate.
+nullable-getter: false

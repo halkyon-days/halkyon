@@ -1,0 +1,15 @@
+### A piece of an assistant's answer, as it streams (Halkyon's ADR
+### 0021, D35): text as the model writes it, then the whole turn.
+class: AssistantAnswer
+fields:
+  ### More of the text; null in the last piece.
+  delta: String?
+  ### The model's whole turn, to be sent back with the next question; only
+  ### in the last piece.
+  message: AssistantMessage?
+  ### Why it stopped; only in the last piece.
+  stop: AssistantStop?
+  ### The input tokens counted; only in the last piece.
+  inputTokens: int?
+  ### The output tokens counted; only in the last piece.
+  outputTokens: int?

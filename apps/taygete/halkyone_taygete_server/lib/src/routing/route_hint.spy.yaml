@@ -1,0 +1,13 @@
+### A turn of a route planned, as BRouter hints it (ADR 0030, D45): at the
+### point [index] of the route, BRouter's command (1 straight on, 2 left, 3
+### slightly left, 4 sharply left, 5 right, 6 slightly right, 7 sharply
+### right, 8 keep left, 9 keep right, 10 and 11 U-turns, 13 and 14
+### roundabouts, 15 a 180° turn, 17 and 18 exits, 16 a beeline), the exit of
+### a roundabout, the metres to the next hint and the turn's angle.
+class: RouteHint
+fields:
+  index: int
+  command: int
+  exit: int
+  metres: int
+  angle: int

@@ -1,0 +1,1 @@
+- Bei einer Registrierung, die auf Freigabe wartet, richtest du den Authenticator jetzt vor dem Warten ein; „Noch keinen Authenticator?“ beim Code schließt ein Konto ab, das ohne einen gewartet hat, und Wiederherstellungscodes sind nummeriert.

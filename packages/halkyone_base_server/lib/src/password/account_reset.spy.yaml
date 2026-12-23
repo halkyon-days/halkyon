@@ -1,0 +1,22 @@
+### A reset asked for that takes effect only later (ADR 0017), so the
+### account's owner, told by mail, can call it off by signing in meanwhile:
+### the second factor's, or the whole account's (new keys).
+class: AccountReset
+serverOnly: true
+table: account_reset
+fields:
+  ### The account: its person's ID (deleted with them, `deletePerson`).
+  authUserId: UuidValue
+  ### Which.
+  kind: AccountResetKind
+  ### When it may be carried out.
+  takesEffectAt: DateTime
+  ### Until when its owner's hold-outs were counted (`pushOutResets`), so
+  ### a hold-out moves it on only by the time no earlier one covered.
+  heldOutUntil: DateTime?
+  createdAt: DateTime
+indexes:
+  ### One of each kind per account.
+  account_reset_person_kind_idx:
+    fields: authUserId, kind
+    unique: true

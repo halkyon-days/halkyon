@@ -1,0 +1,16 @@
+### More room for one person's files than the instance's default (decided
+### 2026-10-02): the operator grants it on request, by adding a row. Only the
+### server reads it; deleting the person deletes it.
+class: FileAllowance
+table: file_allowance
+fields:
+  ### The person: the AuthUser's id.
+  authUserId: UuidValue
+  ### How many bytes of files they may keep.
+  maxBytes: int
+  ### Why, for the operator (e.g. "asked by mail, 2026-10-02").
+  note: String?
+indexes:
+  file_allowance_person_idx:
+    fields: authUserId
+    unique: true

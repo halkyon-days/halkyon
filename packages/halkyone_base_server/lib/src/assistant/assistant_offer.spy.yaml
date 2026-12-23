@@ -1,0 +1,27 @@
+### An assistant granted to the person who asks (Halkyon's ADR 0021,
+### point 6 and D27): what it is, what goes where, and how much it thinks.
+class: AssistantOffer
+fields:
+  ### Its ID, which a question names.
+  id: String
+  ### The name people see.
+  name: String
+  ### Its protocol (`anthropic`, `openai`, `openai-responses`).
+  protocol: String
+  ### The provider's host, where what is asked goes (`api.anthropic.com`).
+  host: String
+  ### The model.
+  model: String
+  ### Whether it reads images (D12).
+  images: bool
+  ### When the person agreed; null until they have, or since it moved to
+  ### another provider: then they are asked first (D40).
+  agreedAt: DateTime?
+  ### The effort a question takes unless it names one (D63); null: the
+  ### model's own.
+  effort: AssistantEffort?
+  ### The efforts a question may name, from the least; empty: none.
+  efforts: List<AssistantEffort>
+  ### How strong it is beside the others, 1 to 3, shown as bars (D71): the
+  ### operator's tier, else its price's place; null: neither tells.
+  strength: int?

@@ -1,0 +1,20 @@
+### Why an operator's call was refused (Halkyon's ADR 0021, D21 and
+### D22); nothing changed.
+enum: OperatorRefusal
+serialized: byName
+values:
+  ### No such account, or not as the call needs it: approving one that
+  ### doesn't wait, refusing one that isn't new, suspending one that waits.
+  - notFound
+  ### An operator is never suspended: take their role back first.
+  - isOperator
+  ### The last operator keeps the role.
+  - lastOperator
+  ### No assistant of that ID is set (`deploy/assistants.env`), so none is
+  ### granted (Halkyon's ADR 0021, D44).
+  - assistantNotSet
+  ### A limit below 0.
+  - invalidLimit
+  ### The account is an agent (Halkyon's ADR 0044, D45): never an operator,
+  ### and granted no assistant.
+  - isAgent

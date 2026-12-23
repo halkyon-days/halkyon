@@ -1,0 +1,14 @@
+# Flutter's gen-l10n: the strings in lib/l10n/*.arb become HalkyonAppLocalizations,
+# generated into lib/l10n/halkyone_app_localizations*.dart (committed, never edited or
+# formatted by hand, as apps take this package by git). halkyone_app_en.arb, the
+# template, is British English, also the fallback; halkyone_app_en_US.arb overrides
+# what American English spells differently; halkyone_app_en_GB.arb is empty; German
+# says "du". Where a text names the app, it takes the app's name as `{app}`.
+arb-dir: lib/l10n
+template-arb-file: halkyone_app_en.arb
+output-dir: lib/l10n
+output-localization-file: halkyone_app_localizations.dart
+output-class: HalkyonAppLocalizations
+# `HalkyonAppLocalizations.of(context).foo` without a `!`: apps install the
+# delegate.
+nullable-getter: false

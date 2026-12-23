@@ -1,0 +1,21 @@
+### Signed in with a passkey (ADR 0077; ADR 0084, D15): the account's public
+### keys and its private keys under the passkey's key, which the device opens
+### with the passkey's PRF output (that they open proves the instance keeps
+### this account's), and the session.
+class: PasskeySignedIn
+fields:
+  ### The credential that answered, in base64url.
+  credentialId: String
+  encryptionPublicKey: ByteData
+  signingPublicKey: ByteData
+  passkeyKeys: WrappedKeys
+  needsAuthenticator: bool
+  ### As the password sign-in's.
+  sessionEndedForProofsAt: DateTime?
+  ### The session, as Serverpod's `AuthSuccess` has it.
+  authStrategy: String
+  token: String
+  tokenExpiresAt: DateTime?
+  refreshToken: String?
+  authUserId: UuidValue
+  scopeNames: Set<String>

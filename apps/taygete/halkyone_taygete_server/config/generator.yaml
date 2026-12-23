@@ -1,0 +1,13 @@
+type: server
+
+client_package_path: ../halkyone_taygete_client
+server_test_tools_path: test/integration/test_tools
+
+# Private data sync through serverpod_offline_sync (ADR 0001, ADR 0030's D12): its
+# module, and the experimental `database: sync` for the models it syncs.
+modules:
+  serverpod_offline_sync:
+    nickname: offline_sync
+  # What every Halkyon server has (ADR 0014): `client.modules.base` in the app.
+  halkyone_base:
+    nickname: base

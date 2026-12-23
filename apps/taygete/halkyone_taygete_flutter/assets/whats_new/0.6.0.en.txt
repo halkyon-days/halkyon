@@ -1,0 +1,8 @@
+- Train now keeps its own accounts.
+- The kingfisher shows while the app opens; the icon is white again.
+- On mobile data, sync asks first.
+- In dark mode, filled buttons are cobalt; errors a clearer red.
+- A side bar with names in wide windows.
+- When the app can't open on its instance, you can use another.
+- A new device gets through its first sync of a large library.
+- Buttons at a screen's foot no longer rise with the keyboard.

@@ -1,0 +1,5 @@
+# The workspace's lint rules (see ../../analysis_options.yaml).
+include: ../../analysis_options.yaml
+
+formatter:
+  trailing_commas: preserve

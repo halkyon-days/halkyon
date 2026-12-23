@@ -1,0 +1,8 @@
+- Train führt jetzt eigene Konten.
+- Der Eisvogel erscheint beim Öffnen; das Symbol ist wieder weiß.
+- Mobile Daten: Sync fragt zuerst.
+- Im dunklen Modus sind gefüllte Schaltflächen Kobalt; Fehler klarer rot.
+- Seitenleiste mit Namen in breiten Fenstern.
+- Öffnet die App auf ihrer Instanz nicht, kannst du eine andere nutzen.
+- Ein neues Gerät schafft die erste Synchronisierung großer Daten.
+- Schaltflächen am Fuß rutschen nicht mehr mit der Tastatur hoch.

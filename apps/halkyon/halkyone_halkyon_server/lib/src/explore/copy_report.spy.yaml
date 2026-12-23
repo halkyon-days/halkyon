@@ -1,0 +1,8 @@
+### A device's report of the studysets copied from one publication (ADR 0019,
+### D3): the copy's studysets, its topics with it.
+class: CopyReport
+fields:
+  ### The publication's public id.
+  publicationId: String
+  ### The person's studysets that are part of the copy.
+  studysetIds: List<UuidValue>

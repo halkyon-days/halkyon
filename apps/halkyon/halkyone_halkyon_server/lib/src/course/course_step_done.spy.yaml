@@ -1,0 +1,21 @@
+### The person's mark that a course's step is done (Halkyon's ADR 0079, A5): theirs
+### alone, in their own space. One row a mark, deleted when the step is no longer
+### done. Synced.
+class: CourseStepDone
+table: course_step_done
+database: sync
+fields:
+  ### The step.
+  # By its ID alone, without a relation (Halkyon's ADR 0044, D26): the step may be
+  # in a space the person shares. Deleting the step deletes this row on the device
+  # that deletes it.
+  stepId: UuidValue
+  ### The local day it was done on, as midnight in UTC. Two devices marking at once
+  ### make two rows: the latest counts.
+  day: DateTime
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  course_step_done_space_idx:
+    fields: spaceId
+  course_step_done_step_idx:
+    fields: stepId

@@ -1,0 +1,9 @@
+### A key a device sealed to a member, as it sends it (ADR 0044, D3), or as
+### the member gets it back: [person] is whom it is sealed to on the way
+### in, and who sealed it on the way out.
+class: SharedSpaceSealedKey
+fields:
+  keyId: String
+  person: UuidValue
+  ### The sealer's signature, then the sealed box.
+  sealedKey: ByteData

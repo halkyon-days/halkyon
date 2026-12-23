@@ -1,0 +1,9 @@
+HTTP 200
+content-type: text/event-stream; charset=utf-8
+
+data: {"id":"8c1f0e2a5b7d4c3e9f6a1b2c3d4e5f60","object":"chat.completion.chunk","created":1761400200,"model":"mistral-medium-latest","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}],"p":"abcdef"}
+
+data: {"id":"8c1f0e2a5b7d4c3e9f6a1b2c3d4e5f60","object":"chat.completion.chunk","created":1761400200,"model":"mistral-medium-latest","choices":[{"index":0,"delta":{"tool_calls":[{"id":"D681PevKs","function":{"name":"find_cards","arguments":"{\"query\": \"Hund\", \"limit\": 5}"},"index":0},{"id":"Qk2Ty7Wb1","function":{"name":"find_cards","arguments":"{\"query\": \"犬\"}"},"index":1}]},"finish_reason":"tool_calls"}],"usage":{"prompt_tokens":472,"total_tokens":561,"completion_tokens":89},"p":"ab"}
+
+data: [DONE]
+

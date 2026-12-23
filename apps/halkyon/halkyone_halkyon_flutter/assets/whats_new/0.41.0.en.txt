@@ -1,0 +1,5 @@
+- Courses put your studysets in an order: a book's chapters one after another, studysets side by side, steps of your own such as an exam. Each step shows how many of its cards you have learnt and opens its chapter to study. Make one from the Library's menu.
+- About has Copy diagnostics: what went wrong lately, to send when asked.
+- Halkyon starts faster.
+- Signing in on another device shows your data at once.
+- Signing in with a passkey on Linux now works.

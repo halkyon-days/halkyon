@@ -1,0 +1,5 @@
+- Deine Daten liegen jetzt im neuen Backend: Registriere dich per Wiederherstellungsphrase und importiere deinen Export.
+- Myrmex hat jetzt ein eigenes Symbol: die Ameise, nach der es benannt ist.
+- Verwandle Blöcke in Überschriften, Listen oder Code, verschiebe oder dupliziere sie mit Notions Tasten oder mit + und ⠿ daneben.
+- Die Karte Synchronisierung folgt der Synchronisierung, während sie läuft.
+- Im Profil erklärt ein Tippen dein Handle, langes Drücken kopiert es.

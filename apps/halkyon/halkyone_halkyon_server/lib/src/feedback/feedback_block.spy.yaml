@@ -1,0 +1,16 @@
+### A person an author keeps from writing on their published studysets: what
+### they wrote there, and write, shows to nobody but them. Server only.
+class: FeedbackBlock
+serverOnly: true
+table: feedback_block
+fields:
+  ### The author.
+  authorId: UuidValue
+  ### The person blocked.
+  blockedId: UuidValue
+  ### When, in UTC.
+  createdAt: DateTime
+indexes:
+  feedback_block_pair_idx:
+    fields: authorId, blockedId
+    unique: true

@@ -1,0 +1,22 @@
+### An invitation by @handle waiting for someone with no account on this
+### service yet (ADR 0044, D13 and D17): made a membership the first time
+### they sign in here.
+class: SharedSpaceInvitation
+serverOnly: true
+table: shared_space_invitation
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  sharedSpaceId: UuidValue, relation(parent=shared_space, onDelete=Cascade)
+  ### The person invited: the register's account ID.
+  authUserId: UuidValue
+  ### The role they will have; never the Owner's.
+  role: SharedSpaceRole
+  ### Who invited them.
+  invitedBy: UuidValue
+  invitedAt: DateTime
+indexes:
+  shared_space_invitation_space_person_idx:
+    fields: sharedSpaceId, authUserId
+    unique: true
+  shared_space_invitation_person_idx:
+    fields: authUserId

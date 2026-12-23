@@ -1,0 +1,34 @@
+### A PDF in a studyset, to read and learn from: its cards and notes can be tied
+### to its pages. Synced; its space owns it.
+###
+### Its content (title, the name the file came with, the file, its page count
+### once known, a reading deadline) lives in the payload, last writer wins, as a
+### learning path's: rarely edited on two devices at once. The file itself is
+### an asset (ADR 0004), named in the payload by the asset row's id.
+class: PdfSource
+table: pdf_source
+database: sync
+fields:
+  ### The studyset the PDF belongs to; the PDF goes with it.
+  studyset: Studyset?, relation(onDelete=Cascade, deferred)
+  ### Where the PDF stands among its studyset's files, as the person put them
+  ### with Reorder: a fractional index, like a note's; last writer wins (decided
+  ### 2026-10-08). A column of its own, so that moving it on one device and
+  ### renaming it on another don't overwrite each other. PDFs from before this
+  ### column all start at 'a0'; ties sort by id, the order they were added in.
+  position: String, default='a0'
+  ### The encryption key's id; always null (ADR 0002, rule 6).
+  keyId: String?
+  ### The content as UTF-8 JSON: {"schemaVersion", "title", "fileName", "asset",
+  ### "pageCount", "deadline"}; the app's pdf_source_payload.dart describes each
+  ### schema.
+  payload: ByteData
+  ### The encryption nonce; always null, like keyId.
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  pdf_source_space_idx:
+    fields: spaceId
+  # A studyset's PDFs, in order.
+  pdf_source_studyset_idx:
+    fields: studysetId, position

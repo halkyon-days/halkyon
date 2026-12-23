@@ -1,0 +1,9 @@
+- Halkyon Learn is now Halkyon, at halkyon.li.
+- Share a studyset by handle, email or link; viewers suggest changes and new cards.
+- Subjects colour your studysets; the library groups them by last use.
+- Upload Markdown files beside PDFs, now up to 100 MB.
+- Furigana and pinyin in hints.
+- Learning paths as one scrolling page.
+- Imports and exports show progress and can be aborted.
+- On mobile data, sync asks first.
+- A side bar with names in wide windows.

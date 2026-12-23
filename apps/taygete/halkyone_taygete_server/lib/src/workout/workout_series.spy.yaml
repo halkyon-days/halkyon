@@ -1,0 +1,27 @@
+### A chunk of one of a workout's series (ADR 0030, D14): up to 10 minutes of
+### positions, heart rate, strokes or pauses, written once as the workout is
+### saved and never changed, as Learn's review log. Its kind, its time and
+### its samples are in its sealed payload (D7): gzipped JSON, each column a
+### list of whole-number differences from the value before, sealed for its
+### workout (`bound`), so the instance can't move it to another. Synced; it
+### goes with its workout.
+class: WorkoutSeries
+table: workout_series
+database: sync
+fields:
+  ### The workout it is part of.
+  workout: Workout?, relation(onDelete=Cascade, deferred)
+  ### The key it is sealed with (ADR 0002's envelope); never null in Taygete.
+  keyId: String?
+  ### The content, sealed: gzipped UTF-8 JSON with a `schemaVersion` once
+  ### opened.
+  payload: ByteData
+  ### The sealing's nonce (ADR 0002's envelope).
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see content_key).
+  workout_series_space_idx:
+    fields: spaceId
+  # A workout's chunks, to read them together.
+  workout_series_workout_idx:
+    fields: workoutId

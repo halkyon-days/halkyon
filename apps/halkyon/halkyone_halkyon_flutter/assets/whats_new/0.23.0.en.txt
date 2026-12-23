@@ -1,0 +1,7 @@
+- Pick up learning on Home, your studysets studied latest first, and a clearer Progress.
+- The assistant: attach files, speak your questions, and a dialog on the desktop.
+- Explore filters by what a licence allows.
+- One Profile for every Halkyon app, and Learn's own icon.
+- Your recovery phrase's words are suggested as you type them back.
+- Nothing of Learn's goes to Android's backup any more.
+- What's new is shown after each update.

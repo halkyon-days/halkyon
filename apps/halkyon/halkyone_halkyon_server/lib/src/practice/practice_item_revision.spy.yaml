@@ -1,0 +1,31 @@
+### One version of a practice item's content, never changed once written (ADR 0001,
+### rule 2), merged as a card's revisions are (ADR 0003). Deleting an item blanks
+### every revision's payload first (ADR 0002, rule 2).
+class: PracticeItemRevision
+table: practice_item_revision
+database: sync
+fields:
+  ### The item this is a version of; its revisions go with it.
+  item: PracticeItem?, relation(onDelete=Cascade, deferred)
+  ### The revisions this one replaces: none for an item's first, several when it
+  ### resolves a conflict. Plain ids, since revisions can arrive in any order.
+  parents: List<UuidValue>
+  ### Who wrote it: the AuthUser's id (a synced table can't relate to the
+  ### server-only AuthUser).
+  authorId: UuidValue
+  ### The key it is sealed with, its tree's (ADR 0019); null when readable.
+  keyId: String?
+  ### The content as UTF-8 JSON (ADR 0082, D12): an environment's {"schemaVersion",
+  ### "title", "release", "cpus", "memoryMb", "diskGb", "cloudInit"}, a scenario's
+  ### {"schemaVersion", "title", "task", "setup", "check", "hints", "solution"}; its
+  ### sealed form where keyId names a key.
+  payload: ByteData
+  ### The encryption nonce; null when readable, like keyId.
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  practice_item_revision_space_idx:
+    fields: spaceId
+  # An item's revisions.
+  practice_item_revision_item_idx:
+    fields: itemId

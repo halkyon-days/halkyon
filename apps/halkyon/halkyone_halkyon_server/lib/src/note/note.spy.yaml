@@ -1,0 +1,19 @@
+### A note in a studyset: rich text the person writes and reads, never studied.
+### Its content lives in its revisions (NoteRevision), never in this row: content
+### is append-only (ADR 0001, rule 2), as a card's is. Synced; its space owns it.
+class: Note
+table: note
+database: sync
+fields:
+  ### The studyset the note belongs to; the note goes with it.
+  studyset: Studyset?, relation(onDelete=Cascade, deferred)
+  ### Where the note stands among its studyset's notes: a fractional index, as a
+  ### card's position; last writer wins.
+  position: String
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  note_space_idx:
+    fields: spaceId
+  # A studyset's notes, in order.
+  note_studyset_idx:
+    fields: studysetId, position

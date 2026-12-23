@@ -1,0 +1,7 @@
+### A turn of a conversation with an assistant.
+class: AssistantMessage
+fields:
+  ### Who said it.
+  role: AssistantRole
+  ### What it holds, in order.
+  parts: List<AssistantPart>

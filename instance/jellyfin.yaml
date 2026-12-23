@@ -1,0 +1,56 @@
+# Jellyfin, whose films and series Halkyon suggests (Halkyon's ADR 0032): with
+# halkyon.yaml. JELLYFIN_DOMAIN its site, JELLYFIN_MEDIA the host's folder of media, read
+# alone. Its first setup is refused from outside (/Startup): make it over an SSH tunnel to
+# the container (README).
+
+x-logging: &logging
+  driver: local
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  jellyfin:
+    image: jellyfin/jellyfin@sha256:357724bf0ae27a672c7cbaa899db2d9abeb13dbd8657ccce750258a4c059d037
+    restart: unless-stopped
+    user: "61096:61096"
+    environment:
+      JELLYFIN_PublishedServerUrl: https://${JELLYFIN_DOMAIN:?no JELLYFIN_DOMAIN in .env}
+    volumes:
+      - jellyfin_config:/config
+      - jellyfin_cache:/cache
+      - ${JELLYFIN_MEDIA:?no JELLYFIN_MEDIA in .env}:/media:ro
+    networks:
+      edge:
+        ipv4_address: 172.30.81.10
+    mem_limit: 768m
+    depends_on:
+      jellyfin-volumes:
+        condition: service_completed_successfully
+    logging: *logging
+
+  # New volumes are root's: handed to Jellyfin's user once, before it starts.
+  jellyfin-volumes:
+    image: jellyfin/jellyfin@sha256:357724bf0ae27a672c7cbaa899db2d9abeb13dbd8657ccce750258a4c059d037
+    restart: "no"
+    user: "0:0"
+    entrypoint: ["chown", "61096:61096", "/config", "/cache"]
+    network_mode: none
+    volumes:
+      - jellyfin_config:/config
+      - jellyfin_cache:/cache
+
+  caddy:
+    environment:
+      JELLYFIN_DOMAIN: ${JELLYFIN_DOMAIN:?no JELLYFIN_DOMAIN in .env}
+      HALKYON_WEB_ORIGIN: ${HALKYON_WEB_ORIGIN:-}
+    volumes:
+      - ./caddy/jellyfin.caddy:/etc/caddy/sites/jellyfin.caddy:ro
+
+  halkyon-server:
+    environment:
+      JELLYFIN_URL: https://${JELLYFIN_DOMAIN:?no JELLYFIN_DOMAIN in .env}/
+
+volumes:
+  jellyfin_config:
+  jellyfin_cache:

@@ -1,0 +1,5 @@
+# The SHA-256 of the certificate that signs the indexes of the F-Droid repository at
+# https://halkyon.app/fdroid/repo (key alias halkyon-fdroid), as keytool prints it.
+# The F-Droid app knows the repository by it; tool/fdroid_repo.sh uploads no index
+# signed otherwise.
+E8:08:27:88:75:6F:6B:7E:68:2A:A2:2F:CE:AD:24:B5:3E:2A:8B:09:12:AD:66:D6:5E:8C:2D:4F:07:BB:94:B0

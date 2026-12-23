@@ -1,0 +1,19 @@
+### A waiting account's pass on one device (Halkyon's ADR 0021, D31):
+### handed out where a session would have been, it opens the wait screen's
+### calls alone. Only its hash is kept.
+class: WaitingPass
+serverOnly: true
+table: waiting_pass
+fields:
+  ### The account: its person's ID (deleted with them, `deletePerson`).
+  authUserId: UuidValue
+  ### SHA-256 of the pass, in hex.
+  passHash: String
+  ### When it was handed out; it holds for 30 days.
+  madeAt: DateTime
+indexes:
+  waiting_pass_hash_idx:
+    fields: passHash
+    unique: true
+  waiting_pass_person_idx:
+    fields: authUserId

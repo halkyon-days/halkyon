@@ -1,0 +1,3 @@
+- The Share sheet shows each member's picture, and tapping it opens their profile.
+- On mobile data, Sync now, Without files and Not now take effect on screen again, as does Sync now in Settings.
+- Inviting someone no longer jumps when an email address is recognised, and a handle's @ sits in the field again.

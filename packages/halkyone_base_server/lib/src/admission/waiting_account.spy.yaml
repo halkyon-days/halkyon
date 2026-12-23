@@ -1,0 +1,23 @@
+### An account that gets no session until an operator approves it (Halkyon
+### Halkyon's ADR 0021, D22 to D25, D31): new where the instance's sign-ups
+### wait for approval, or suspended. Kept by the register alone.
+class: WaitingAccount
+serverOnly: true
+table: waiting_account
+fields:
+  ### The account: its person's ID (deleted with them, `deletePerson`).
+  authUserId: UuidValue
+  ### When it signed up, or was suspended.
+  since: DateTime
+  ### The matching code (D33): four words of BIP-39's English list, by
+  ### spaces.
+  words: String
+  ### When an operator suspended it, approved before (D22); null for an
+  ### account new here, which is deleted unapproved after 14 days (D25) and
+  ### which an operator may refuse.
+  suspendedAt: DateTime?
+indexes:
+  ### Once per account.
+  waiting_account_person_idx:
+    fields: authUserId
+    unique: true

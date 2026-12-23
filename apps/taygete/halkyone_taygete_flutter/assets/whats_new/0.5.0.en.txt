@@ -1,0 +1,6 @@
+- Record a ride on a home trainer or exercise bike with Cycling indoors, without GPS.
+- Add a weight vest to your equipment, and put its weight on a bodyweight set with a tap.
+- The navigation bar sits at the bottom edge again, with a soft fade above it.
+- Tapping a tab sends a soft wave in the app's colour across the navigation bar, now with rounded corners.
+- The app's icon now sits on a dark background.
+- A saved recovery phrase or recovery codes file now names its instance.

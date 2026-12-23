@@ -1,0 +1,33 @@
+### One version of a step's content, never changed once written (ADR 0001,
+### rule 2), merged as a card's revisions are (ADR 0003): editing appends a
+### revision whose parents are the versions the edit started from. Deleting a step
+### blanks every revision's payload first (ADR 0002, rule 2).
+class: LearningPathStepRevision
+table: learning_path_step_revision
+database: sync
+fields:
+  ### The step this is a version of; its revisions go with it.
+  step: LearningPathStep?, relation(onDelete=Cascade, deferred)
+  ### The revisions this one replaces: none for a step's first, several when it
+  ### resolves a conflict. Plain ids, since revisions can arrive in any order.
+  parents: List<UuidValue>
+  ### Who wrote it: the AuthUser's id (a synced table can't relate to the
+  ### server-only AuthUser).
+  authorId: UuidValue
+  ### The report this revision answers, once reports exist; null otherwise.
+  reportId: UuidValue?
+  ### The encryption key's id; always null (ADR 0002, rule 6).
+  keyId: String?
+  ### The content as UTF-8 JSON: {"schemaVersion", "title", "body", "exercise",
+  ### "rightFeedback", "wrongFeedback", "sources"}; the app's
+  ### learning_path_step_payload.dart describes each schema.
+  payload: ByteData
+  ### The encryption nonce; always null, like keyId.
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  learning_path_step_revision_space_idx:
+    fields: spaceId
+  # A step's revisions.
+  learning_path_step_revision_step_idx:
+    fields: stepId

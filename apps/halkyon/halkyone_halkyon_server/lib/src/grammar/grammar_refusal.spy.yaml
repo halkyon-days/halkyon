@@ -1,0 +1,13 @@
+### Why a text wasn't checked (ADR 0024).
+enum: GrammarRefusal
+serialized: byName
+values:
+  ### This instance checks nothing (no `LANGUAGETOOL_URL`), or its
+  ### LanguageTool didn't answer.
+  - unavailable
+  ### Its LanguageTool doesn't check the language asked for.
+  - unknownLanguage
+  ### Longer than one check takes (`GrammarEndpoint.maxText`).
+  - tooLong
+  ### More checks in the last minute than a person may ask for.
+  - tooOften

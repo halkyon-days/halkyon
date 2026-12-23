@@ -1,0 +1,6 @@
+### Something doesn't exist, or doesn't belong to the caller. Both look exactly
+### the same, so nobody can find out which ids exist.
+exception: NotFoundException
+fields:
+  ### What wasn't found, such as "device".
+  what: String

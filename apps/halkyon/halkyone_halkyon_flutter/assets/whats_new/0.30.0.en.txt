@@ -1,0 +1,6 @@
+- In the web app you can sign in with SimpleLogin.
+- Flashcards an assistant made carry a sparkle until you edit them.
+- On Android, Halkyon's kingfisher now sits in the middle of its icon, and larger.
+- The Library's cards are more compact, a studyset's subject sitting with its counts again.
+- A studyset opened from Home now opens in the Library, and Home stays Home.
+- Halkyon no longer freezes while it opens a large library.

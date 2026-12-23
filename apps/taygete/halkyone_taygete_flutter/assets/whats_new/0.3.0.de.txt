@@ -1,0 +1,7 @@
+- Dein Gewicht, unter Fortschritt eingetragen oder aus Health Connect, in Kilogramm oder Pfund.
+- Ein Training neu gezeigt: lesbare Karten in der Sprache der App, Routen öffnen sich in deiner Nähe.
+- Jeder Tag hat eine eigene Seite, mit Nacht und Recharge.
+- Halte ein Diagramm, um den Wert zu lesen.
+- Der Stand der Synchronisierung in den Einstellungen.
+- Ein Fragezeichen erklärt eine Einstellung.
+- Der Schlüssel für die Authenticator-App lässt sich kopieren, Codes haben sechs Ziffern.

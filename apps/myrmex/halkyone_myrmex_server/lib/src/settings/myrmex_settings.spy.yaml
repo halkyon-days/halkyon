@@ -1,0 +1,19 @@
+### The person's settings of Todo's (ADR 0033, D17): one row of theirs, under
+### an ID keyed by their account, holding Upcoming's Display (and D4's
+### settings to come) in its sealed payload (D5); the instance sees that it
+### exists, its size and when it changed. The last writer wins. Synced.
+class: MyrmexSettings
+table: todo_settings
+database: sync
+fields:
+  ### The key it is sealed with (ADR 0002's envelope); never null in Todo,
+  ### where everything is sealed.
+  keyId: String?
+  ### The content, sealed: UTF-8 JSON with a `schemaVersion` once opened.
+  payload: ByteData
+  ### The sealing's nonce (ADR 0002's envelope).
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see content_key).
+  todo_settings_space_idx:
+    fields: spaceId

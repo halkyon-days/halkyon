@@ -1,0 +1,4 @@
+- In den Einstellungen lassen sich Karten und Notizen in OpenDyslexic oder Atkinson Hyperlegible anzeigen, und mit mehr Abstand zwischen Buchstaben, Wörtern und Zeilen.
+- PDFs dürfen so groß sein, wie deine Instanz erlaubt, bis zu 500 MB, eingestellt von ihrem Betreiber.
+- Lies die Bücher deines Jellyfin-Servers in Halkyon, füge sie einem Lernset hinzu und sieh, welche schon in einem oder auf Entdecken sind.
+- In Firefox ist das Logo der App wieder ganz zu sehen.

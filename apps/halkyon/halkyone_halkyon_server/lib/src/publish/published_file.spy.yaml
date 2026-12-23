@@ -1,0 +1,24 @@
+### A file of the latest release of a studyset on Explore, by its SHA-256
+### (Halkyon's ADR 0048, D8): rows for each listed studyset's latest release
+### alone, written as it is published, emptied as it is withdrawn, so a
+### device asks by a hash's first five characters which studysets hold a
+### file it has (D9).
+class: PublishedFile
+serverOnly: true
+table: published_file
+fields:
+  ### The published studyset whose latest release holds the file.
+  publishedStudysetId: int, relation(parent=published_studyset, onDelete=Cascade)
+  ### That release's version.
+  version: int
+  ### The file's SHA-256, in lowercase hex.
+  sha256: String
+  ### Its first five characters, a column of its own so an equality an
+  ### index answers finds them: Serverpod's indexes can't take
+  ### `text_pattern_ops`, which `LIKE 'abcde%'` would need.
+  prefix: String
+indexes:
+  published_file_prefix_idx:
+    fields: prefix
+  published_file_studyset_idx:
+    fields: publishedStudysetId

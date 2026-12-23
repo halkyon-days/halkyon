@@ -1,0 +1,45 @@
+name: halkyone_halkyon_agent
+description: >-
+  Halkyon's agent (Halkyon's ADR 0044, D6, D7, D49 to D52): signs in to
+  an instance with its token, syncs the shared studysets it is a member of,
+  opens them with its own keys and suggests changes to them, for Claude Code
+  or another MCP client, over stdio.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+executables:
+  halkyon-agent: halkyon_agent
+
+dependencies:
+  args: ^2.7.0
+  # A draft's files' SHA-256, as its `files.json` names them.
+  crypto: ^3.0.7
+  # The Model Context Protocol, the Dart team's own (D51).
+  dart_mcp: ^0.5.2
+  # A draft's new items' order (Halkyon's ADR 0065).
+  fractional_indexing_dart: ^1.0.7
+  halkyone_base_client:
+    path: ../../../packages/halkyone_base_client
+  halkyone_content:
+    path: ../../../packages/halkyone_content
+  halkyone_core:
+    path: ../../../packages/halkyone_core
+  halkyone_halkyon_client:
+    path: ../halkyone_halkyon_client
+  # Learn's content, as the app reads and writes it (D41, D49).
+  halkyone_halkyon_core:
+    path: ../halkyone_halkyon_core
+  # Its Jellyfin account's calls (Halkyon's ADR 0048).
+  http: ^1.6.0
+  path: ^1.9.1
+  serverpod_auth_core_client: 4.2.0
+  serverpod_offline_sync_client: 4.2.0
+
+dev_dependencies:
+  # The tests' channel to the MCP server, in memory.
+  stream_channel: ^2.1.4
+  test: ^1.31.1

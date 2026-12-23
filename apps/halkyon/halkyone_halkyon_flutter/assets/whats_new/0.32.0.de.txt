@@ -1,0 +1,3 @@
+- Die Bibliothek zeigt deine Favoriten wieder zuerst, in einem eigenen Regal.
+- Bibliothek › ⋮ exportiert jetzt auch die ganze Bibliothek, und Fehlende Dateien ergänzen holt fehlende Dateien aus einem Archiv zurück.
+- Du meldest dich mit deiner E-Mail-Adresse, einem Passwort und einer Authenticator-App an; SimpleLogin entfällt.

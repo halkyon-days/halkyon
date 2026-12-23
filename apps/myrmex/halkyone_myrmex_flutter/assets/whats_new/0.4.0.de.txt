@@ -1,0 +1,8 @@
+- Orte: Erinnerung beim Ankommen oder Gehen (Android).
+- Kommentare mit Formatierung und Reaktionen.
+- Filter & Labels, Auswertung mit Zielen und Serien, eine Tabelle.
+- Kalender: Größe ziehen, per Tipp hinzufügen, der Plan in 3 Tagen, 3 Tage auch im Eingang.
+- Die Navigationsleiste am Rand, mit Welle in der Farbe des Bildschirms.
+- Abhaken und Verschieben zeigt sich sofort.
+- Diktieren über deine Spracheingabe-App, etwa FUTO.
+- Ein dunkles App-Symbol, viele Kalender-Korrekturen.

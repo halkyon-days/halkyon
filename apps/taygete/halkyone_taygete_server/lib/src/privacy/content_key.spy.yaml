@@ -1,0 +1,21 @@
+### A data key of the person's (ADR 0030, D7 and D15): the one their workouts
+### and everything else of Taygete's are sealed with. Sealed on a device to the
+### account's X25519 key and signed by it (halkyone_keys' `sealDataKey`), under
+### an ID that says what it is for, so only the person's devices open it and
+### the instance can't relabel it; the instance keeps it as it is. Synced, so
+### the key arrives with the data, works offline and goes with the space.
+### Never updated.
+class: ContentKey
+table: content_key
+database: sync
+fields:
+  ### The key's ID, which the rows it seals name in their `keyId`; sealed
+  ### with the key too, so the column is never trusted.
+  dataKeyId: String
+  ### The sealed key: the sealer's Ed25519 signature, then the sealed box.
+  sealedKey: ByteData
+indexes:
+  # Deleting a space cascades into every synced table, and Postgres indexes no
+  # foreign key by itself: without this, deleting a person reads the table.
+  content_key_space_idx:
+    fields: spaceId

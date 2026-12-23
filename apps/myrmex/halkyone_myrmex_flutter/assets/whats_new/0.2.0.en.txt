@@ -1,0 +1,6 @@
+- Reminders at a time of their own, and durations.
+- Quick add is a small bar above the keyboard and understands "before" a day, durations and times such as !30m and !1pm.
+- A new look: rows in rounded boxes, a new Today, each project in its own colour; pull a list down to sync.
+- A task's sheet opens partway up; Display shows its layouts as pictures.
+- A question mark beside a setting explains it.
+- An authenticator's key can be copied, and its codes have six digits.

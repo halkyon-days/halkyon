@@ -1,0 +1,1 @@
+- Lässt sich der Fortschritt eines Lernsets nicht berechnen oder schlägt „Jetzt löschen“ fehl, nennt Halkyon den Grund in seiner Ausgabe, damit sich die Ursache finden lässt.

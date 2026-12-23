@@ -1,0 +1,15 @@
+name: halkyone_halkyon_companion
+description: >-
+  Halkyon's reading companion, a browser extension (Halkyon's ADR 0047): its
+  manifests for Chromium and Firefox and its background script, in Dart,
+  compiled by dart2js; the sidebar is Halkyon's own entry point,
+  lib/main_companion.dart in halkyone_halkyon_flutter.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dev_dependencies:
+  test: ^1.31.1

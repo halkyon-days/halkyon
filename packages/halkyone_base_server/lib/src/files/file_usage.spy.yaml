@@ -1,0 +1,8 @@
+### How much room the caller's files take, and how much they may take.
+class: FileUsage
+fields:
+  ### What their files take now, in bytes.
+  usedBytes: int
+  ### What they may keep, in bytes: their own limit, or less when the instance
+  ### has less room left.
+  limitBytes: int

@@ -1,0 +1,17 @@
+### The account signed in to waits for an operator (Halkyon's ADR
+### 0021, D23 and D31): a new one not approved yet, or one an operator
+### suspended. It gets no session; its device keeps [pass] for the wait
+### screen's calls (`waiting`), and shows [words].
+exception: AccountWaitingException
+fields:
+  ### The waiting pass: a random secret the instance keeps only the hash
+  ### of, for this device alone.
+  pass: String
+  ### The matching code, four words of BIP-39's English list (D33), which
+  ### the operator sees beside the handle and reads out.
+  words: List<String>
+  ### The account's handle; null for an account without one.
+  handle: String?
+  ### Whether an operator suspended the account (D22), which was approved
+  ### before; otherwise it is new.
+  suspended: bool

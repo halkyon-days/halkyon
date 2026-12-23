@@ -1,0 +1,22 @@
+# Halkyon's site: the API, and the server's own pages (profiles, the privacy page,
+# joining links, the device dictionaries, and for passkeys Android's assetlinks.json and
+# the page the app on Linux opens: ADR 0077, D10, D11). An account site (HALKYON_ACCOUNT_DOMAIN), where
+# set, serves the profiles alone.
+{$HALKYON_DOMAIN} {$ACCOUNT_SITE} {
+	encode zstd gzip
+	@profile path /@*
+	handle @profile {
+		reverse_proxy halkyon-server:8082
+	}
+	@account expression `{host} == "{$ACCOUNT_SITE}"`
+	handle @account {
+		respond 404
+	}
+	@pages path /privacy /join/* /device-dictionaries/* /.well-known/assetlinks.json /passkey /passkey/page.js
+	handle @pages {
+		reverse_proxy halkyon-server:8082
+	}
+	handle {
+		reverse_proxy halkyon-server:8080
+	}
+}

@@ -1,0 +1,18 @@
+### An hour of a place's forecast (ADR 0033, D40): what Open-Meteo answers for
+### the hour starting at [time], each figure null where it has none.
+class: ForecastHour
+fields:
+  ### The hour's start, in UTC.
+  time: DateTime
+  ### At two metres, in °C.
+  temperature: double?
+  ### What is to fall over the hour (rain, showers, snow as water), in mm.
+  precipitation: double?
+  ### The chance that anything falls, in percent.
+  precipitationChance: int?
+  ### The WMO weather code (0 clear, 1–3 clouds, 45–48 fog, 51–67 drizzle and
+  ### rain, 71–77 snow, 80–86 showers, 95–99 thunderstorms).
+  code: int?
+  ### The wind at ten metres, in m/s, and its gusts.
+  wind: double?
+  gusts: double?

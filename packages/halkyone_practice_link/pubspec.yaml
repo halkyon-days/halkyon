@@ -1,0 +1,25 @@
+name: halkyone_practice_link
+description: >-
+  What Halkyon and its VS Code extension say to each other while practising
+  (Halkyon's ADR 0082, D7): the pairing code, the sealed requests on the
+  loopback interface, and the messages in them. Pure Dart, as the extension
+  is compiled to JavaScript.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  clock: ^1.1.1
+  # HMAC-SHA-256, which HKDF is made of.
+  crypto: ^3.0.7
+  # XChaCha20-Poly1305 in pure Dart, for the extension, where libsodium isn't.
+  # Pinned exactly, as halkyone_passkey_page's: what keeps secrets must never
+  # move by accident.
+  cryptography: 2.9.0
+  equatable: ^3.0.0
+
+dev_dependencies:
+  test: ^1.31.1

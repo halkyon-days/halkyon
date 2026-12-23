@@ -1,0 +1,30 @@
+### How far a PDF has been read, as an entry that is never changed once written:
+### the furthest page isn't stored but derived from these, as a card's schedule
+### is from its reviews, so reading on two devices never conflicts. An entry is
+### written only when the furthest page grows, so a PDF has at most an entry per
+### page per fresh start. Synced; the entry goes with its PDF.
+class: PdfReading
+table: pdf_reading
+database: sync
+fields:
+  ### The PDF read.
+  # The PDF it names, by its ID alone, without a relation (Halkyon's ADR
+  # 0044, D26): this row is the person's own, and the PDF may be in a
+  # space they share, which the sync engine never links into. Deleting the
+  # PDF deletes this row on the device that deletes it.
+  pdfSourceId: UuidValue
+  ### When, in UTC.
+  readAt: DateTime
+  ### 'reached' for a page reached (marking the PDF finished reaches its last
+  ### page); 'reset' for a fresh start: the furthest page is the furthest
+  ### reached since the last one.
+  kind: String
+  ### The page reached, from 1; 0 for 'reset'.
+  page: int
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  pdf_reading_space_idx:
+    fields: spaceId
+  # A PDF's entries, in time order.
+  pdf_reading_source_idx:
+    fields: pdfSourceId, readAt

@@ -1,0 +1,31 @@
+### A key a search for words matches (`DictionaryEndpoint.search`), one row
+### each: every key and loose key of every entry, with its first one, two and
+### three characters in columns of their own, so that finding the keys a
+### query starts is an equality an index answers whatever the database's
+### collation (decided 2026-10-17: LIKE '%|eat%' over the entries' barred
+### keys read every entry, 43–57 ms a search in JMdict; this takes 1–6 ms).
+### Written by the loader beside the entries.
+class: DictionarySearchKey
+table: dictionary_search_key
+fields:
+  ### The entry's source and meaning language, as on the entry.
+  source: String
+  glossLanguage: String
+  ### The key as the entry's `searchKeys` or `looseKeys` hold it.
+  key: String
+  ### Whether it is a loose key: a spelling people type that isn't quite
+  ### right, found after the right ones.
+  loose: bool
+  ### The key's first character, its first two and its first three (a key
+  ### shorter than that whole); characters as Unicode counts them.
+  start1: String
+  start2: String
+  start3: String
+  ### The entry's id in its source, which with the source finds it.
+  sourceId: String
+  ### The entry's rank, so the best entries come first.
+  rank: int
+indexes:
+  # The keys starting with up to three characters, in a dictionary.
+  dictionary_search_key_start_idx:
+    fields: source, glossLanguage, start1, start2, start3

@@ -1,0 +1,26 @@
+### A note having a tag, as CardTag is for cards (ADR 0004): one row per
+### assignment, never updated, so concurrent edits merge without losing either;
+### a note with the same tag twice counts once. Notes and cards share the
+### person's tags. Synced; goes with its note and its tag.
+class: NoteTag
+table: note_tag
+database: sync
+fields:
+  ### The note tagged.
+  # The note it names, by its ID alone, without a relation (Halkyon's ADR
+  # 0044, D26): this row is the person's own, and the note may be in a
+  # space they share, which the sync engine never links into. Deleting the
+  # note deletes this row on the device that deletes it.
+  noteId: UuidValue
+  ### The tag it has.
+  tag: Tag?, relation(onDelete=Cascade, deferred)
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  note_tag_space_idx:
+    fields: spaceId
+  # A note's tags.
+  note_tag_note_idx:
+    fields: noteId
+  # A tag's notes.
+  note_tag_tag_idx:
+    fields: tagId

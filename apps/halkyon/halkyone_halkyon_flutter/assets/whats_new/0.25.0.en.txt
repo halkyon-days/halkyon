@@ -1,0 +1,7 @@
+- Voice mode is gone; the microphone dictates into your question until you stop it.
+- The question's buttons share one row, and who answers shows the model in its provider's colour.
+- The question stays open as you switch tabs.
+- In a studyset the question field no longer flickers or jumps.
+- Flashcards from a text is gone from Add material.
+- Settings lists the dictionaries on this device.
+- Home's widgets stay where you drop them.

@@ -1,0 +1,2 @@
+- Myrmex can now run in the browser too.
+- A first sync of a large account goes through.

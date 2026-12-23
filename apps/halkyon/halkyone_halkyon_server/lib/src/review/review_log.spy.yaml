@@ -1,0 +1,38 @@
+### One rating of a card, never changed once written: a card's schedule isn't
+### stored but derived on each device by replaying its reviews in time order,
+### so reviews from different devices never conflict (decided 2026-09-30).
+### Synced; the review goes with its card.
+class: ReviewLog
+table: review_log
+database: sync
+fields:
+  ### The card reviewed.
+  # The card it names, by its ID alone, without a relation (Halkyon's ADR
+  # 0044, D26): this row is the person's own, and the card may be in a
+  # space they share, which the sync engine never links into. Deleting the
+  # card deletes this row on the device that deletes it, and on the others
+  # once a sync tells of the deletion (ADR 0084, D17).
+  cardId: UuidValue
+  ### How well it was recalled, FSRS's ratings: 1 again, 2 hard, 3 good,
+  ### 4 easy.
+  rating: int
+  ### When, in UTC.
+  reviewedAt: DateTime
+  ### How long answering took, from showing the card to rating it, in
+  ### milliseconds.
+  durationMs: int
+  ### How the card was studied (ADR 0004): 'review' (front to back), 'reverse'
+  ### (back to front, with a schedule of its own, as Anki's reverse cards have),
+  ### 'write' (written by hand, stroke by stroke, with a schedule of its own),
+  ### or 'cram' (outside the schedule: counts for streaks and the activity
+  ### heatmap, never moves a schedule). Reviews from before modes are 'review'.
+  ### 'reset' is no rating but a fresh start: the card's schedules replay only
+  ### what follows it, its rating means nothing.
+  mode: String, default='review'
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  review_log_space_idx:
+    fields: spaceId
+  # A card's reviews, in time order.
+  review_log_card_idx:
+    fields: cardId, reviewedAt

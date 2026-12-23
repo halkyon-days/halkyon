@@ -1,0 +1,22 @@
+### The instance's library as a signed-in person's device gets it (ADR 0038,
+### D16): what the operator's manifest offers that passed its checks, the
+### operator's own categories, and where and how the device fetches the files.
+### Empty where the instance has no library. Never stored: the server holds it
+### in memory, read from the operator's folder.
+class: LibraryCatalogue
+fields:
+  ### Every item served, as the manifest lists them.
+  items: List<LibraryItem>
+  ### Every course served, as the manifest lists them.
+  courses: List<LibraryCourse>
+  ### The operator's own categories, with their names; Enhydra's own are
+  ### named by the app.
+  categories: List<LibraryCategory>
+  ### Where the files are: a file's URL is this, `/`, its served name, then
+  ### `?access=` and [access]. Null where the instance has no web server.
+  filesUrl: String?
+  ### What lets the device fetch the files until [accessUntil], signed by the
+  ### server; null with no library.
+  access: String?
+  ### Until when [access] holds.
+  accessUntil: DateTime?

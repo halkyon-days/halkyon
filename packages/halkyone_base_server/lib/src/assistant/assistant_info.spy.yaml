@@ -1,0 +1,26 @@
+### An assistant as the operator set it (Halkyon's ADR 0021, point
+### 4), without its key: what their screen of grants shows.
+class: AssistantInfo
+fields:
+  ### Its ID.
+  id: String
+  ### The name people see.
+  name: String
+  ### Its protocol.
+  protocol: String
+  ### The provider's host.
+  host: String
+  ### The model.
+  model: String
+  ### Whether it reads images.
+  images: bool
+  ### Its price per million input tokens; null where it has none, so it
+  ### counts against budgets' tokens alone.
+  priceInput: double?
+  ### Its price per million output tokens.
+  priceOutput: double?
+  ### The effort a question takes unless it names one (D63); null: the
+  ### model's own.
+  effort: AssistantEffort?
+  ### The highest effort a question may name; null: none.
+  maxEffort: AssistantEffort?

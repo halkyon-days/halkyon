@@ -1,0 +1,15 @@
+HTTP 200
+content-type: text/event-stream; charset=utf-8
+
+data: {"id":"chatcmpl-CQ3kT8vLwPz1","object":"chat.completion.chunk","created":1761400000,"model":"gpt-5-mini-2026-08-07","service_tier":"default","system_fingerprint":null,"choices":[{"index":0,"delta":{"role":"assistant","content":"","refusal":null},"logprobs":null,"finish_reason":null}],"usage":null,"obfuscation":"Qx7"}
+
+data: {"id":"chatcmpl-CQ3kT8vLwPz1","object":"chat.completion.chunk","created":1761400000,"model":"gpt-5-mini-2026-08-07","service_tier":"default","system_fingerprint":null,"choices":[{"index":0,"delta":{"content":"„Hund“ heißt auf Japanisch"},"logprobs":null,"finish_reason":null}],"usage":null,"obfuscation":"bR2k9"}
+
+data: {"id":"chatcmpl-CQ3kT8vLwPz1","object":"chat.completion.chunk","created":1761400000,"model":"gpt-5-mini-2026-08-07","service_tier":"default","system_fingerprint":null,"choices":[{"index":0,"delta":{"content":" 犬 (いぬ, inu)."},"logprobs":null,"finish_reason":null}],"usage":null,"obfuscation":"Z"}
+
+data: {"id":"chatcmpl-CQ3kT8vLwPz1","object":"chat.completion.chunk","created":1761400000,"model":"gpt-5-mini-2026-08-07","service_tier":"default","system_fingerprint":null,"choices":[{"index":0,"delta":{},"logprobs":null,"finish_reason":"stop"}],"usage":null,"obfuscation":"m4Tq"}
+
+data: {"id":"chatcmpl-CQ3kT8vLwPz1","object":"chat.completion.chunk","created":1761400000,"model":"gpt-5-mini-2026-08-07","service_tier":"default","system_fingerprint":null,"choices":[],"usage":{"prompt_tokens":412,"completion_tokens":38,"total_tokens":450,"prompt_tokens_details":{"cached_tokens":0,"audio_tokens":0},"completion_tokens_details":{"reasoning_tokens":0,"audio_tokens":0,"accepted_prediction_tokens":0,"rejected_prediction_tokens":0}},"obfuscation":"7y"}
+
+data: [DONE]
+

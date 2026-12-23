@@ -1,0 +1,3 @@
+- Code blocks in rich text, with colours for many languages and a screen of their own to write them on.
+- The / menu opens right by the line you type it in.
+- Tab moves through the side bar, the screen and the pane in turn, skipping what is hidden.

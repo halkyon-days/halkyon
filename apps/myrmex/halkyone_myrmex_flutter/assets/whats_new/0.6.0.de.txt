@@ -1,0 +1,2 @@
+- Myrmex kann jetzt auch im Browser laufen.
+- Die erste Synchronisierung eines großen Kontos läuft durch.

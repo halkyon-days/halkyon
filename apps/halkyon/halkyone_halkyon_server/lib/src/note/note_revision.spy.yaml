@@ -1,0 +1,32 @@
+### One version of a note's content, never changed once written (ADR 0001,
+### rule 2), merged as a card's revisions are (ADR 0003): editing appends a
+### revision whose parents are the versions the edit started from, and a note's
+### current versions are the revisions no other replaces. Deleting a note blanks
+### every revision's payload first (ADR 0002, rule 2).
+class: NoteRevision
+table: note_revision
+database: sync
+fields:
+  ### The note this is a version of; its revisions go with it.
+  note: Note?, relation(onDelete=Cascade, deferred)
+  ### The revisions this one replaces: none for a note's first, several when it
+  ### resolves a conflict. Plain ids, since revisions can arrive in any order.
+  parents: List<UuidValue>
+  ### Who wrote it: the AuthUser's id (a synced table can't relate to the
+  ### server-only AuthUser).
+  authorId: UuidValue
+  ### The report this revision answers, once reports exist; null otherwise.
+  reportId: UuidValue?
+  ### The encryption key's id; always null (ADR 0002, rule 6).
+  keyId: String?
+  ### The content as UTF-8 JSON: {"schemaVersion", "title", "body"}.
+  payload: ByteData
+  ### The encryption nonce; always null, like keyId.
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  note_revision_space_idx:
+    fields: spaceId
+  # A note's revisions.
+  note_revision_note_idx:
+    fields: noteId

@@ -1,0 +1,15 @@
+### A person who chose to be counted as learning the published studysets
+### their copies come from (ADR 0005, rule 8; ADR 0019): kept by the instance,
+### as their settings are encrypted. Never sent.
+class: CountedLearner
+table: counted_learner
+serverOnly: true
+fields:
+  ### The person.
+  authUserId: UuidValue
+  ### When they chose it, in UTC.
+  since: DateTime
+indexes:
+  counted_learner_person_idx:
+    fields: authUserId
+    unique: true

@@ -1,0 +1,9 @@
+### Why the instance plans no route (ADR 0030, D44): `off` where it has no
+### BRouter, `invalid` for waypoints it doesn't take (fewer than two, more
+### than `Routing.maxWaypoints`, off the earth), `tooOften` beyond
+### `Routing.perMinute` plans a minute, `noRoute` where BRouter found none
+### (outside the region it holds, or no way between), `unreachable` where it
+### didn't answer.
+exception: RouteRefused
+fields:
+  reason: String

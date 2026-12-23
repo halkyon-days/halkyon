@@ -1,0 +1,26 @@
+### A card having a tag (ADR 0004): one row per assignment, never updated. Removing
+### the tag deletes the row, and adding it on another device at the same time
+### makes a new row, so concurrent edits merge without losing either; a card
+### with the same tag twice counts once. Synced; goes with its card and its tag.
+class: CardTag
+table: card_tag
+database: sync
+fields:
+  ### The card tagged.
+  # The card it names, by its ID alone, without a relation (Halkyon's ADR
+  # 0044, D26): this row is the person's own, and the card may be in a
+  # space they share, which the sync engine never links into. Deleting the
+  # card deletes this row on the device that deletes it.
+  cardId: UuidValue
+  ### The tag it has.
+  tag: Tag?, relation(onDelete=Cascade, deferred)
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  card_tag_space_idx:
+    fields: spaceId
+  # A card's tags.
+  card_tag_card_idx:
+    fields: cardId
+  # A tag's cards, for studying and filtering by tag.
+  card_tag_tag_idx:
+    fields: tagId

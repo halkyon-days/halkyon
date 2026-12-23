@@ -1,0 +1,15 @@
+### Where a waiting account stands, as its wait screen asks with its pass
+### (Halkyon's ADR 0021, D31).
+enum: WaitingState
+serialized: byName
+values:
+  ### New, not approved yet.
+  - waiting
+  ### Suspended by an operator, waiting to be approved anew.
+  - suspended
+  ### Approved: the person signs in once more, as they signed in before,
+  ### which opens their keys. The pass is gone with this answer.
+  - approved
+  ### The pass is unknown: forgotten, past its time, or its account gone
+  ### (refused by an operator, unapproved for too long, or deleted).
+  - unknown

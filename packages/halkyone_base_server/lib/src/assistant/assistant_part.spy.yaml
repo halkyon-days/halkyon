@@ -1,0 +1,24 @@
+### A part of a turn: one class for every kind, so a turn is a plain list.
+class: AssistantPart
+fields:
+  ### What it is, and so which fields it has.
+  kind: AssistantPartKind
+  ### A text's text, or a tool's result.
+  text: String?
+  ### An image's type (`image/png`).
+  mediaType: String?
+  ### An image's bytes.
+  bytes: ByteData?
+  ### A tool call's ID, or the call a result answers.
+  callId: String?
+  ### A tool call's tool.
+  name: String?
+  ### A tool call's input, or a provider's block, as JSON.
+  json: String?
+  ### What the provider wants back with a text of the model's or a tool
+  ### call, as JSON; null for nothing.
+  extra: String?
+  ### Whether a tool's result says it failed.
+  isError: bool?
+  ### A provider's block's protocol.
+  protocol: String?

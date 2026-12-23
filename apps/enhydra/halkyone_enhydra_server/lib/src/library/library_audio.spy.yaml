@@ -1,0 +1,12 @@
+### One recording of a library item (ADR 0038, D16).
+class: LibraryAudio
+fields:
+  ### Its served name: a hash of where it is in the folder, its size and when
+  ### it changed, with its extension; a new file is a new name.
+  file: String
+  ### What tells it from the item's other recordings (`10 minutes`, `Anna`).
+  label: String?
+  ### How long it plays, in seconds, as the manifest says.
+  durationSeconds: int
+  ### Its size, in bytes.
+  size: int

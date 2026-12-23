@@ -1,0 +1,18 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Which network the device is on, and whether it is metered (ADR 0042). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <application>
+        <!-- A file opened in the app the system picks (`SystemFileOpener`,
+             ADR 0043): handed over as a content URI, readable by that app
+             alone, for that file alone. -->
+        <provider
+            android:name="one.halky.halkyone_app.HalkyonFileProvider"
+            android:authorities="${applicationId}.halkyone_app.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/halkyone_app_opened_files"/>
+        </provider>
+    </application>
+</manifest>

@@ -1,0 +1,28 @@
+### A member of a shared space, or someone invited who hasn't joined yet,
+### as the space's members see them: by their public profile, never by
+### their account's ID.
+class: SharedSpaceMemberInfo
+fields:
+  ### What names them in calls about the space: their membership, or the
+  ### invitation while it waits.
+  id: UuidValue
+  ### Their handle; null without a public profile.
+  handle: String?
+  ### Their display name; empty without one.
+  displayName: String
+  role: SharedSpaceRole
+  ### When they joined; null while invited.
+  joinedAt: DateTime?
+  ### Whether the invitation waits for them to join or decline (ADR
+  ### 0049, D1).
+  invited: bool
+  ### Whether this is the caller.
+  you: bool
+  ### Whether this is an invitation mailed to an address (D38), which the
+  ### space's members never see: neither handle nor name.
+  byEmail: bool, default=false
+  ### Whether it is an agent (ADR 0044, D6, D45), never the Owner.
+  agent: bool, default=false
+  ### Where their public profile's avatar is, a PNG; null for none (ADR
+  ### 0049, D5).
+  avatarUrl: String?

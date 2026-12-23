@@ -1,0 +1,5 @@
+- Your data now lives on the new backend: sign up with a recovery phrase, then import the export you made before the update.
+- Settings export everything you keep in Enhydra as one file, and import it again.
+- The Share sheet shows members' pictures; tap one to open their profile.
+- Settings' Sync card follows the sync as it goes.
+- In Profile, tap your handle to learn what it is, long-press to copy it.

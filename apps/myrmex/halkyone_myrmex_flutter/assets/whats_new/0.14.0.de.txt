@@ -1,0 +1,6 @@
+- Die Zeile einer Aufgabe zeigt eine Büroklammer mit der Zahl ihrer Dateien.
+- Die Leiste zum Hinzufügen wegzuwischen fragt, bevor das Eingegebene verloren geht.
+- Das Teilen-Blatt zeigt die Bilder der Mitglieder; ein Agent wird als Betrachter eingeladen.
+- Mit dir Geteiltes öffnet sich ganz, sobald sein Schlüssel ankommt.
+- Bei mobilen Daten wirken Jetzt synchronisieren, Ohne Dateien und Nicht jetzt wieder.
+- Einladen springt nicht mehr, und das @ eines Handles steht wieder im Feld.

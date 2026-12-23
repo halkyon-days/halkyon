@@ -1,0 +1,1 @@
+- Du meldest dich mit deiner E-Mail-Adresse, einem Passwort und einer Authenticator-App an; SimpleLogin entfällt.

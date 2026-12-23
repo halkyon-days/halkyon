@@ -1,0 +1,117 @@
+name: halkyone_enhydra_flutter
+description: Enhydra, the app.
+publish_to: none
+
+# <version>+<build>: the build rises with every release, and the instance asks apps below
+# its minimum build to update (halkyone_base's instance basics).
+version: 0.5.0+6
+
+environment:
+  sdk: '^3.13.0'
+  flutter: '^3.44.4'
+
+resolution: workspace
+
+dependencies:
+  # The file of everything a person exports and imports (ADR 0075, D3), as
+  # Myrmex's archive.
+  archive: ^4.0.7
+  # The bells, played from the app's assets (ADR 0038, D5), as Learn plays
+  # its sounds.
+  audioplayers: ^6.8.1
+  clock: ^1.1.3
+  equatable: ^3.0.0
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  # The tabs, each with its own stack of screens, and Settings and the
+  # sitting over them (ADR 0038, D1), as Learn's and Taygete's.
+  go_router: ^18.0.2
+  # What every Halkyon app is built around (a shared package): the instances a
+  # device keeps accounts on, signing in through halkyone_base, each person's
+  # dependencies opened and closed, with texts of its own.
+  halkyone_app:
+    path: ../../../packages/halkyone_app
+  # Primitives every Halkyon package shares: `CoalescingRunner`.
+  halkyone_core:
+    path: ../../../packages/halkyone_core
+  halkyone_enhydra_client:
+    path: ../halkyone_enhydra_client
+  # Halkyon's look, shared by its apps (a shared package): the theme, the bundled
+  # Noto Sans and the widgets every screen is built of.
+  halkyone_ui:
+    path: ../../../packages/halkyone_ui
+  # The library's recordings fetched to keep on the device (ADR 0038, D16).
+  http: ^1.6.0
+  # gen-l10n's output imports it.
+  intl: ^0.20.3
+  lucide_icons_flutter: ^3.1.20
+  material_ui: ^1.5.0
+  # This build's version and number, for Settings' foot and what's new.
+  package_info_plus: ^10.2.2
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  serverpod_auth_core_flutter: 4.2.0
+  serverpod_flutter: 4.2.0
+  serverpod_offline_sync_client: 4.2.0
+  # The screen kept on while sitting, where the person wants it (ADR 0038,
+  # D6).
+  wakelock_plus: ^1.8.0
+
+dev_dependencies:
+  # The sitting's clock run ahead in tests.
+  fake_async: ^1.3.3
+  flutter_driver:
+    sdk: flutter
+  # Writes the app's icons for every platform from assets/icon/enhydra_icon.png,
+  # run through the repository's tool/app_icons.py (see the section below).
+  flutter_launcher_icons: ^0.14.4
+  flutter_test:
+    sdk: flutter
+
+  test: any
+flutter:
+  # Generates AppLocalizations from lib/l10n (see l10n.yaml).
+  generate: true
+  # Material's icon font, which Material's widgets ask for: without it every
+  # build and test run warns, and Material's icons would draw as boxes.
+  uses-material-design: true
+
+  assets:
+    # The instance the build names, unless --dart-define=SERVER_URL=… does
+    # (halkyone_app's builtInServerUrl).
+    - assets/config.json
+    # What each release changed, one file a release and language
+    # (<version>.<language>.txt), drafted by tool/release.dart and edited
+    # (Taygete's ADR 0030, D61): halkyone_app's What's new shows them.
+    - assets/whats_new/
+    # The bells (ADR 0038, D5), synthesised by apps/enhydra/tool/bells.py.
+    - assets/bells/
+    # The app's icon, the sea otter, and the otter for the launch screen (ADR 0031,
+    # D14; the repository's tool/app_icons.py writes both).
+    - assets/icon/enhydra_icon.png
+    - assets/icon/enhydra_otter.png
+
+# The app's icons, written by the repository's tool/app_icons.py: it prepares the
+# rounded images in build/icons/ first, then runs `dart run flutter_launcher_icons`.
+# Android: the adaptive icon, on white, for the launcher to cut to its shape, and the
+# square one older Androids show. iOS: without its alpha channel, on white. macOS and
+# Windows: the rounded tile.
+flutter_launcher_icons:
+  image_path: "assets/icon/enhydra_icon.png"
+  android: true
+  adaptive_icon_background: "#ffffff"
+  adaptive_icon_foreground: "build/icons/adaptive.png"
+  adaptive_icon_monochrome: "build/icons/monochrome.png"
+  ios: true
+  remove_alpha_ios: true
+  background_color_ios: "#ffffff"
+  image_path_ios_dark_transparent: "build/icons/ios_dark.png"
+  image_path_ios_tinted_grayscale: "build/icons/ios_tinted.png"
+  macos:
+    generate: true
+    image_path: "build/icons/macos.png"
+  windows:
+    generate: true
+    image_path: "build/icons/rounded.png"
+    icon_size: 256

@@ -1,0 +1,80 @@
+name: halkyone_ui
+description: "Halkyon's look, shared by its apps: the theme around cobalt and copper, the bundled Noto Sans, window sizes, and the widgets every app's screens are built of."
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ^3.44.4
+
+dependencies:
+  # Material 3 Expressive's loading indicator, which Flutter doesn't ship yet
+  # (AppLoadingIndicator).
+  expressive_loading_indicator: ^0.0.1
+  flutter:
+    sdk: flutter
+  # gen-l10n's output imports it; apps take Material's texts from material_ui.
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
+  lucide_icons_flutter: ^3.1.20
+  material_ui: ^1.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  # Generates HalkyonUiLocalizations from lib/l10n (see l10n.yaml).
+  generate: true
+
+  assets:
+    # Noto Sans's licence, for the licence list (registerFontLicenses).
+    - assets/fonts/OFL-NotoSans.txt
+    # JetBrains Mono's, code's font (Halkyon's ADR 0062).
+    - assets/fonts/OFL-JetBrainsMono.txt
+    # The reading typefaces' licences (Halkyon's ADR 0060).
+    - assets/fonts/OFL-OpenDyslexic.txt
+    - assets/fonts/OFL-AtkinsonHyperlegible.txt
+    # Lucide's, whose icons every app draws (ADR 0031, D15).
+    - assets/fonts/LICENSE-Lucide.txt
+
+  # Noto Sans for Latin, Greek (polytonic too) and Cyrillic, the same on every
+  # device and never fetched; each file holds every weight (variable fonts). An
+  # app reaches it as `packages/halkyone_ui/Noto Sans` (appFontFamily). The CJK
+  # fonts behind it are the apps' own to bundle (appFontFallback).
+  fonts:
+    - family: Noto Sans
+      fonts:
+        - asset: assets/fonts/NotoSans-Variable.ttf
+        - asset: assets/fonts/NotoSans-Italic-Variable.ttf
+          style: italic
+    # Code's font (Halkyon's ADR 0062, D5), for the same scripts, every weight.
+    - family: JetBrains Mono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Variable.ttf
+    # The reading typefaces a person may choose for cards and notes (Halkyon's
+    # ADR 0060, D1), unmodified releases: OpenDyslexic 0.990 (antijingoist/opendyslexic,
+    # compiled/) and Atkinson Hyperlegible 1.006 (google/fonts, ofl/). Latin alone;
+    # Noto Sans and the CJK fonts follow (ReadingLook.apply).
+    - family: OpenDyslexic
+      fonts:
+        - asset: assets/fonts/OpenDyslexic-Regular.otf
+        - asset: assets/fonts/OpenDyslexic-Bold.otf
+          weight: 700
+        - asset: assets/fonts/OpenDyslexic-Italic.otf
+          style: italic
+        - asset: assets/fonts/OpenDyslexic-Bold-Italic.otf
+          weight: 700
+          style: italic
+    - family: Atkinson Hyperlegible
+      fonts:
+        - asset: assets/fonts/AtkinsonHyperlegible-Regular.ttf
+        - asset: assets/fonts/AtkinsonHyperlegible-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/AtkinsonHyperlegible-Italic.ttf
+          style: italic
+        - asset: assets/fonts/AtkinsonHyperlegible-BoldItalic.ttf
+          weight: 700
+          style: italic

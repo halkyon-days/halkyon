@@ -1,0 +1,48 @@
+### One release of a published studyset (ADR 0005, rule 3): a commit and the tag
+### `v<version>` in its repository, never changed. Server only.
+class: StudysetRelease
+serverOnly: true
+table: studyset_release
+fields:
+  ### The published studyset; its releases go with it.
+  publishedStudysetId: int, relation(parent=published_studyset, onDelete=Cascade)
+  ### 1, 2, 3, … in the order released.
+  version: int
+  ### The commit and its tree in the repository (SHA-1, as git names them).
+  commit: String
+  tree: String
+  ### What changed, in its person's words; empty for nothing said.
+  notes: String
+  ### The licence it is under, as its studyset gave it then.
+  license: String
+  ### What it holds.
+  studysetCount: int
+  cardCount: int
+  noteCount: int
+  pathCount: int
+  pdfCount: int
+  ### When it was released, in UTC.
+  releasedAt: DateTime
+  ### What Explore shows of it, as its studyset said then: the title, the
+  ### secondary title, the description (rich text, as its JSON; the one its
+  ### author wrote for Explore when publishing, else the studyset's), the
+  ### languages (BCP 47) and the licence's credits. Kept beside the
+  ### repository so the listing never reads git.
+  title: String, default=''
+  secondaryTitle: String?
+  description: String?
+  frontLanguage: String?
+  backLanguage: String?
+  licenseHolder: String?
+  licenseYear: int?
+  ### For a copy of a published studyset, where that one is
+  ### (`halkyon.eu/@alice/japanese`): what it is based on.
+  basedOn: String?
+  ### Its colour, by the name the app's palette gives it (`cobalt`), as
+  ### the library shows it; null for none. Kept since 2026-10-14: releases
+  ### before have none.
+  colorName: String?
+indexes:
+  studyset_release_version_idx:
+    fields: publishedStudysetId, version
+    unique: true

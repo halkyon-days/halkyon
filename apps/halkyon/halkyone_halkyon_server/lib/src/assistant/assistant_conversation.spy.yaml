@@ -1,0 +1,20 @@
+### A conversation with an assistant (ADR 0021, D13, D51): which assistant, what
+### it is about and its title, in the payload, sealed with the person's key; its
+### turns are AssistantTurn rows. Only ever written sealed: a device that can't
+### seal keeps no conversation (D52), and one that reaches it readable is never
+### shown. Synced; its space owns it.
+class: AssistantConversation
+table: assistant_conversation
+database: sync
+fields:
+  ### The key it is sealed with: the person's personal key.
+  keyId: String?
+  ### The content as UTF-8 JSON: {"schemaVersion", "title", "assistant",
+  ### "scope"}.
+  payload: ByteData
+  ### The encryption nonce.
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  assistant_conversation_space_idx:
+    fields: spaceId

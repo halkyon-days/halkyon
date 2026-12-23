@@ -1,0 +1,6 @@
+### A sign-up was refused before anything was made; the identity or the
+### code it came with stays as it was.
+exception: SignUpRefusedException
+fields:
+  ### Why it was refused.
+  reason: SignUpRefusal

@@ -1,0 +1,2 @@
+- Beim Einladen nimmt ein Feld das Handle oder die E-Mail-Adresse; Bearbeiter:in und Betrachter:in zeigen ihre Symbole.
+- Das Profil springt beim Scrollen nicht mehr; seine Tabs bleiben unter dem Titel.

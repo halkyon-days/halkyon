@@ -1,0 +1,21 @@
+### A tag its author gave a release (the developer's, 27 Nov 2026: a name
+### such as "Serverpod 3 – Industrial" for v13): within a published studyset
+### a tag names one release at a time, whatever its case, and given to
+### another release it moves there. Releases themselves never change, nor
+### their git tags `v<N>`, so tags are kept here alone. Server only.
+class: ReleaseTag
+serverOnly: true
+table: release_tag
+fields:
+  ### The published studyset; its tags go with it.
+  publishedStudysetId: int, relation(parent=published_studyset, onDelete=Cascade)
+  ### The release it names, by its version.
+  version: int
+  ### The tag as its author spelled it last, 1 to 60 characters.
+  name: String
+  ### The tag in lower case, which is unique within the published studyset.
+  nameKey: String
+indexes:
+  release_tag_name_idx:
+    fields: publishedStudysetId, nameKey
+    unique: true

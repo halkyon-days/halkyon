@@ -1,0 +1,23 @@
+### Why writing in a discussion was refused; nothing changed.
+enum: DiscussionRefusal
+serialized: byName
+values:
+  ### The person signed in without an identity: anything involving other
+  ### people needs one.
+  - noIdentity
+  ### The person has no public profile: posts name their writer.
+  - noProfile
+  ### The studyset's author keeps the person from writing on their
+  ### studysets.
+  - blocked
+  ### The author took the studyset off Explore: what is there stays
+  ### readable, but nobody asks anything new.
+  - withdrawn
+  ### The release doesn't hold what the question would be about.
+  - notInRelease
+  ### A title or text left empty.
+  - empty
+  ### A title, text or comment longer than allowed.
+  - tooLong
+  ### More posts in the last hour than a person may write.
+  - tooMany

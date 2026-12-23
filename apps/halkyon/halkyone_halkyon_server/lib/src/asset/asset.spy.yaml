@@ -1,0 +1,33 @@
+### A file in a person's content, an image or a sound (ADR 0004). This row is synced;
+### the file itself is in the server's private cloud storage, reachable only
+### through an endpoint that checks the owner, and each device caches it by its
+### hash. Content refers to it by the row's id.
+###
+### A file added twice (the same image in two imported cards) is one file in
+### storage, since its path is its hash; two rows for it may exist when two
+### devices added it while offline, and count as one.
+class: Asset
+table: asset
+database: sync
+fields:
+  ### The file's SHA-256, in lowercase hex: its name in storage and in every
+  ### device's cache, and the check that a download is the file that was added.
+  sha256: String
+  ### Its media type, e.g. 'image/png' or 'audio/mpeg'.
+  mimeType: String
+  ### Its size in bytes.
+  byteSize: int
+  ### The encryption key's id; always null (ADR 0002), as on studysets.
+  keyId: String?
+  ### The content as UTF-8 JSON: {"schemaVersion", "fileName"}; the name it came
+  ### with is content, like a studyset's title.
+  payload: ByteData
+  ### The encryption nonce; always null, like keyId.
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  asset_space_idx:
+    fields: spaceId
+  # A space's file with a given hash, to add a file only once.
+  asset_hash_idx:
+    fields: spaceId, sha256

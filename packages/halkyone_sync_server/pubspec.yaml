@@ -1,0 +1,18 @@
+name: halkyone_sync_server
+description: >-
+  What Halkyon's servers share of the sync engine (serverpod_offline_sync):
+  the engine's spaces as halkyone_base's shared spaces keep them in step.
+  Apart from halkyone_base, which stays free of the engine (Halkyon's ADR 0044, D15).
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+resolution: workspace
+
+dependencies:
+  halkyone_base_server:
+    path: ../halkyone_base_server
+  serverpod: 4.2.0
+  serverpod_offline_sync_server: 4.2.0

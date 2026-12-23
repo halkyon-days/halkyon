@@ -1,0 +1,5 @@
+- Your data now lives on the new backend: sign up with a recovery phrase, then import the export you made before the update.
+- Turn blocks into headings, lists or code, move or duplicate them with Notion's keys, or with + and ⠿ beside them.
+- Code blocks start in a studyset's language; Ctrl+S lays out Go and Dart, then saves.
+- Undo in a study session shows the intervals as before the rating.
+- Smoother study progress, Explore and topics, and smaller fixes.

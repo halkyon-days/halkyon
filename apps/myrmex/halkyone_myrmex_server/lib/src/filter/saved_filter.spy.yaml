@@ -1,0 +1,19 @@
+### A saved filter (ADR 0033, D35): its name, its query and how it shows, in
+### its sealed payload (D5); the instance sees that it exists, its size and
+### when it changed, and never runs it: tasks are matched on the device.
+### Changed when edited, the last writer winning. Synced.
+class: SavedFilter
+table: saved_filter
+database: sync
+fields:
+  ### The key it is sealed with (ADR 0002's envelope); never null in Todo,
+  ### where everything is sealed.
+  keyId: String?
+  ### The content, sealed: UTF-8 JSON with a `schemaVersion` once opened.
+  payload: ByteData
+  ### The sealing's nonce (ADR 0002's envelope).
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see content_key).
+  saved_filter_space_idx:
+    fields: spaceId

@@ -1,0 +1,68 @@
+asset:
+  - startUpload:
+  - finishUpload:
+  - usage:
+  - download:
+devices:
+  - list:
+  - signOut:
+dictionary:
+  - deviceFiles:
+  - dictionaries:
+  - search:
+  - withKeys:
+  - countLabelled:
+  - labelled:
+  - changed:
+  - entries:
+discussions:
+  - list:
+  - read:
+  - askRefusal:
+discussion:
+  - ask:
+  - answer:
+  - comment:
+  - edit:
+  - delete:
+  - accept:
+  - hide:
+  - inbox:
+  - unseen:
+  - markSeen:
+explore:
+  - list:
+  - licenses:
+  - filesWithPrefix:
+  - entries:
+  - release:
+  - releases:
+  - releasePart:
+  - file:
+learningCount:
+  - counted:
+  - setCounted:
+  - reportCopies:
+feedback:
+  - threadsOf:
+  - threadsInSpace:
+  - draftFile:
+inbox:
+  - inbox:
+  - unseen:
+  - markSeen:
+  - block:
+  - unblock:
+  - blockedPeople:
+  - file:
+grammar:
+  - check:
+instance:
+  - info:
+publish:
+  - publication:
+  - releasedMaterial:
+  - published:
+  - publish:
+  - withdraw:
+  - tagRelease:

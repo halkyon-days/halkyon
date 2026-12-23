@@ -1,0 +1,10 @@
+### Publishing was refused; nothing was published.
+exception: PublishRefusedException
+fields:
+  ### Why.
+  reason: PublishRefusal
+  ### With `conflicts`, the cards, notes and steps to settle; with
+  ### `licenseNotOpen`, the studysets whose licence doesn't allow it.
+  items: List<UuidValue>?
+  ### With `licenseMustStay`, the licence the copy must keep.
+  license: String?

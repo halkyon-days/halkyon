@@ -1,0 +1,7 @@
+### A dictionary entry with one of its keys: what a text's words were found
+### by, the app looking up every way a sentence may be cut into words.
+class: DictionaryKeyHit
+fields:
+  ### The key asked for that the entry has (`食べる`).
+  key: String
+  hit: DictionaryHit

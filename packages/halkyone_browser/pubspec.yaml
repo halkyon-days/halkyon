@@ -1,0 +1,28 @@
+name: halkyone_browser
+description: >-
+  The browser's halves of what halkyone_app keeps (Halkyon's ADR 0046): a
+  person's place, their shelf in IndexedDB and their sync database, the
+  other people's wiped; and the tasks run in a web worker. Pure Dart, so its browser tests run with
+  `dart test -p firefox`.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  # PersonPlaces and FileCache, which it implements for the browser.
+  halkyone_content:
+    path: ../halkyone_content
+  # The shelves the person's documents are kept on.
+  halkyone_core:
+    path: ../halkyone_core
+  # Deleting the other people's sync databases (web_databases.dart).
+  sqlite3_web: ^0.9.4
+  # WebCrypto and IndexedDB, for what Keep me signed in keeps
+  # (web_keeping.dart).
+  web: ^1.1.0
+
+dev_dependencies:
+  test: ^1.31.1

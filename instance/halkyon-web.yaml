@@ -1,0 +1,16 @@
+# Halkyon's web app (Halkyon's ADR 0046): with halkyon.yaml. HALKYON_WEB_ORIGIN its site
+# (https://web.example.org); ./update.sh fetches the build of Halkyon's newest release into
+# web/halkyon/, checked against its signed SHA256SUMS, and the server's
+# plain calls allow that origin alone (WEB_APP_ORIGIN).
+
+services:
+  caddy:
+    environment:
+      HALKYON_WEB_ORIGIN: ${HALKYON_WEB_ORIGIN:?no HALKYON_WEB_ORIGIN in .env}
+    volumes:
+      - ./caddy/halkyon-web.caddy:/etc/caddy/sites/halkyon-web.caddy:ro
+      - ./web:/srv/web:ro
+
+  halkyon-server:
+    environment:
+      WEB_APP_ORIGIN: ${HALKYON_WEB_ORIGIN:?no HALKYON_WEB_ORIGIN in .env}

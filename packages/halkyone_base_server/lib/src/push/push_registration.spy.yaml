@@ -1,0 +1,9 @@
+### A device's push address as it registers it (Halkyon's ADR 0054, D7).
+class: PushRegistration
+fields:
+  ### The distributor's https URL.
+  address: String
+  ### The device's P-256 public key, uncompressed (65 bytes).
+  p256dh: ByteData
+  ### The device's authentication secret (16 bytes).
+  auth: ByteData

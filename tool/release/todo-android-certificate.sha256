@@ -1,0 +1,3 @@
+# The SHA-256 of the certificate that signs Myrmex's Android releases (key alias
+# halkyon-todo), as keytool prints it. tool/release.dart releases no APK signed otherwise.
+89:12:93:D9:E2:17:47:55:F2:6B:08:E1:56:03:C7:E5:25:35:1E:E6:DB:AD:3F:23:5A:A4:F6:69:3D:9B:FF:CD

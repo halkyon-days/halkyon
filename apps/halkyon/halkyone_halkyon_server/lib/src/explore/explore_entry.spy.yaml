@@ -1,0 +1,44 @@
+### A published studyset as Explore lists it: where it is, who made it, and
+### its latest release.
+class: ExploreEntry
+fields:
+  ### Its identity for good.
+  publicId: UuidValue
+  ### Where it is (`halkyon.eu/@ada/japanese`).
+  location: String
+  ### Its author: their handle, display name (empty for none) and avatar.
+  handle: String
+  displayName: String
+  avatarUrl: String?
+  ### Its latest release: its version, when, and what changed.
+  version: int
+  releasedAt: DateTime
+  notes: String
+  ### What the studyset says of itself: title, secondary title, description
+  ### (rich text, as its JSON; null for none), languages (BCP 47).
+  title: String
+  secondaryTitle: String?
+  description: String?
+  frontLanguage: String?
+  backLanguage: String?
+  ### Where the published studyset it is a copy of is, for a copy.
+  basedOn: String?
+  ### Its colour, by the app palette's name for it; null for none.
+  colorName: String?
+  ### Its licence and credits.
+  license: String
+  licenseHolder: String?
+  licenseYear: int?
+  ### What it holds.
+  studysetCount: int
+  cardCount: int
+  noteCount: int
+  pathCount: int
+  pdfCount: int
+  ### How many people learn it here, rounded down (5, 10, 20, 50, 100, …);
+  ### null for fewer than 5, so that nobody can be told apart.
+  learners: int?
+  ### For its author asking, their studyset it was published from (decided
+  ### 2026-10-16: Explore opens it rather than adding a copy of it); null for
+  ### everyone else.
+  yourStudysetId: UuidValue?

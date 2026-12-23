@@ -1,0 +1,9 @@
+### Which reset an account waits for.
+enum: AccountResetKind
+serialized: byName
+values:
+  ### Its authenticators and recovery codes go: a lost second factor.
+  - authenticator
+  ### Its password and keys are made anew: a lost password without the
+  ### recovery phrase, which loses what was encrypted under the old keys.
+  - account

@@ -1,0 +1,5 @@
+- The sidebar highlights what is open, its sections fold, and Ctrl+B opens it; favourites stand on the rail.
+- A task opens in a dialog on tablets, or beside the list where it keeps room, and stays open as the window changes.
+- Quick add can attach files, and Undo stays six seconds and shows again after done, moved or reordered tasks.
+- Tapping the tab you are on scrolls back to the top; panes slide smoothly.
+- Attaching files works on Linux again, and large libraries finish their first sync.

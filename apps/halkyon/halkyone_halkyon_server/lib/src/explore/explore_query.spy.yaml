@@ -1,0 +1,24 @@
+### What Explore is asked for: words to search titles and authors for, the
+### languages (a primary language, `ja`, takes its regional ones too),
+### which kinds of content it must hold, what its licence must allow, and
+### the licence itself.
+### Results come newest first, a page at a time.
+class: ExploreQuery
+fields:
+  text: String, default=''
+  frontLanguage: String?
+  backLanguage: String?
+  withCards: bool, default=false
+  withNotes: bool, default=false
+  withPaths: bool, default=false
+  withPdfs: bool, default=false
+  ### Only licences allowing adaptations: no NoDerivatives.
+  adaptable: bool, default=false
+  ### Only licences allowing commercial use: no NonCommercial.
+  commercial: bool, default=false
+  ### Only this licence, exactly as the latest release names it (the
+  ### developer's decision of 17 Nov 2026), among those
+  ### `ExploreEndpoint.licenses` lists; null or empty for any.
+  license: String?
+  ### How many to skip, for the next page.
+  offset: int, default=0

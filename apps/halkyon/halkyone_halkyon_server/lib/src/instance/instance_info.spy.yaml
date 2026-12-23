@@ -1,0 +1,40 @@
+### What this instance offers, so the app can adapt: every instance is run by
+### someone else, with its own configuration.
+class: InstanceInfo
+fields:
+  ### Where the source of what this instance runs is; the licences require
+  ### offering it to the people who use it.
+  sourceCodeUrl: String
+  ### The oldest build of the app (the number after `+` in its version) this
+  ### server still works with; older apps ask to be updated. Null from servers
+  ### that predate it: any build.
+  minimumAppBuild: int?
+  ### The domain people's handles are on (`halkyon.eu` in
+  ### `ada@halkyon.eu`, ADR 0005). Null from servers that predate
+  ### it.
+  accountDomain: String?
+  ### The Jellyfin server this instance suggests to its people, which the
+  ### app offers to sign in to (decided 2026-10-13): the operator's
+  ### JELLYFIN_URL, else jellyfin. on the domain registered for the
+  ### instance, once a Jellyfin server answers there. Null where there is
+  ### none, and from servers that predate it.
+  jellyfinUrl: String?
+  ### The languages its LanguageTool checks spelling and grammar in (ADR
+  ### 0024), each without its variants (`de`, `ja`). Null where it has none,
+  ### while it hasn't answered, and from servers that predate it.
+  grammarLanguages: List<String>?
+  ### Whether people can sign in with an email address here (ADR 0010): a
+  ### code mailed to it. Null from servers that predate it: no.
+  emailSignIn: bool?
+  ### Where this instance keeps people's data, as its operator says
+  ### (DATA_LOCATION, decided 2026-10-18): a country's code (ISO 3166-1
+  ### alpha-2, `CH`) or `EU`; where the disks are, not which law governs.
+  ### Null where the operator says nothing, and from servers that predate it.
+  dataLocation: String?
+  ### Where it keeps its backups (BACKUP_LOCATION): as [dataLocation], or
+  ### `none` where it keeps none. Null where the operator says nothing.
+  backupLocation: String?
+  ### The instance's web app, where it serves one (`WEB_APP_ORIGIN`): the
+  ### reading companion's link to the rest of the library (Halkyon's ADR
+  ### 0047, D18). Older apps ignore it.
+  webAppUrl: String?

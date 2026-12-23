@@ -1,0 +1,29 @@
+### A learning path in a studyset: one lesson, an ordered sequence of steps the
+### person works through. Synced; its space owns it.
+###
+### Its own content (title, secondary title, description) lives in the payload,
+### last writer wins, as a studyset's: rarely edited on two devices at once. The
+### steps' content is revisions of their own (LearningPathStepRevision).
+class: LearningPath
+table: learning_path
+database: sync
+fields:
+  ### The studyset the path belongs to; the path goes with it.
+  studyset: Studyset?, relation(onDelete=Cascade, deferred)
+  ### Where the path stands among its studyset's paths: a fractional index, as a
+  ### card's position; last writer wins.
+  position: String
+  ### The encryption key's id; always null (ADR 0002, rule 6).
+  keyId: String?
+  ### The content as UTF-8 JSON: {"schemaVersion", "title", "secondaryTitle",
+  ### "description"}; the app's learning_path_payload.dart describes each schema.
+  payload: ByteData
+  ### The encryption nonce; always null, like keyId.
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  learning_path_space_idx:
+    fields: spaceId
+  # A studyset's paths, in order.
+  learning_path_studyset_idx:
+    fields: studysetId, position

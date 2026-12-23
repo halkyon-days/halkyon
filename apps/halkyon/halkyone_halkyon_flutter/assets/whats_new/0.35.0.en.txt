@@ -1,0 +1,7 @@
+- My progress: your week, month or year against the one before; the Profile opens on your streak.
+- Home in two columns on wide screens; Edit Home on phones.
+- Agent drafts as a tree of ticks; suggestions open in the studyset itself.
+- Explore: pick the version to add; releases carry tags.
+- Keys: Space, 1–4, Ctrl+K, Ctrl+J.
+- Jellyfin: one tile, books for a new studyset, PDFs another device hasn't uploaded.
+- Tidier study settings, light haptics, no freeze on dictionary corrections.

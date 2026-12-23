@@ -1,0 +1,26 @@
+### A data key of a shared space sealed to one member (ADR 0044, D3): by a
+### device of a member who writes and holds it, to the member's X25519
+### public key, signed by the sealer (halkyone_keys' `sealDataKey`). The
+### instance keeps it as it is and never opens it. The first one sealed for
+### a member and key stays; the member's go with their membership.
+class: SharedSpaceKey
+serverOnly: true
+table: shared_space_key
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  sharedSpaceId: UuidValue, relation(parent=shared_space, onDelete=Cascade)
+  ### The key's ID, which the rows it seals name in their `keyId`.
+  keyId: String
+  ### Whom it is sealed to: the register's account ID.
+  recipientId: UuidValue
+  ### The sealer's signature, then the sealed box.
+  sealedKey: ByteData
+  ### Who sealed it: the register's account ID, whose signing key checks it.
+  sealedBy: UuidValue
+  createdAt: DateTime
+indexes:
+  shared_space_key_unique_idx:
+    fields: sharedSpaceId, keyId, recipientId
+    unique: true
+  shared_space_key_recipient_idx:
+    fields: recipientId

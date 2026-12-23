@@ -1,0 +1,70 @@
+{
+  "name": "halkyon",
+  "displayName": "Halkyon",
+  "description": "%description%",
+  "version": "0.1.0",
+  "publisher": "halkyon",
+  "license": "AGPL-3.0-or-later",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://code.halkyon.app/halkyon-days/halkyon.git",
+    "directory": "extensions/vscode"
+  },
+  "categories": ["Education"],
+  "engines": { "vscode": "^1.90.0" },
+  "main": "./extension.js",
+  "extensionKind": ["ui"],
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "halkyon", "title": "Halkyon", "icon": "media/halkyon.svg" }
+      ]
+    },
+    "views": {
+      "halkyon": [
+        {
+          "type": "webview",
+          "id": "halkyon.practice",
+          "name": "%view.practice%",
+          "icon": "media/halkyon.svg"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "halkyon.pair",
+        "category": "Halkyon",
+        "title": "%command.pair%"
+      },
+      {
+        "command": "halkyon.virtualMachines",
+        "category": "Halkyon",
+        "title": "%command.virtualMachines%"
+      }
+    ],
+    "configuration": {
+      "title": "Halkyon",
+      "properties": {
+        "halkyon.multipassPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "%setting.multipassPath%"
+        },
+        "halkyon.virtualMachinesKept": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 1,
+          "scope": "application",
+          "description": "%setting.virtualMachinesKept%"
+        }
+      }
+    }
+  }
+}

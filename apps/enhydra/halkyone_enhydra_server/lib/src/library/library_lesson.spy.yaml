@@ -1,0 +1,7 @@
+### A lesson of a library course (ADR 0038, D16): the item it plays, once in
+### the course, and a title of its own where the course gives one.
+class: LibraryLesson
+fields:
+  ### The item's id.
+  item: String
+  title: String?

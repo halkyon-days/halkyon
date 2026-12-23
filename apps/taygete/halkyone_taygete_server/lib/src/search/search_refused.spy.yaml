@@ -1,0 +1,8 @@
+### Why the instance searches nothing (ADR 0030, D50): `off` where it has no
+### Photon, `invalid` for a query shorter than `PlaceSearch.minQuery` or
+### longer than `PlaceSearch.maxQuery` characters or a place off the earth,
+### `tooOften` beyond `PlaceSearch.perMinute` searches a minute,
+### `unreachable` where Photon didn't answer.
+exception: SearchRefused
+fields:
+  reason: String

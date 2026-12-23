@@ -1,0 +1,27 @@
+### A place found by the instance's search (ADR 0033, D32): what the location
+### sheet lists and a task's location is made of. Never stored by the server:
+### a task's location is in its sealed payload.
+class: Place
+fields:
+  ### Its name, or its street and number for an address.
+  name: String
+  ### Where it is, as the list shows under the name: its street, its town and
+  ### its country, those the name doesn't say already; null where none.
+  detail: String?
+  ### What kind of place, as Photon names it (`city`, `street`, `house`,
+  ### `locality`, `other`, …).
+  kind: String
+  ### What it is in OpenStreetMap (`osm_value`: `supermarket`, `restaurant`,
+  ### …); null where Photon doesn't say.
+  osmValue: String?
+  ### Its object in OpenStreetMap, as Photon gives it: `N`, `W` or `R`, and
+  ### its ID; what its opening hours are looked up and its page opened by.
+  osmType: String?
+  osmId: int?
+  ### Its address, each part where Photon has it.
+  street: String?
+  housenumber: String?
+  district: String?
+  city: String?
+  lat: double
+  lon: double

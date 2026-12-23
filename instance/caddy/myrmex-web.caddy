@@ -1,0 +1,4 @@
+# Myrmex's web app (myrmex-web.yaml, Halkyon's ADR 0046, D18).
+{$MYRMEX_WEB_ORIGIN} {
+	import web_app myrmex {$MYRMEX_DOMAIN}
+}

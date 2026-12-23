@@ -1,0 +1,9 @@
+- Halkyon Learn heißt jetzt Halkyon, unter halkyon.li.
+- Teile Lernsets per Handle, E-Mail oder Link; Betrachter:innen schlagen Änderungen und neue Karten vor.
+- Fächer färben Lernsets; die Bibliothek ordnet nach letzter Nutzung.
+- Markdown-Dateien neben PDFs, jetzt bis 100 MB.
+- Furigana und Pinyin in Hinweisen.
+- Lernpfade als eine Seite.
+- Importe und Exporte zeigen Fortschritt und lassen sich abbrechen.
+- Mobile Daten: Sync fragt zuerst.
+- Eine Seitenleiste mit Namen in breiten Fenstern.

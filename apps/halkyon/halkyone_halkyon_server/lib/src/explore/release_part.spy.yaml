@@ -1,0 +1,15 @@
+### A part of a release's content (decided 2026-10-16): a large release, a
+### language's thousands of words, is given out in parts, each well within
+### a request's time on a phone. Its JSON files from where asked, in the
+### order of their paths, how many the release holds, and the files their
+### content names.
+class: ReleasePart
+fields:
+  publicId: UuidValue
+  version: int
+  ### How many JSON files the release holds in all.
+  total: int
+  ### The JSON files of this part, in the order of their paths.
+  items: List<ReleaseItem>
+  ### The files the content names, by SHA-256: `files.json` describes them.
+  files: List<String>

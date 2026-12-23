@@ -1,0 +1,125 @@
+waiting:
+  - look:
+  - deleteAccount:
+  - forget:
+  - beginChange:
+  - enrolAuthenticator:
+  - confirmAuthenticator:
+agentSignIn:
+  - signIn:
+agents:
+  - create:
+  - mine:
+  - newToken:
+  - revoke:
+  - delete:
+  - setKeys:
+assistant:
+  - offered:
+  - agree:
+  - ask:
+  - figures:
+assistantOperator:
+  - setUp:
+  - grantees:
+  - granteesOf:
+  - grant:
+  - change:
+  - revoke:
+  - figures:
+account:
+  - delete:
+  - signInWays:
+  - operating:
+emailCode:
+  - sendCode:
+files:
+  - startUpload:
+  - finishUpload:
+  - usage:
+  - download:
+instance:
+  - basics:
+instanceOperator:
+  - counts:
+  - waiting:
+  - approve:
+  - refuse:
+  - accounts:
+  - suspend:
+  - operators:
+  - appoint:
+  - takeBack:
+passkey:
+  - begin:
+  - add:
+  - list:
+  - remove:
+passkeySignIn:
+  - begin:
+  - complete:
+accountRecovery:
+  - resetAuthenticator:
+  - beginKeyProof:
+  - resetPassword:
+  - startAccountReset:
+  - completeAccountReset:
+authenticator:
+  - enrol:
+  - confirm:
+  - list:
+  - remove:
+  - newRecoveryCodes:
+password:
+  - set:
+  - beginChange:
+  - change:
+  - callOffResets:
+  - setRecoveryKeys:
+  - dismissSessionEndedWarning:
+passwordSignIn:
+  - begin:
+  - complete:
+  - checkHandle:
+  - signUp:
+profile:
+  - mine:
+  - save:
+  - checkLinks:
+  - checkHandle:
+  - setAvatar:
+  - removeAvatar:
+  - remove:
+profiles:
+  - byHandle:
+push:
+  - vapidKey:
+  - register:
+  - changes:
+  - forget:
+sharedSpace:
+  - create:
+  - mine:
+  - markSeen:
+  - members:
+  - invite:
+  - invitations:
+  - join:
+  - decline:
+  - inviteByEmail:
+  - preview:
+  - acceptEmailInvitation:
+  - joinLink:
+  - setJoinLink:
+  - joinByLink:
+  - setRole:
+  - remove:
+  - handOn:
+  - leave:
+  - delete:
+sharedSpaceKeys:
+  - memberKeys:
+  - keysNeeded:
+  - seal:
+  - rollDue:
+  - mine:

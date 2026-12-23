@@ -1,0 +1,6 @@
+### A point on the earth, in degrees (WGS 84): what a search's places are
+### nearest to first (ADR 0033, D32).
+class: PlacePoint
+fields:
+  lat: double
+  lon: double

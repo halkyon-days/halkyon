@@ -1,0 +1,7 @@
+HTTP 200
+content-type: text/event-stream
+
+data: {"id":"chatcmpl-412","object":"chat.completion.chunk","created":1761400400,"model":"qwen3:8b","system_fingerprint":"fp_ollama","choices":[{"index":0,"delta":{"role":"assistant","content":"„Hund“"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-412","object":"chat.completion.chunk","created":1761400400,"model":"","system_fingerprint":"fp_ollama","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}]}
+

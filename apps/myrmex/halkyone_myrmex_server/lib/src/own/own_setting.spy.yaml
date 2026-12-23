@@ -1,0 +1,23 @@
+### What a member keeps of a shared project or task for themselves (ADR 0052,
+### D5): a project's place among their projects, whether it is a favourite,
+### its Display and a calendar's address; a task's labels, reminders and
+### which of its places remind. All of it in its sealed payload, the project
+### or task it is of too, in the person's own space, under an ID keyed by
+### their account: the instance sees that it exists, its size and when it
+### changed, not which project or task it is of, nor which kind. Changed when
+### edited, the last writer winning. Synced.
+class: OwnSetting
+table: own_setting
+database: sync
+fields:
+  ### The key it is sealed with (ADR 0002's envelope); never null in Myrmex,
+  ### where everything is sealed.
+  keyId: String?
+  ### The content, sealed: UTF-8 JSON with a `schemaVersion` once opened.
+  payload: ByteData
+  ### The sealing's nonce (ADR 0002's envelope).
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see content_key).
+  own_setting_space_idx:
+    fields: spaceId

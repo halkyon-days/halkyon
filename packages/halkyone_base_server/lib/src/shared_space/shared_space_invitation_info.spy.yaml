@@ -1,0 +1,21 @@
+### An invitation by @handle as the person it waits for sees it (ADR 0049,
+### D1): for them, or for their agent (D4), to join or decline. It names no
+### studyset: before joining they hold no key to read its title (D7).
+class: SharedSpaceInvitationInfo
+fields:
+  ### What names it in `join` and `decline`.
+  id: UuidValue
+  ### The space it invites to.
+  space: UuidValue
+  ### What the space holds, in the host's words (`studyset`).
+  kind: String
+  ### The role joining gives.
+  role: SharedSpaceRole
+  ### The inviter's handle; null without a public profile.
+  invitedBy: String?
+  ### The inviter's display name; empty without one.
+  inviterName: String
+  invitedAt: DateTime
+  ### The handle of the caller's agent it invites, where it invites one
+  ### (D4); null where it invites the caller.
+  agent: String?

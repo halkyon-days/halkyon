@@ -1,0 +1,14 @@
+### An agent as its owner's Profile lists it (Halkyon's ADR 0044, D45).
+class: AgentInfo
+fields:
+  ### The agent's account.
+  id: UuidValue
+  name: String
+  handle: String
+  createdAt: DateTime
+  ### When it last signed in with its token; null while never.
+  lastUsedAt: DateTime?
+  ### Whether it has a token: revoked, it has none until a new one is made.
+  hasToken: bool
+  ### Whether it set its public keys.
+  hasKeys: bool

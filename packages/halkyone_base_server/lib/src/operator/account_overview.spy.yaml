@@ -1,0 +1,18 @@
+### An account as an operator sees it (Halkyon's ADR 0021, point 3):
+### what the instance knows of it, never its content.
+class: AccountOverview
+fields:
+  ### The account's ID, which the operator's calls name it by.
+  account: UuidValue
+  ### Its handle; null for an account without one.
+  handle: String?
+  ### When it was made.
+  since: DateTime
+  ### Whether it is an operator.
+  isOperator: bool
+  ### Whether it waits (new or suspended), and since when.
+  waitingSince: DateTime?
+  ### Its matching code while it waits (D33), which the operator reads out.
+  words: List<String>?
+  ### Whether it waits suspended, approved before.
+  suspended: bool

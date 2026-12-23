@@ -1,0 +1,6 @@
+- Train startet wieder auf Android: 0.1.0 stürzte beim Start ab.
+- Krafttrainingspläne und -einheiten, Geräte je Ort und ein Hantelscheibenrechner.
+- Das Wetter jedes Trainings, Erinnerungen an Bewegung und Vorschläge aus deinen Schritten.
+- Der Polar Loop erkennt dein Training selbst; Health Connects Berechtigungen ab Android 14 behoben.
+- Ein Profil für alle Halkyon-Apps und ein neues Hantel-Symbol.
+- Train auf dem Linux-Desktop, als Snap.

@@ -1,0 +1,31 @@
+### A space several people share (ADR 0044, D1): the host's sync engine
+### space of the same ID, which this mirrors with who may do what in it.
+### Kept on the service the space belongs to (D16), read by the server
+### alone.
+class: SharedSpace
+serverOnly: true
+table: shared_space
+fields:
+  ### The sync engine's space: the ID it was created under.
+  id: UuidValue?, defaultPersist=random_v7
+  ### What the space holds, in the host's words (`studyset`).
+  kind: String
+  createdAt: DateTime
+  ### Whether someone may join by its link (D5); off at first.
+  joinByLink: bool, default=false
+  ### The link's token while someone may join by it (D39): kept as it is,
+  ### so that whoever may invite copies the link again; a new one each
+  ### time the link is switched on, so switching it off ends a link that
+  ### went too far for good.
+  joinToken: String?
+  ### Whether members other than the Owner may invite others (D5); off at
+  ### first.
+  membersInvite: bool, default=false
+  ### Whether a member went since the space's latest key was made (ADR
+  ### 0044, D22, D33): the next writer's device makes a new one, which
+  ### clears it (D34).
+  keyRollDue: bool, default=false
+indexes:
+  shared_space_join_token_idx:
+    fields: joinToken
+    unique: true

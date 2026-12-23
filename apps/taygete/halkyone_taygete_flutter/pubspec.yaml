@@ -1,0 +1,136 @@
+name: halkyone_taygete_flutter
+description: Taygete, the app.
+publish_to: none
+
+# <version>+<build>: the build rises with every release, and the instance asks apps below
+# its minimum build to update (halkyone_base's instance basics).
+version: 0.13.0+14
+
+environment:
+  sdk: '^3.13.0'
+  flutter: '^3.44.4'
+
+resolution: workspace
+
+dependencies:
+  # The file of everything a person exports and imports (ADR 0075, D3), as
+  # Myrmex's archive.
+  archive: ^4.0.7
+  clock: ^1.1.3
+  # What a route's map kept offline was made for (ADR 0030, D45).
+  crypto: ^3.0.7
+  equatable: ^3.0.0
+  # A GPX file brought in (ADR 0030, D45), the platform's own dialog, as
+  # Learn and halkyone_app open and save files.
+  file_selector: ^1.1.0
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  # What every Halkyon app is built around (a shared package): the instances a
+  # device keeps accounts on, signing in through halkyone_base, each person's
+  # dependencies opened and closed, with texts of its own.
+  # Workouts' tracks over the map (ADR 0030, D11, D23): the map widget, the
+  # vector tiles of the instance's source (OpenFreeMap without a setting, D22),
+  # and its coordinates.
+  flutter_map: ^8.3.2
+  # The Jellyfin token in the keyring (ADR 0030, D47), as halkyone_app keeps
+  # the account's keys.
+  flutter_secure_storage: ^11.2.0
+  # The five tabs and the screens over them (ADR 0030, D60), as Learn's.
+  go_router: ^18.0.2
+  halkyone_app:
+    path: ../../../packages/halkyone_app
+  # Running Health Connect's writes and reads one at a time (a shared package,
+  # ADR 0030, D31).
+  halkyone_core:
+    path: ../../../packages/halkyone_core
+  halkyone_taygete_client:
+    path: ../halkyone_taygete_client
+  # Halkyon's look, shared by its apps (a shared package): the theme, the bundled
+  # Noto Sans and the widgets every screen is built of.
+  halkyone_ui:
+    path: ../../../packages/halkyone_ui
+  # A route's map kept offline (D45): its style, sprites and tiles asked
+  # for directly, as vector_map_tiles asks for them.
+  http: ^1.6.0
+  # gen-l10n's output imports it.
+  intl: ^0.20.3
+  latlong2: ^0.10.1
+  lucide_icons_flutter: ^3.1.20
+  material_ui: ^1.5.0
+  package_info_plus: ^10.2.2
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  serverpod_auth_core_flutter: 4.2.0
+  serverpod_flutter: 4.2.0
+  serverpod_offline_sync_client: 4.2.0
+  url_launcher: ^6.3.2
+  # Pinned: the 9 line is beta, the only one for flutter_map 8 (D23); moves to
+  # 9.0.0 once it is released.
+  vector_map_tiles: 9.0.0-beta.13
+  # Reads a style kept offline (D45), which vector_map_tiles reads only from
+  # the network; the version vector_map_tiles takes.
+  vector_tile_renderer: ^6.1.0
+  # Routes as GPX, written and read (D45).
+  xml: ^7.0.1
+
+dev_dependencies:
+  # The tile queue's CancellationException, which the test of the patched
+  # vector_map_tiles throws as the queue does (third_party/README.md).
+  executor_lib: ^1.1.2
+  flutter_driver:
+    sdk: flutter
+  # Writes the app's icons for every platform from assets/icon/taygete_icon.png,
+  # run through the repository's tool/app_icons.py (see the section below).
+  flutter_launcher_icons: ^0.14.4
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  # Generates AppLocalizations from lib/l10n (see l10n.yaml).
+  generate: true
+  # Material's icon font, which Material's widgets ask for: without it every
+  # build and test run warns, and Material's icons would draw as boxes.
+  uses-material-design: true
+
+  assets:
+    # The instance the build names, unless --dart-define=SERVER_URL=… does
+    # (halkyone_app's builtInServerUrl).
+    - assets/config.json
+    # What each release changed, one file a release and language
+    # (<version>.<language>.txt), drafted by tool/release.dart and edited
+    # (ADR 0030, D61): halkyone_app's What's new shows them.
+    - assets/whats_new/
+    # The app's icon, Lucide's dumbbell (ADR 0031), and the kingfisher for the launch
+    # screen (the repository's tool/app_icons.py writes both).
+    - assets/icon/taygete_icon.png
+    - assets/icon/taygete_kingfisher.png
+    # Polar's BLE SDK, which the Android app links for the Loop (ADR 0030,
+    # D36): its licence and the notices of what it bundles, verbatim from its
+    # 8.3.0 tag (line ends made Unix's), for the licence list.
+    - assets/licences/Polar_SDK_License.txt
+    - assets/licences/Polar_ThirdPartySoftwareListing.txt
+
+# The app's icons, written by the repository's tool/app_icons.py: it prepares the
+# rounded images in build/icons/ first, then runs `dart run flutter_launcher_icons`.
+# Android: the adaptive icon, on white, for the launcher to cut to its shape, and the
+# square one older Androids show. iOS: without its alpha channel, on white. macOS and
+# Windows: the rounded tile.
+flutter_launcher_icons:
+  image_path: "assets/icon/taygete_icon.png"
+  android: true
+  adaptive_icon_background: "#ffffff"
+  adaptive_icon_foreground: "assets/icon/taygete_icon.png"
+  adaptive_icon_monochrome: "build/icons/monochrome.png"
+  ios: true
+  remove_alpha_ios: true
+  background_color_ios: "#ffffff"
+  image_path_ios_dark_transparent: "build/icons/ios_dark.png"
+  image_path_ios_tinted_grayscale: "build/icons/ios_tinted.png"
+  macos:
+    generate: true
+    image_path: "build/icons/macos.png"
+  windows:
+    generate: true
+    image_path: "build/icons/rounded.png"
+    icon_size: 256

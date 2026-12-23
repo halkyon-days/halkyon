@@ -1,0 +1,57 @@
+### A studyset: the cards, notes and paths that belong together; what people study and
+### share. Synced between a person's devices; its space owns it, so it has no owner column.
+###
+### Only the envelope is a column: the content (title, description, …) lives in the
+### payload, so a new content field changes the payload's schema version instead of this
+### synced table, and older app versions keep syncing (ADR 0002, rule 3).
+class: Studyset
+table: studyset
+database: sync
+fields:
+  ### The studyset this one sits in; null at the top level (ADR 0004). A move is
+  ### an update of this column, and the last writer wins. Two devices moving
+  ### studysets into each other make a cycle, and a studyset whose parent is gone
+  ### has none: the app shows both at the top level until someone moves them.
+  parent: Studyset?, relation(optional, onDelete=Cascade, deferred)
+  ### Where the studyset stands among its siblings: a fractional index, like a
+  ### card's (ADR 0003). Studysets from before the tree all start at 'a0'; ties
+  ### sort by id.
+  position: String, default='a0'
+  ### When the person archived it (ADR 0004); null while active. An archived
+  ### studyset rests in its own section and is left out of studying, together with
+  ### everything below it. A column of its own, not part of the payload, so that
+  ### archiving on one device and editing on another don't overwrite each other.
+  archivedAt: DateTime?
+  ### When the person deleted it (decided 2026-10-12); null while it isn't. A
+  ### deleted studyset waits in the library's Recently deleted for 14 days,
+  ### together with everything below it, out of every list and of studying, and
+  ### can be restored until then; after that the person's devices delete it for
+  ### good, its content blanked first (ADR 0002, rule 2). A column of its own,
+  ### like archivedAt, so that deleting on one device and editing on another
+  ### don't overwrite each other.
+  deletedAt: DateTime?
+  ### When the person starred it, to keep it at the top of the library; null when
+  ### not starred. A column of its own, like archivedAt.
+  starredAt: DateTime?
+  ### When the studyset itself last changed (its content, place, star or archive
+  ### date), set by the device making the change, with it; the last writer wins.
+  ### Null for studysets from before this column. The library lists the most
+  ### recently changed first (decided 2026-10-01).
+  updatedAt: DateTime?
+  ### The encryption key's id; always null, since content isn't end-to-end encrypted
+  ### (ADR 0002). Kept so opt-in encryption of single studysets stays possible.
+  keyId: String?
+  ### The content as UTF-8 JSON: {"schemaVersion", "title", "description", …}; the
+  ### app's studyset_payload.dart describes each schema.
+  payload: ByteData
+  ### The encryption nonce; always null, like keyId.
+  nonce: ByteData?
+indexes:
+  # Deleting a space (account deletion, pruning) finds its rows through this index
+  # instead of reading the whole table: Postgres doesn't index foreign keys by itself.
+  # Every synced table gets one.
+  studyset_space_idx:
+    fields: spaceId
+  # A studyset's children, in order.
+  studyset_parent_idx:
+    fields: parentId, position

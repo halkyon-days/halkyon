@@ -1,0 +1,21 @@
+### A code mailed to an address, waiting to be typed (Halkyon's ADR
+### 0010): the address's hash and the code's challenge (Serverpod's
+### SecretChallenge, which keeps the code as an Argon2id hash). Once the code
+### is typed and the address turns out to be another person's, the challenge
+### of the token that switches to them; otherwise the request goes once used.
+### Requests last 15 minutes, and those past their time go hourly.
+class: EmailCodeRequest
+serverOnly: true
+table: email_code_request
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  addressHash: String
+  challenge: module:serverpod_auth_idp:SecretChallenge?, relation(onDelete=Cascade)
+  switchChallenge: module:serverpod_auth_idp:SecretChallenge?, relation(optional, onDelete=Cascade)
+  ### What the code is for, checked wherever it is used; null for requests
+  ### from before codes had a purpose, which nothing takes.
+  purpose: EmailCodePurpose?
+  createdAt: DateTime
+indexes:
+  email_code_request_address_idx:
+    fields: addressHash

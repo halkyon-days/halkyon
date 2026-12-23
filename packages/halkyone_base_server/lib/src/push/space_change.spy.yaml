@@ -1,0 +1,8 @@
+### A change told to an account's running apps through the server's messages
+### (Halkyon's ADR 0054, D12): the session of the device that wrote it, which
+### isn't told; never sent to a device.
+class: SpaceChange
+serverOnly: true
+fields:
+  ### The writing device's server-side session, where one wrote it.
+  fromSession: UuidValue?

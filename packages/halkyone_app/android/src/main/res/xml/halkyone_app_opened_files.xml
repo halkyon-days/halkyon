@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What halkyone_app's FileProvider hands to another app: the copies made to
+     be opened (`SystemFileOpener`), in the cache's own folder, nothing else. -->
+<paths>
+    <cache-path name="opened" path="halkyon_opened/"/>
+</paths>

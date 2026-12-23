@@ -1,0 +1,7 @@
+### What a running app's stream tells it (Halkyon's ADR 0054, D12): that
+### something changed in a space it syncs, nothing more; the first as it
+### connects, so that it catches up on what it missed meanwhile.
+class: ChangeNotice
+fields:
+  ### Whether the stream just connected, rather than told of a change.
+  opened: bool

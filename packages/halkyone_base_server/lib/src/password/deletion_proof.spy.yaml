@@ -1,0 +1,22 @@
+### What deleting an account that has a password takes (ADR 0017; the second
+### reading): the password's SRP proof for a challenge `password.beginChange`
+### gave, a TOTP or recovery code, and the base URL the device addressed, as a
+### change of password does (`OwnerProof`). A session alone deletes only an
+### account without one.
+class: DeletionProof
+fields:
+  challenge: UuidValue
+  clientValue: ByteData
+  clientProof: ByteData
+  totpCode: String?
+  recoveryCode: String?
+  ### A code by mail asked for deleting (`EmailCodePurpose.deletion`), in
+  ### place of the codes above where no second factor works: a setup never
+  ### finished, or the authenticators' reset taken effect (the re-review's
+  ### eighth finding).
+  request: UuidValue?
+  code: String?
+  ### The instance's base URL the device addressed (scheme, host, port,
+  ### path): the server it reached checks it is its own before the
+  ### register binds the proof to it.
+  instanceUrl: String

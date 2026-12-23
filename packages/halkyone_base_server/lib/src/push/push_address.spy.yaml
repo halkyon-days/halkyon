@@ -1,0 +1,33 @@
+### Where a signed-in device is woken to sync (Halkyon's ADR 0054, D7): the
+### address its UnifiedPush distributor gave it, and the keys a push is
+### encrypted to (RFC 8291). One per server-side session, so a device's
+### own sync names it and is not pushed to; it goes with the session, by
+### the hourly pruning, with the person, or once the distributor answers
+### that it is gone for good (HTTP 404 or 410).
+class: PushAddress
+serverOnly: true
+table: push_address
+fields:
+  id: UuidValue?, defaultPersist=random_v7
+  ### The server-side session's ID (its `authId`).
+  sessionId: UuidValue
+  ### Its person (deleted with them, `deletePerson`).
+  authUserId: UuidValue
+  ### How it is pushed to: `webPush` alone yet (D3).
+  transport: PushTransport
+  ### The distributor's https URL (D10).
+  address: String
+  ### The device's P-256 public key, uncompressed (65 bytes).
+  p256dh: ByteData
+  ### The device's authentication secret (16 bytes).
+  auth: ByteData
+  updatedAt: DateTime
+  ### When it was last pushed to: one push a minute at most (D2).
+  pushedAt: DateTime?
+indexes:
+  ### One address per session.
+  push_address_session_idx:
+    fields: sessionId
+    unique: true
+  push_address_person_idx:
+    fields: authUserId

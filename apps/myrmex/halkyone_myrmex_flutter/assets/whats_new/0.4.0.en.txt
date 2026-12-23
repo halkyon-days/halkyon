@@ -1,0 +1,8 @@
+- Locations: be reminded on arriving or leaving (Android).
+- Comments with rich text and reactions; rich-text descriptions.
+- Filters & labels, Reporting with goals and streaks, a Table layout.
+- Calendar: resize and add by tap, the Plan in Upcoming's 3-day view, 3-day for the Inbox.
+- A flush navigation bar with a wave in the screen's colour.
+- Ticking and moving tasks shows at once.
+- Dictation through your voice input app, such as FUTO.
+- A dark app icon, and many calendar fixes.

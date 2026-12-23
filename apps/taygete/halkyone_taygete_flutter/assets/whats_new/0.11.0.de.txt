@@ -1,0 +1,3 @@
+- Im Profil erklärt ein Tippen dein Handle, langes Drücken kopiert es, und ein Tippen auf dein Bild zeigt es groß.
+- Die Einstellungen exportieren alles, was du in Taygete hast, als eine Datei und importieren es wieder.
+- Die Karte Synchronisierung in den Einstellungen und der Punkt am Zahnrad folgen jetzt der Synchronisierung, statt beim Stand des App-Starts stehen zu bleiben.

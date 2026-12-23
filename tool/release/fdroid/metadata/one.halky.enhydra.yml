@@ -1,0 +1,31 @@
+# Enhydra's listing in the F-Droid repository: the snap's summary and description
+# (apps/enhydra/snap/snapcraft.yaml), and its anti-feature with its reason (ADR 0038,
+# step 7).
+Categories:
+  - Sports & Health
+License: AGPL-3.0-or-later
+AuthorName: Halkyon
+AuthorEmail: support@halkyon.app
+WebSite: https://halkyon.app/meditate
+SourceCode: https://code.halkyon.app/halkyon-days/halkyon
+
+AntiFeatures:
+  NonFreeNet: The server's licence (SSPL) isn't a free licence by F-Droid's
+    definition.
+
+Name: Enhydra
+Summary: Meditation, sealed and synced between your devices
+Description: |-
+  Enhydra is for meditating: a silent timer with bells of its own, a
+  practice for each day, and guided practices found by goal and kind,
+  written as cues or recorded on your instance. A dream journal keeps your
+  dreams, and Profile your minutes, your days and the days in a row.
+
+  Everything is sealed on your device with your account's keys before it
+  reaches the instance, which can't read it. You sign in with an email
+  address, a password and an authenticator app. It connects to enhydra.li,
+  the project's instance, or to any other: everything an instance needs is
+  in the repository, to run your own. The app is AGPL-3.0 and the server
+  SSPL-1.0, so all of its code is public.
+
+  Questions and reports: support@halkyon.app

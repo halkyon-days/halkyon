@@ -1,0 +1,21 @@
+### A flashcard in a studyset. Its content lives in its revisions
+### (CardRevision), never in this row: content is append-only (ADR 0001,
+### rule 2). Synced; its space owns it.
+class: Card
+table: card
+database: sync
+fields:
+  ### The studyset the card belongs to; the card goes with it.
+  studyset: Studyset?, relation(onDelete=Cascade, deferred)
+  ### Where the card stands in its studyset: a fractional index (decided
+  ### 2026-09-30), set when the card is created or imported, the order new cards
+  ### and cramming follow. Cards aren't reordered by hand (decided 2026-10-08).
+  position: String
+  # A burial is the person's own (CardBurial; ADR 0084, D15), not the card's.
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  card_space_idx:
+    fields: spaceId
+  # A studyset's cards, in order.
+  card_studyset_idx:
+    fields: studysetId, position

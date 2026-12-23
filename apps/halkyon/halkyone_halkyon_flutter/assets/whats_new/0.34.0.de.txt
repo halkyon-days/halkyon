@@ -1,0 +1,6 @@
+- Jellyfins Bücher, Filme und Serien als Cover, mit Suche und Filtern; Autoren nach Nachnamen, Verlage und Genres je einmal.
+- Codeblöcke im Rich Text, farbig, mit eigener Ansicht zum Schreiben.
+- Unfertige Karteikarten bleiben auf deinem Gerät und sagen, was ihnen fehlt.
+- Karteikarten per Knopf neben den Optionen nach Tag filtern.
+- Tab geht der Reihe nach durch Seitenleiste, Ansicht und Seitenbereich.
+- Das /-Menü öffnet an seiner Zeile, die Grammatikprüfung nimmt Antworten sofort.

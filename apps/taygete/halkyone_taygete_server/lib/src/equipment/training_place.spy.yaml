@@ -1,0 +1,19 @@
+### A place the person trains at and its equipment (ADR 0034): its name and
+### items (bars and handles with their weight, plates and weights by weight
+### and count, benches, racks and the person's own), in its sealed payload
+### (ADR 0030, D7); the instance sees that it exists, its size and when it
+### changed. Changed when edited, the last writer winning. Synced.
+class: TrainingPlace
+table: training_place
+database: sync
+fields:
+  ### The key it is sealed with (ADR 0002's envelope); never null in Taygete.
+  keyId: String?
+  ### The content, sealed: UTF-8 JSON with a `schemaVersion` once opened.
+  payload: ByteData
+  ### The sealing's nonce (ADR 0002's envelope).
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see content_key).
+  training_place_space_idx:
+    fields: spaceId

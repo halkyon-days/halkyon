@@ -1,0 +1,13 @@
+### An assistant granted to a person, as the operator sees it (Halkyon
+### Halkyon's ADR 0021, point 6).
+class: AssistantGranted
+fields:
+  ### The assistant's ID.
+  assistant: String
+  ### Whether the instance still sets that assistant (D44).
+  assistantSet: bool
+  ### When it was granted.
+  grantedAt: DateTime
+  ### When the person agreed to the assistant's provider as it is now;
+  ### null until they have.
+  agreedAt: DateTime?

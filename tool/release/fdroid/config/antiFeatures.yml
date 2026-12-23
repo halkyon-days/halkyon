@@ -1,0 +1,17 @@
+# The anti-features the repository's apps declare, as the main F-Droid
+# repository defines them: names, descriptions and icons from fdroiddata
+# (https://gitlab.com/fdroid/fdroiddata, config/antiFeatures.yml and the icons
+# beside it). The icons are F-Droid's, under the GNU AGPL v3, fdroiddata's
+# licence. fdroid copies them into the repository's icons.
+NonFreeDep:
+  name: Non-Free Dependencies
+  description: This app depends on other non-free apps
+  icon: ic_antifeature_nonfreedep.png
+NonFreeNet:
+  name: Non-Free Network Services
+  description: This app promotes or depends entirely on a non-free network service
+  icon: ic_antifeature_nonfreenet.png
+TetheredNet:
+  name: Tethered Network Services
+  description: This app depends entirely on a certain instance of a network service
+  icon: ic_antifeature_tetherednet.png

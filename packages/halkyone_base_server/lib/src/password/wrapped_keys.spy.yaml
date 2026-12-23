@@ -1,0 +1,8 @@
+### An account's private keys sealed under one key (ADR 0017), as
+### halkyone_keys' `WrappedAccountKeys` has them: only a device opens them.
+class: WrappedKeys
+fields:
+  ### XChaCha20-Poly1305's nonce (24 bytes).
+  nonce: ByteData
+  ### The sealed keys with their tag.
+  cipherText: ByteData

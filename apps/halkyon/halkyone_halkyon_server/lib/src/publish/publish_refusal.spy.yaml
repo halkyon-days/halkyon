@@ -1,0 +1,50 @@
+### Why publishing was refused; nothing was published.
+enum: PublishRefusal
+serialized: byName
+values:
+  ### The person has no public profile yet: a release names its author.
+  - noProfile
+  ### A studyset's licence doesn't allow passing it on (none, or one not
+  ### known to be open): mirroring and copying are passing it on. `items`
+  ### says which studysets.
+  - licenseNotOpen
+  ### Cards, notes or steps have a conflict to settle first (`items` says
+  ### which).
+  - conflicts
+  ### Files of the content haven't reached the instance yet: a device still
+  ### uploads them.
+  - filesMissing
+  ### Nothing changed since the last release.
+  - nothingChanged
+  ### The release notes are longer than 5,000 characters.
+  - notesTooLong
+  ### The name isn't 1 to 50 lower-case letters, digits or hyphens, starting
+  ### with a letter or digit.
+  - slugInvalid
+  ### Another studyset of the person has the name.
+  - slugTaken
+  ### The studyset has its name since its first publish: others refer to it.
+  - slugFixed
+  ### Publishing that studyset is already under way.
+  - busy
+  ### It is a copy of a published studyset whose licence forbids passing on
+  ### adaptations ("no derivatives"): only its author publishes it.
+  - forkForbidden
+  ### It is a copy of a published studyset under a licence that asks
+  ### adaptations to stay under it (ShareAlike): `license` says which.
+  - licenseMustStay
+  ### The studyset is private (ADR 0019): its content is encrypted, so the
+  ### instance can't read a release from it. Making it non-private opens it.
+  - private
+  ### The tag names the device sent don't name exactly the tags the release's
+  ### items carry, or a tag the release needs has no name the instance can
+  ### read: tags are encrypted with the person's key (ADR 0019, D2).
+  - tagNamesMismatch
+  ### The studyset is a topic, inside another: only whole, top-level
+  ### studysets are published, a topic with its studyset (the developer's,
+  ### 17 Nov 2026; ADR 0005's amendment). A topic published before stays
+  ### published until withdrawn, with no new release.
+  - topic
+  ### A release's tag empty, longer than 60 characters, or more than 5 for
+  ### one release (`tagRelease`, `publish`'s `releaseTags`).
+  - tagInvalid

@@ -1,0 +1,5 @@
+### An agent just made, or given a new token: the token, shown this once.
+class: AgentMade
+fields:
+  agent: AgentInfo
+  token: String

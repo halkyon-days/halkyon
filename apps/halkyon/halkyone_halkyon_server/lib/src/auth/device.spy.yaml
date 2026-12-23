@@ -1,0 +1,12 @@
+### A device someone is signed in on, i.e. one of their sessions.
+class: Device
+fields:
+  ### The session's id; signing the device out takes it.
+  sessionId: UuidValue
+  ### How the session was started: "password", or for one from before
+  ### "simplelogin" (ADR 0055), "email", "github" or "anonymous".
+  method: String
+  createdAt: DateTime
+  lastUsedAt: DateTime
+  ### Whether this is the device that is asking.
+  isThisDevice: bool

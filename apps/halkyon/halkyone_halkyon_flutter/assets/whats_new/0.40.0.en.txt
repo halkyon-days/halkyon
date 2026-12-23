@@ -1,0 +1,1 @@
+- After a start, the Library shows each studyset's counts at once, updated as soon as they are worked out anew.

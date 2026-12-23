@@ -1,0 +1,5 @@
+### Saving or removing a public profile was refused; nothing changed.
+exception: ProfileRefusedException
+fields:
+  ### Why it was refused.
+  reason: ProfileRefusal

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Taygete
+Comment=Your workouts, routes and training plans, sealed and synced
+Exec=taygete
+Icon=${SNAP}/meta/gui/taygete.png
+Terminal=false
+Categories=Utility;
+StartupWMClass=one.halky.taygete

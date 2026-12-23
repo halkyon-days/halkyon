@@ -1,0 +1,14 @@
+### A route the instance's BRouter planned (ADR 0030, D44): its points in
+### order, their elevations in metres (empty where BRouter knows none; a point
+### without one takes the one before), its length, its climb and descent
+### (climbs above 3 m, as a workout's), its turns, and its stretches in order.
+### Nothing of it is kept on the instance: the app seals what it saves.
+class: PlannedRoute
+fields:
+  points: List<RoutePoint>
+  elevations: List<double>
+  distanceMetres: int
+  ascentMetres: int
+  descentMetres: int
+  hints: List<RouteHint>
+  stretches: List<RouteStretch>

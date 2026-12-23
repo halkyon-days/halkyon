@@ -1,0 +1,5 @@
+- Deine Daten liegen jetzt im neuen Backend: Registriere dich per Wiederherstellungsphrase und importiere deinen Export.
+- Die Einstellungen exportieren alles aus Enhydra als eine Datei und importieren es wieder.
+- Das Teilen-Blatt zeigt die Bilder der Mitglieder; ein Tipp öffnet das Profil.
+- Die Karte Synchronisierung folgt der Synchronisierung, während sie läuft.
+- Im Profil erklärt ein Tippen dein Handle, langes Drücken kopiert es.

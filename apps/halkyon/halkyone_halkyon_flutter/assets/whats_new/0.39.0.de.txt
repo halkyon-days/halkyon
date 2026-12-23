@@ -1,0 +1,2 @@
+- Ein erneut importiertes Archiv ergänzt nur, was noch fehlt – ein abgebrochener Import lässt sich einfach wiederholen.
+- Große Archive lassen sich wieder importieren, ohne dass der Speicher ausgeht: ihre Dateien werden einzeln gelesen.

@@ -1,0 +1,12 @@
+### The assistants an instance's operator set (Halkyon's ADR 0021):
+### what they grant from.
+class: AssistantsSetUp
+fields:
+  ### Each assistant, in the order set.
+  assistants: List<AssistantInfo>
+  ### The currency of the prices and costs (ISO 4217).
+  currency: String
+  ### Whether people may add their own keys.
+  ownKeys: bool
+  ### How many people have an assistant granted.
+  people: int

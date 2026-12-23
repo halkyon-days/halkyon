@@ -1,0 +1,12 @@
+### Which way codes reach an account's second factor without a session
+### (ADR 0017; the full reading's M3): after the password proved right, or
+### after the recovery phrase did. Each counts its own refused codes, so
+### whoever knows the password and makes codes wait never holds back the
+### phrase's owner from their reset.
+enum: SecondFactorPath
+serialized: byName
+values:
+  ### A sign-in, or a reset of the authenticators asked with the password.
+  - password
+  ### A new password set with the recovery phrase.
+  - phrase

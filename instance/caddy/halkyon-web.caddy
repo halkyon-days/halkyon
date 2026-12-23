@@ -1,0 +1,4 @@
+# Halkyon's web app (halkyon-web.yaml, Halkyon's ADR 0046, D18).
+{$HALKYON_WEB_ORIGIN} {
+	import web_app halkyon {$HALKYON_DOMAIN}
+}

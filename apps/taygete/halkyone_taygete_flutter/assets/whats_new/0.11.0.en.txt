@@ -1,0 +1,3 @@
+- In Profile, tap your handle to learn what it is, long-press it to copy it, and tap your picture to see it large.
+- Settings export everything you keep in Taygete as one file, and import it again.
+- Settings' Sync card and the dot on the cog now follow the sync as it goes, rather than staying where they stood as the app opened.

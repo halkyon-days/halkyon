@@ -1,0 +1,21 @@
+### What a published studyset's author decided about a thread of reports and
+### suggestions (FeedbackThread): 'closed', 'reopened', 'hidden', 'shown',
+### 'accepted' or 'declined' (a suggestion). Written in the author's own
+### space, and only the author's count; in a shared space, written in that
+### space, where only its Owner and Editors write (Halkyon's ADR 0044, D46); the latest of each pair (by its id,
+### a UUID v7) stands. Never changed. Synced.
+class: FeedbackDecision
+table: feedback_decision
+database: sync
+fields:
+  ### The thread decided on.
+  threadId: UuidValue
+  ### What was decided.
+  decision: String
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  feedback_decision_space_idx:
+    fields: spaceId
+  # A thread's decisions.
+  feedback_decision_thread_idx:
+    fields: threadId

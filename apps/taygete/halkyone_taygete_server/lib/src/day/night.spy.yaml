@@ -1,0 +1,20 @@
+### A night's sleep as the person's Polar Loop analysed it (ADR 0030, D37):
+### when it began and ended, its wake phases and cycles, its rating and its
+### skin temperature, all in its sealed payload (D7). One row per person and
+### the date the sleep counts for, its ID made from both on the device, the
+### last writer winning. Synced.
+class: Night
+table: night
+database: sync
+fields:
+  ### The key it is sealed with (ADR 0002's envelope); never null in Taygete.
+  keyId: String?
+  ### The content, sealed: gzipped UTF-8 JSON with a `schemaVersion` once
+  ### opened.
+  payload: ByteData
+  ### The sealing's nonce (ADR 0002's envelope).
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see content_key).
+  night_space_idx:
+    fields: spaceId

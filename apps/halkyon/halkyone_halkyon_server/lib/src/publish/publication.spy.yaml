@@ -1,0 +1,18 @@
+### A published studyset as the app shows it to its person: where it is, and
+### its releases, the newest first.
+class: Publication
+fields:
+  ### Its identity for good.
+  publicId: UuidValue
+  ### The studyset published.
+  studysetId: UuidValue
+  ### Its name in its location.
+  slug: String
+  ### Where it is (`halkyon.eu/@ada/japanese`).
+  location: String
+  releases: List<ReleaseInfo>
+  ### Whether its author took it off Explore.
+  withdrawn: bool
+  ### How many people learn it here, rounded as Explore shows it; null for
+  ### fewer than 5.
+  learners: int?

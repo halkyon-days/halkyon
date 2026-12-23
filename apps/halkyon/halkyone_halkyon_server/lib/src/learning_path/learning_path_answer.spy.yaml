@@ -1,0 +1,37 @@
+### One answer to a step of a learning path, never changed once written: where a
+### person stands in a path isn't stored but derived from these, as a card's
+### schedule is from its reviews, so answers from different devices never
+### conflict (decided 2026-10-02). Synced; the answer goes with its step.
+class: LearningPathAnswer
+table: learning_path_answer
+database: sync
+fields:
+  ### The step answered.
+  # The step it names, by its ID alone, without a relation (Halkyon's ADR
+  # 0044, D26): this row is the person's own, and the step may be in a
+  # space they share, which the sync engine never links into. Deleting the
+  # step deletes this row on the device that deletes it.
+  stepId: UuidValue
+  ### When, in UTC.
+  answeredAt: DateTime
+  ### 'right' or 'wrong' for an exercise; 'continued' for an info step passed;
+  ### 'reset' for no answer but a fresh start of the step: its progress replays
+  ### only what follows. A step is done once answered right (an info step,
+  ### continued) since its last fresh start.
+  outcome: String
+  ### What was answered, as JSON in the step's exercise schema (the choices made,
+  ### the pairing, the words placed); null for 'continued' and 'reset'. In a
+  ### private studyset (ADR 0019), its sealed form in base64: the signature,
+  ### then the ciphertext.
+  answer: String?
+  ### The key the answer is encrypted with (ADR 0019); null when readable.
+  keyId: String?
+  ### The encryption nonce; null when readable, like keyId.
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  learning_path_answer_space_idx:
+    fields: spaceId
+  # A step's answers, in time order.
+  learning_path_answer_step_idx:
+    fields: stepId, answeredAt

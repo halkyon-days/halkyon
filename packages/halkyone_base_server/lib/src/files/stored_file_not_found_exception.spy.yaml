@@ -1,0 +1,7 @@
+### The file asked for can't be had: no row of that ID the caller may read, a
+### deleted row, or a file not uploaded yet. Said alike for each, so a caller
+### learns nothing of rows they can't read.
+exception: StoredFileNotFoundException
+fields:
+  ### Always 'file'.
+  what: String

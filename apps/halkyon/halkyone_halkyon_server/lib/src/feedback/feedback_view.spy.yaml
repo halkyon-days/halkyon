@@ -1,0 +1,39 @@
+### A thread of reports and suggestions as the app shows it: on which
+### published studyset, or in which shared space (Halkyon's ADR 0044, D46),
+### by whom, what it says (its payload's JSON, or sealed), its replies, and
+### where it stands.
+class: FeedbackView
+fields:
+  threadId: UuidValue
+  ### The published studyset: its public id, title and location; in a
+  ### shared space, the space's id, and neither title nor location.
+  publicId: UuidValue
+  studysetTitle: String
+  location: String
+  ### 'report' or 'suggestion'; 'space-report' or 'space-suggestion' in a
+  ### shared space.
+  kind: String
+  ### Who wrote it.
+  writer: FeedbackPerson
+  ### What it says: its payload as written; sealed (keyId), in base64.
+  payload: String
+  ### The shared space it is in (D46); null on a published studyset.
+  space: UuidValue?
+  ### The key a thread in a private shared studyset is sealed with, and
+  ### its nonce in base64; null while readable.
+  keyId: String?
+  nonce: String?
+  ### When it was written, in UTC.
+  createdAt: DateTime
+  ### Its replies, oldest first.
+  messages: List<FeedbackMessageView>
+  ### 'open', 'closed', 'accepted' or 'declined'.
+  status: String
+  ### Whether the author hid it: then only its writer and the author see it.
+  hidden: bool
+  ### Whether the caller wrote it; whether the caller is the author (in a
+  ### shared space, its Owner or an Editor, who decide on it).
+  mine: bool
+  forMe: bool
+  ### Whether something in it is new to the caller.
+  unseen: bool

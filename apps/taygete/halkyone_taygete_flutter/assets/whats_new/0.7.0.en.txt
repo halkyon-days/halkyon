@@ -1,0 +1,7 @@
+- You sign in with your email address, a password and an authenticator app; SimpleLogin is gone.
+- Halkyon Train is now Taygete, a new app beside the old one.
+- Changes from your other devices show up within seconds; on Android, the app also syncs while closed, through UnifiedPush.
+- Undo stays six seconds.
+- Tapping the tab you're on scrolls to the top.
+- The map no longer stays dark in places after zooming.
+- Back on Wi-Fi, the mobile-data banner goes at once.

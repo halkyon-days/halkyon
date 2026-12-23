@@ -1,0 +1,5 @@
+- Zeichne eine Fahrt auf dem Heimtrainer mit Radfahren drinnen auf, ganz ohne GPS.
+- Trage eine Gewichtsweste bei deiner Ausrüstung ein und übernimm ihr Gewicht mit einem Tipp in einen Satz mit Körpergewicht.
+- Die Navigationsleiste sitzt wieder unten; ein Tabwechsel schickt eine sanfte Welle darüber.
+- Das App-Symbol hat jetzt einen dunklen Hintergrund.
+- Wiederherstellungsdateien nennen ihre Instanz.

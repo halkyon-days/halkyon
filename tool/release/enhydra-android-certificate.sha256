@@ -1,0 +1,3 @@
+# The SHA-256 of the certificate that signs Enhydra's Android releases (key alias
+# halkyone-enhydra), as keytool prints it. tool/release.dart releases no APK signed otherwise.
+93:85:4B:45:A5:F6:FA:E2:7F:82:D2:66:FE:33:C0:B5:54:68:00:1B:84:8F:46:BB:C5:DE:1B:9D:2C:B6:0D:03

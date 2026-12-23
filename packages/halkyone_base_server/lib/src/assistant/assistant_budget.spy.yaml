@@ -1,0 +1,23 @@
+### A person's budget for all their assistants together (Halkyon's ADR
+### 0021, D58 and D59), as `AssistantLimits` holds it; none: no limits. Kept
+### by the register alone, deleted with the person or their last grant.
+class: AssistantBudget
+serverOnly: true
+table: assistant_budget
+fields:
+  ### The person: their ID (deleted with them, `deletePerson`).
+  authUserId: UuidValue
+  ### The most a UTC day may cost, in millionths of the currency; null for
+  ### none.
+  dailyCostMicros: int?
+  ### The most a UTC month may cost, in millionths of the currency.
+  monthlyCostMicros: int?
+  ### The most tokens a UTC day may use, input and output together.
+  dailyTokens: int?
+  ### The most tokens a UTC month may use.
+  monthlyTokens: int?
+indexes:
+  ### One budget per person.
+  assistant_budget_person_idx:
+    fields: authUserId
+    unique: true

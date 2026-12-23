@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Enhydra
+Comment=Meditation, sealed and synced between your devices
+Exec=enhydra
+Icon=${SNAP}/meta/gui/enhydra.png
+Terminal=false
+Categories=Utility;
+StartupWMClass=one.halky.enhydra

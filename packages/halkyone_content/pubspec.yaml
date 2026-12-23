@@ -1,0 +1,40 @@
+name: halkyone_content
+description: >-
+  What seals and opens a person's synced content, in pure Dart (Halkyon's ADR
+  0044, D49): the envelope every synced row is sealed in, the account's
+  unlocked keys, the keys of the spaces people share, sealed to each member and
+  held to the public keys first seen. An app takes it through halkyone_app; an
+  agent without Flutter takes it directly.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  clock: ^1.1.3
+  # The files' hashes (FakeFileServerGateway).
+  crypto: ^3.0.7
+  equatable: ^3.0.0
+  # The module's endpoints for the shared spaces and their keys.
+  halkyone_base_client:
+    path: ../halkyone_base_client
+  # Documents on shelves, where the pinned keys are kept (ADR 0046, D9).
+  halkyone_core:
+    path: ../halkyone_core
+  halkyone_keys:
+    path: ../halkyone_keys
+  # Rich text as Markdown for the agent (RichMarkdown, ADR 0065, D10).
+  markdown: ^7.3.1
+  # People's files on the device (FileCache).
+  path: ^1.9.1
+  # Writes in the space each belongs in (SpaceWrites, ADR 0084, Q6).
+  serverpod_client: 4.2.0
+  serverpod_database: 4.2.0
+  serverpod_offline_sync_client: 4.2.0
+  # libsodium's API, as halkyone_keys pins it (the same version, exactly).
+  sodium: 4.1.0+1
+
+dev_dependencies:
+  test: ^1.31.1

@@ -1,0 +1,19 @@
+HTTP 200
+content-type: text/event-stream; charset=utf-8
+
+data: {"id":"chatcmpl-CQ4aB2","object":"chat.completion.chunk","created":1761400100,"model":"gpt-5-mini-2026-08-07","choices":[{"index":0,"delta":{"role":"assistant","content":null,"tool_calls":[{"index":0,"id":"call_DdmO9pD3xa9XTPNJ32zg2hcA","type":"function","function":{"name":"find_cards","arguments":""}}],"refusal":null},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-CQ4aB2","object":"chat.completion.chunk","created":1761400100,"model":"gpt-5-mini-2026-08-07","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{\"query\":"}}]},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-CQ4aB2","object":"chat.completion.chunk","created":1761400100,"model":"gpt-5-mini-2026-08-07","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\"Hund\",\"limit\":5}"}}]},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-CQ4aB2","object":"chat.completion.chunk","created":1761400100,"model":"gpt-5-mini-2026-08-07","choices":[{"index":0,"delta":{"tool_calls":[{"index":1,"id":"call_7Hq2ZtX0aP4kLm9sB1cD3eF5","type":"function","function":{"name":"find_cards","arguments":""}}]},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-CQ4aB2","object":"chat.completion.chunk","created":1761400100,"model":"gpt-5-mini-2026-08-07","choices":[{"index":0,"delta":{"tool_calls":[{"index":1,"function":{"arguments":"{\"query\":\"犬\"}"}}]},"logprobs":null,"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-CQ4aB2","object":"chat.completion.chunk","created":1761400100,"model":"gpt-5-mini-2026-08-07","choices":[{"index":0,"delta":{},"logprobs":null,"finish_reason":"tool_calls"}],"usage":null}
+
+data: {"id":"chatcmpl-CQ4aB2","object":"chat.completion.chunk","created":1761400100,"model":"gpt-5-mini-2026-08-07","choices":[],"usage":{"prompt_tokens":472,"completion_tokens":89,"total_tokens":561,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":64}}}
+
+data: [DONE]
+

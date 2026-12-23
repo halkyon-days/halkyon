@@ -1,0 +1,13 @@
+# Enhydra's site: the API, and the server's own pages (profiles, the privacy page, the library).
+# Its pages for passkeys: Android's assetlinks.json, and the one the app on Linux opens
+# (ADR 0077, D10, D11).
+{$ENHYDRA_DOMAIN} {
+	encode zstd gzip
+	@pages path /@* /privacy /library/* /.well-known/assetlinks.json /passkey /passkey/page.js
+	handle @pages {
+		reverse_proxy enhydra-server:8082
+	}
+	handle {
+		reverse_proxy enhydra-server:8080
+	}
+}

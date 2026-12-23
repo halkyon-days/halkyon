@@ -1,0 +1,7 @@
+### A firmware update for the person's Polar Loop that the instance relays
+### from Polar's firmware service (ADR 0030, D10, D40): its version, whose file
+### the app then downloads (`firmware.download`).
+class: LoopFirmware
+fields:
+  ### The firmware's version, as Polar names it (`3.1.2`).
+  version: String

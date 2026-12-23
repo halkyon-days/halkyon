@@ -1,0 +1,7 @@
+- Something shared with you opens fully as soon as its key arrives.
+- Sharing a studyset opens it right away; an agent is invited as a Viewer.
+- The Share sheet shows members' pictures.
+- The dictionary appears only in studysets about languages.
+- Hover a rating to see its key; Shift+Enter breaks a line in a question.
+- Switching front and back keeps the round's progress.
+- Many smaller fixes in study sessions, invites and the assistant pane.

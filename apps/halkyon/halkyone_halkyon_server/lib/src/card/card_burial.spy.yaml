@@ -1,0 +1,24 @@
+### The person's burial of a card (ADR 0084, D15, as on the core's marks): the card
+### set aside until the next local day begins on the device looking. Theirs alone,
+### in their own space, so a shared studyset's members never see it; one row a
+### burial, deleted by Unbury. Synced.
+class: CardBurial
+table: card_burial
+database: sync
+fields:
+  ### The card buried.
+  # By its ID alone, without a relation (Halkyon's ADR 0044, D26): this row is the
+  # person's own, and the card may be in a space they share, which the sync
+  # engine never links into. Deleting the card deletes this row on the device
+  # that deletes it.
+  cardId: UuidValue
+  ### When, in UTC. Two devices burying the same card at once make two rows: the
+  ### latest counts.
+  buriedAt: DateTime
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  card_burial_space_idx:
+    fields: spaceId
+  # A card's burials.
+  card_burial_card_idx:
+    fields: cardId

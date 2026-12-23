@@ -1,0 +1,27 @@
+### An item of the instance's library (ADR 0038, D16): something to listen to,
+### in one or more recordings, with what the operator says of it and the
+### licence and credit it is offered under.
+class: LibraryItem
+fields:
+  ### The operator's stable slug: sittings, favourites and lessons done refer
+  ### to it, so it never changes once offered.
+  id: String
+  title: String
+  ### One of Enhydra's categories (`meditation`, `sleep-story`, …) or one of
+  ### the operator's own ([LibraryCatalogue.categories]).
+  category: String
+  description: String?
+  ### Who speaks it, or wrote it.
+  speaker: String?
+  ### Its language, as BCP 47 (`en`, `de-CH`).
+  language: String
+  ### Its picture's served name, if it has one.
+  image: String?
+  ### Its recordings, at least one (by length or voice).
+  audio: List<LibraryAudio>
+  ### The licence it is offered under, as the operator names it.
+  licence: String
+  ### Whom it is credited to, as the licence asks.
+  credit: String
+  ### Where the licence's text is, if the operator says.
+  licenceUrl: String?

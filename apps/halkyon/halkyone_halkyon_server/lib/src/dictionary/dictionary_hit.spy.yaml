@@ -1,0 +1,18 @@
+### A dictionary entry as the app receives it: what it shows and turns into a
+### card, without what only the search needs.
+class: DictionaryHit
+fields:
+  ### The source and the entry's id in it: a card keeps them, to find the
+  ### word again and not to add it twice.
+  source: String
+  sourceId: String
+  headword: String
+  ### Null when the headword is its own reading.
+  reading: String?
+  ### `common`, `jlpt:n5`, …
+  labels: List<String>
+  ### The entry as cards take it, as JSON (the curator's README).
+  entry: String
+  ### A digest of what cards take of it; a card keeps it, to know when the
+  ### entry was corrected since. Null from a server older than it.
+  version: String?

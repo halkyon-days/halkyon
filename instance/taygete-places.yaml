@@ -1,0 +1,8 @@
+# Taygete's server asks places.yaml's Photon: with taygete.yaml and places.yaml.
+
+services:
+  taygete-server:
+    environment:
+      PHOTON_URL: http://places:2322/
+    networks:
+      - places

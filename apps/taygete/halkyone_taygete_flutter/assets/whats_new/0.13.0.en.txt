@@ -1,0 +1,2 @@
+- Sign in with a passkey from your password manager, and add or remove passkeys under Profile, Passkeys.
+- On Linux, sign in with a passkey through your browser, and add passkeys there too.

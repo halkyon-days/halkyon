@@ -1,0 +1,7 @@
+### A key the caller holds that a member of the space lacks: for the
+### caller's device to seal to them (ADR 0044, D3).
+class: SharedSpaceKeyNeed
+fields:
+  keyId: String
+  ### The member who lacks it.
+  person: UuidValue

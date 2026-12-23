@@ -1,0 +1,7 @@
+### No shared space of that ID that the caller is a member of, or no member
+### of that ID in it: said alike for each, so a caller learns nothing of
+### spaces they are not in.
+exception: SharedSpaceNotFoundException
+fields:
+  ### `space` or `member`.
+  what: String

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Myrmex
+Comment=Tasks and projects, sealed and synced between your devices
+Exec=myrmex
+Icon=${SNAP}/meta/gui/myrmex.png
+Terminal=false
+Categories=Office;ProjectManagement;
+StartupWMClass=one.halky.myrmex

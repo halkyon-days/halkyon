@@ -1,0 +1,18 @@
+### A tag a person gives cards (ADR 0004): a name to study and filter by. Synced; its
+### space owns it. The name is content, so it lives in the payload, like a
+### studyset's title. A tag is its name: a person has one tag per name, whatever its
+### case, and two with the same name, made on two devices offline, fold into one.
+class: Tag
+table: tag
+database: sync
+fields:
+  ### The encryption key's id; always null (ADR 0002), as on studysets.
+  keyId: String?
+  ### The content as UTF-8 JSON: {"schemaVersion", "name", "color"}.
+  payload: ByteData
+  ### The encryption nonce; always null, like keyId.
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  tag_space_idx:
+    fields: spaceId

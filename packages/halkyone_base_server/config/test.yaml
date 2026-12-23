@@ -1,0 +1,42 @@
+# The module's test server: every port 0, so the tests find free ones and can run
+# side by side. The API server's public port alone is fixed, as nothing binds it:
+# devices' proofs name it (test/integration/support/password_device.dart), and
+# since Serverpod 4.2 a public port of 0 follows the port bound. The database is the embedded PostgreSQL Serverpod starts and
+# manages itself (`dataPath`): no Docker needed, `dart test` is enough. Its password
+# and the tests' other secrets are in config/passwords.yaml (git-ignored; see the
+# README for the keys).
+
+apiServer:
+  port: 0
+  publicHost: localhost
+  publicPort: 8080
+  publicScheme: http
+
+insightsServer:
+  port: 0
+  publicHost: localhost
+  publicPort: 0
+  publicScheme: http
+
+webServer:
+  port: 0
+  publicHost: localhost
+  publicPort: 0
+  publicScheme: http
+
+database:
+  host: localhost
+  port: 9090
+  name: halkyon_base_test
+  user: postgres
+  dataPath: .serverpod/test/pgdata
+
+redis:
+  enabled: false
+  host: localhost
+  port: 9091
+
+# Session logs are never kept, for privacy, as on every Halkyon server.
+sessionLogs:
+  persistentEnabled: false
+  consoleEnabled: true

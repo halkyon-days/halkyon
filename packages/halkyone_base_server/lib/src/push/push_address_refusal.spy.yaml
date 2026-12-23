@@ -1,0 +1,17 @@
+### Why a push address was refused (Halkyon's ADR 0054, D10); nothing
+### changed.
+enum: PushAddressRefusal
+serialized: byName
+values:
+  ### The instance pushes to nobody: its operator set no VAPID key.
+  - unavailable
+  ### Not an https URL on its default port, or with a user or password.
+  - notHttps
+  ### The instance's operator allows other distributors alone
+  ### (`PUSH_DISTRIBUTORS`).
+  - distributorNotAllowed
+  ### Its host has no address, or one that is not public (loopback,
+  ### private, link-local, …).
+  - notPublic
+  ### The keys are not a P-256 point and a 16-byte secret.
+  - badKeys

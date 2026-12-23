@@ -1,0 +1,11 @@
+### Who may make an account on this instance (Halkyon's ADR 0021,
+### D19), as its operator says (SIGN_UP).
+enum: SignUpMode
+serialized: byName
+values:
+  ### Anyone: a new account signs in at once.
+  - open
+  ### Anyone, but a new account waits until an operator approves it.
+  - approval
+  ### Nobody new: only the accounts there are sign in.
+  - closed

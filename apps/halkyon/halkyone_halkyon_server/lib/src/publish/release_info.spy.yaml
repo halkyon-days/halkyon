@@ -1,0 +1,22 @@
+### A release as the app shows it.
+class: ReleaseInfo
+fields:
+  ### 1, 2, 3, …
+  version: int
+  ### What changed; empty for nothing said.
+  notes: String
+  ### The licence it is under.
+  license: String
+  studysetCount: int
+  cardCount: int
+  noteCount: int
+  pathCount: int
+  pdfCount: int
+  ### When it was released, in UTC.
+  releasedAt: DateTime
+  ### What Explore shows of it as its description (rich text, as its JSON);
+  ### null for none.
+  description: String?
+  ### The tags its author gave it, in the order given (`release_tag`); null
+  ### from an instance before them.
+  tags: List<String>?

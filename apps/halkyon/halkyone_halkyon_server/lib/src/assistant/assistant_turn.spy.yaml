@@ -1,0 +1,26 @@
+### One turn of a conversation with an assistant: a question and everything up
+### to its answer (the lookups' calls and results too), never changed once
+### written (ADR 0001, rule 2; ADR 0021, D51), so two devices continuing a
+### conversation offline lose nothing. Sealed with the person's key, bound to its
+### conversation. Turns are read in the order of their UUID v7 ids (ADR 0001,
+### rule 7). Deleting a conversation blanks every turn's payload first (ADR 0002,
+### rule 2).
+class: AssistantTurn
+table: assistant_turn
+database: sync
+fields:
+  ### The conversation it is a turn of; its turns go with it.
+  conversation: AssistantConversation?, relation(onDelete=Cascade, deferred)
+  ### The key it is sealed with: the person's personal key.
+  keyId: String?
+  ### The content as UTF-8 JSON: {"schemaVersion", "messages", "usage"}.
+  payload: ByteData
+  ### The encryption nonce.
+  nonce: ByteData?
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  assistant_turn_space_idx:
+    fields: spaceId
+  # A conversation's turns.
+  assistant_turn_conversation_idx:
+    fields: conversationId

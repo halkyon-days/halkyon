@@ -1,0 +1,6 @@
+- Jellyfin's books, films and shows appear as covers, with search and filters; authors by last name, each publisher and genre once.
+- Code blocks in rich text, in colour, with a screen to write them on.
+- Unfinished flashcards stay on your device and say what they still need.
+- Filter flashcards by tag from a button beside their options.
+- Tab moves through side bar, screen and pane in turn.
+- The / menu opens by its line, and the grammar check takes your answer at once.

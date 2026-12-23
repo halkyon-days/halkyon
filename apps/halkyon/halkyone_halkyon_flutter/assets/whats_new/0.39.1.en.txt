@@ -1,0 +1,1 @@
+- When a studyset's progress can't be worked out or Delete now fails, Halkyon says why in its output, for finding the cause.

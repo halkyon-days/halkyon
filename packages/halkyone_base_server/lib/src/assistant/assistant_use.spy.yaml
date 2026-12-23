@@ -1,0 +1,9 @@
+### What a person used of all their assistants together in a UTC day or
+### month (Halkyon's ADR 0021, D58), as their budget counts it.
+class: AssistantUse
+fields:
+  ### What it cost, in millionths of the instance's currency; nothing for
+  ### the assistants without prices.
+  costMicros: int
+  ### The tokens, input and output together, of every assistant.
+  tokens: int

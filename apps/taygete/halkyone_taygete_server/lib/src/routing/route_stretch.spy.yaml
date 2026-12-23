@@ -1,0 +1,7 @@
+### A stretch of a route planned with what it runs on (ADR 0030, D44): its
+### length, its OpenStreetMap `surface` and `highway` where tagged.
+class: RouteStretch
+fields:
+  metres: int
+  surface: String?
+  highway: String?

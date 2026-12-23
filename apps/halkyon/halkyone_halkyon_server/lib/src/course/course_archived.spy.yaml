@@ -1,0 +1,21 @@
+### The person's mark that a course is archived (Halkyon's ADR 0079, A6): theirs
+### alone, in their own space, whoever else follows the course. One row a mark,
+### deleted when it leaves the archive. Synced.
+class: CourseArchived
+table: course_archived
+database: sync
+fields:
+  ### The course.
+  # By its ID alone, without a relation (Halkyon's ADR 0044, D26): the course may
+  # be in a space the person shares. Deleting the course deletes this row on the
+  # device that deletes it.
+  courseId: UuidValue
+  ### When it was archived, in UTC. Two devices archiving at once make two rows:
+  ### the latest counts.
+  archivedAt: DateTime
+indexes:
+  # Deleting a space finds its rows through this index (see studyset.spy.yaml).
+  course_archived_space_idx:
+    fields: spaceId
+  course_archived_course_idx:
+    fields: courseId

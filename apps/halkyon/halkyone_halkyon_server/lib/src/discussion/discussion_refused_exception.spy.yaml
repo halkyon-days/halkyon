@@ -1,0 +1,5 @@
+### Writing in a discussion was refused; nothing changed.
+exception: DiscussionRefusedException
+fields:
+  ### Why it was refused.
+  reason: DiscussionRefusal

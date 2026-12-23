@@ -1,0 +1,10 @@
+### A tool the model may call, which the app runs (Halkyon's ADR
+### 0021, point 7).
+class: AssistantTool
+fields:
+  ### Its name.
+  name: String
+  ### What it does, for the model.
+  description: String
+  ### Its input, as a JSON Schema of an object, as JSON.
+  inputSchema: String

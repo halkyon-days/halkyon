@@ -1,0 +1,10 @@
+### What a member may do in a shared space (ADR 0044, D2).
+enum: SharedSpaceRole
+serialized: byName
+values:
+  ### Everything: manage the members, hand the space on, delete it.
+  - owner
+  ### Changes its content.
+  - editor
+  ### Reads and studies it.
+  - viewer

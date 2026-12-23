@@ -1,0 +1,4 @@
+- Wähle, wie viel ein Assistent nachdenkt, und finde die Assistenten nach Anbieter.
+- Ein Budget für alle deine Assistenten statt eines für jeden.
+- Betreiber vergeben Assistenten an mehrere Personen auf einmal, jede mit einem Budget.
+- Die Rechtschreibprüfung kommt von selbst zurück, eine Minute nachdem LanguageTool nicht antwortete.

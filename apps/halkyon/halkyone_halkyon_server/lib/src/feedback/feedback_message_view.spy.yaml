@@ -1,0 +1,16 @@
+### A reply in a thread, as the app shows it.
+class: FeedbackMessageView
+fields:
+  id: UuidValue
+  ### Who wrote it, and whether that is the published studyset's author
+  ### (in a shared space, its Owner or an Editor).
+  by: FeedbackPerson
+  fromAuthor: bool
+  ### What it says: its payload as written; sealed (keyId), in base64.
+  payload: String
+  ### The key a reply in a private shared studyset is sealed with, and its
+  ### nonce in base64; null while readable.
+  keyId: String?
+  nonce: String?
+  ### When, in UTC.
+  createdAt: DateTime

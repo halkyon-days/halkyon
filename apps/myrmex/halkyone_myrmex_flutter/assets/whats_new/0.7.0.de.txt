@@ -1,0 +1,5 @@
+- Die Seitenleiste hebt Offenes hervor, ihre Abschnitte klappen ein, Strg+B öffnet sie; Favoriten stehen in der Leiste.
+- Aufgaben öffnen sich auf Tablets im Dialog oder neben der Liste, wo Platz ist, und bleiben offen.
+- Die Schnelleingabe hängt Dateien an; Rückgängig bleibt sechs Sekunden und erscheint wieder.
+- Ein Tipp auf den offenen Tab scrollt nach oben; Bereiche gleiten sanft.
+- Dateien anhängen geht unter Linux wieder, große Bibliotheken synchronisieren vollständig.

@@ -1,0 +1,15 @@
+firmware:
+  - offered:
+  - check:
+  - download:
+map:
+  - source:
+routing:
+  - offered:
+  - plan:
+search:
+  - offered:
+  - places:
+weather:
+  - offered:
+  - hours:
