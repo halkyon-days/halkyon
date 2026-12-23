@@ -67,9 +67,11 @@ void main() {
 
       final logged = 'echo "\$(basename "\$0") \$*" >> "${log.path}"';
       standIn('uname', 'echo Darwin');
-      standIn('hdiutil', '$logged\n[ "\$1" = attach ] && echo "/dev/disk9 "');
+      standIn(
+        'diskutil',
+        '$logged\n[ "\$1 \$2" != "image attach" ] || echo /dev/disk9',
+      );
       standIn('newfs_hfs', logged);
-      standIn('diskutil', logged);
       standIn('pass-cli', '''
 $logged
 case "\$*" in
@@ -102,9 +104,11 @@ done''');
       final result = release(['halkyon', '--dry-run']);
       expect(result.exitCode, 0, reason: '${result.stdout}${result.stderr}');
       final lines = log.readAsLinesSync();
-      expect(lines, contains('hdiutil attach -nomount ram://32768'));
+      expect(lines, contains('diskutil image attach --noMount ram://32768'));
       expect(lines, contains('newfs_hfs -v Halkyon keys /dev/disk9'));
-      final mount = lines.singleWhere((line) => line.startsWith('diskutil'));
+      final mount = lines.singleWhere(
+        (line) => line.startsWith('diskutil mount'),
+      );
       expect(
         mount,
         matches(
@@ -126,7 +130,7 @@ done''');
           reason: variable,
         );
       }
-      expect(lines.last, 'hdiutil detach /dev/disk9 -force');
+      expect(lines.last, 'diskutil eject force /dev/disk9');
       expect(Directory(point).existsSync(), isFalse);
       expect(tmp.listSync(), isEmpty);
     });
@@ -135,7 +139,7 @@ done''');
       File('${temp.path}/bin/dart').writeAsStringSync('#!/bin/sh\nexit 3\n');
       final result = release(['halkyon']);
       expect(result.exitCode, 3, reason: '${result.stdout}${result.stderr}');
-      expect(log.readAsLinesSync().last, 'hdiutil detach /dev/disk9 -force');
+      expect(log.readAsLinesSync().last, 'diskutil eject force /dev/disk9');
       expect(tmp.listSync(), isEmpty);
     });
   });

@@ -18,10 +18,10 @@
 # only: to publish the repository again, or a release's APK whose upload failed after its
 # release was made (build/release/<tag>/<apk>).
 #
-# Needs pass-cli, logged in (pass-cli login), and jq; on macOS hdiutil, newfs_hfs and
-# diskutil, which it has. Reads of the items take their IDs,
-# their attachments' names and, but for a dry run, the field "Password", which goes
-# nowhere but into the release tool's environment.
+# Needs pass-cli, logged in (pass-cli login), and jq; on macOS diskutil (its `image`
+# commands, in place of hdiutil's) and newfs_hfs, which it has. Reads of the items take
+# their IDs, their attachments' names and, but for a dry run, the field "Password", which
+# goes nowhere but into the release tool's environment.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -80,8 +80,8 @@ mount_point=''
 forget_keys() {
   if [ -n "$keys" ]; then rm -rf "$keys"; fi
   if [ -n "$ram_disk" ]; then
-    hdiutil detach "$ram_disk" -force >/dev/null ||
-      echo "✗ The RAM disk $ram_disk is still attached: hdiutil detach $ram_disk -force" >&2
+    diskutil eject force "$ram_disk" >/dev/null ||
+      echo "✗ The RAM disk $ram_disk is still attached: diskutil eject force $ram_disk" >&2
   fi
   if [ -n "$mount_point" ]; then rmdir "$mount_point" 2>/dev/null || true; fi
 }
@@ -89,12 +89,12 @@ trap forget_keys EXIT
 trap 'exit 130' INT TERM HUP
 
 if [ "$(uname -s)" = Darwin ]; then
-  # 16 MiB (32768 sectors of 512 bytes) for keystores of a few KiB, HFS+ as newfs_hfs
-  # makes it without asking for more, mounted out of Finder's sight inside the user's
-  # $TMPDIR, which no other user may enter; its memory is never written to the disk
-  # but encrypted, as macOS swaps.
+  # 16 MiB (ram://32768, in sectors of 512 bytes) for keystores of a few KiB, HFS+ as
+  # newfs_hfs makes it without asking for more, mounted out of Finder's sight inside the
+  # user's $TMPDIR, which no other user may enter; its memory is never written to the
+  # disk but encrypted, as macOS swaps.
   mount_point=$(mktemp -d "${TMPDIR:-/tmp}"/halkyon-keys.XXXXXX)
-  ram_disk=$(hdiutil attach -nomount ram://32768 | awk '{ print $1; exit }')
+  ram_disk=$(diskutil image attach --noMount ram://32768 | awk '{ print $1; exit }')
   [ -n "$ram_disk" ] || fail 'No RAM disk to keep the keys in memory.'
   newfs_hfs -v 'Halkyon keys' "$ram_disk" >/dev/null || fail "Can't format the RAM disk $ram_disk."
   diskutil mount -mountOptions nobrowse,nodev,nosuid -mountPoint "$mount_point" "$ram_disk" \
