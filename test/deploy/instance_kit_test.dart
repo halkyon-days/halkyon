@@ -318,6 +318,86 @@ void main() {
     });
   }, testOn: '!windows');
 
+  group('./update.sh finds the releases on GitHub (ADR 0086, D16)', () {
+    late Directory folder;
+
+    setUp(() {
+      folder = Directory.systemTemp.createTempSync('halkyone-kit');
+      File('$kit/update.sh').copySync('${folder.path}/update.sh');
+      final bin = Directory('${folder.path}/bin')..createSync();
+      // GitHub's API as curl gets it: pretty-printed, a space after each
+      // colon, newest first, and an empty list past the last page. Every
+      // address asked is noted.
+      final curl = File('${bin.path}/curl')
+        ..writeAsStringSync(r"""
+#!/bin/sh
+for argument; do last=$argument; done
+echo "$last" >>"$(dirname "$0")/asked"
+case $last in
+  https://api.github.com/repos/halkyon-days/halkyon/releases\?*page=1*|https://api.github.com/repos/halkyon-days/halkyon/releases\?per_page=20)
+    cat <<'JSON'
+[
+  {
+    "url": "https://api.github.com/repos/halkyon-days/halkyon/releases/3",
+    "tag_name": "myrmex-v0.3.0",
+    "name": "Myrmex 0.3.0"
+  },
+  {
+    "tag_name": "halkyon-v0.25.1",
+    "name": "Halkyon 0.25.1"
+  },
+  {
+    "tag_name": "halkyon-v0.9.0",
+    "name": "Halkyon 0.9.0"
+  }
+]
+JSON
+    ;;
+  https://api.github.com/*) echo '[]' ;;
+  *) exit 22 ;;
+esac
+""");
+      Process.runSync('chmod', ['+x', curl.path]);
+    });
+    tearDown(() => folder.deleteSync(recursive: true));
+
+    ProcessResult released(String app) => Process.runSync(
+      'sh',
+      ['update.sh', '--released', app],
+      workingDirectory: folder.path,
+      environment: {'PATH': '${folder.path}/bin:${_path()}'},
+    );
+
+    List<String> asked() => File('${folder.path}/bin/asked').readAsLinesSync();
+
+    test("an app's newest release, by version, from GitHub's API", () {
+      final result = released('halkyon');
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      expect('${result.stdout}'.trim(), 'halkyon-v0.25.1');
+      expect(
+        asked().first,
+        'https://api.github.com/repos/halkyon-days/halkyon/releases'
+        '?per_page=50&page=1',
+      );
+    });
+
+    test('nothing for an app without a release, after the last page', () {
+      final result = released('taygete');
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      expect('${result.stdout}'.trim(), isEmpty);
+      expect(asked(), hasLength(2));
+      expect(asked().last, endsWith('?per_page=50&page=2'));
+    });
+
+    test("a release's files come from its page on github.com", () {
+      final script = File('$kit/update.sh').readAsStringSync();
+      expect(script, contains(r'FORGE=${HALKYONE_FORGE:-https://github.com}'));
+      expect(script, contains(r'"$FORGE/$REPOSITORY/releases/download/$1/$2"'));
+      expect(script, isNot(contains('code.halkyon.app')));
+      expect(script, isNot(contains('/api/v1/')));
+    });
+  }, testOn: '!windows');
+
   test("the map's refresher may take what cutting Europe out of Protomaps' "
       'build takes, beyond the 512 MB its pmtiles was killed at (14 and 15 Dec '
       "2026); the tiles' server keeps its 512 MB", () {

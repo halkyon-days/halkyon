@@ -22,8 +22,11 @@
 set -eu
 cd "$(dirname "$0")"
 
-# The project's forge, whose releases the images and web builds come from.
-FORGE=${HALKYONE_FORGE:-https://code.halkyon.app}
+# The project's forge, whose releases the images and web builds come from, and its API
+# (ADR 0086, D16): GitHub, asked without an account (60 requests an hour, far more than
+# an update asks).
+FORGE=${HALKYONE_FORGE:-https://github.com}
+API=${HALKYONE_FORGE_API:-https://api.github.com}
 REPOSITORY=${HALKYONE_REPOSITORY:-halkyon-days/halkyon}
 
 fail() {
@@ -37,9 +40,10 @@ newest_tag() {
   tags=
   while [ $page -le 10 ]; do
     json=$(curl -fsSL --proto '=https' \
-      "$FORGE/api/v1/repos/$REPOSITORY/releases?limit=50&page=$page") ||
-      fail "couldn't ask $FORGE for its releases"
-    found=$(printf '%s' "$json" | grep -o "\"tag_name\":\"$1-v[0-9]*\.[0-9]*\.[0-9]*\"" |
+      "$API/repos/$REPOSITORY/releases?per_page=50&page=$page") ||
+      fail "couldn't ask $API for its releases"
+    # GitHub's JSON has a space after each colon.
+    found=$(printf '%s' "$json" | grep -o "\"tag_name\": *\"$1-v[0-9]*\.[0-9]*\.[0-9]*\"" |
       sed 's/.*"\(.*\)"$/\1/') || true
     tags="$tags $found"
     # Newest first: the first page naming the app holds its newest.
@@ -138,16 +142,16 @@ fetch_checked() {
 # The newest release of any app, which carries the newest kit: its tag on stdout. The
 # forge lists releases newest first.
 newest_release() {
-  curl -fsSL --proto '=https' "$FORGE/api/v1/repos/$REPOSITORY/releases?limit=20" |
-    grep -o '"tag_name":"\(halkyon\|myrmex\|taygete\|enhydra\)-v[0-9]*\.[0-9]*\.[0-9]*"' |
+  curl -fsSL --proto '=https' "$API/repos/$REPOSITORY/releases?per_page=20" |
+    grep -o '"tag_name": *"\(halkyon\|myrmex\|taygete\|enhydra\)-v[0-9]*\.[0-9]*\.[0-9]*"' |
     head -n 1 | sed 's/.*"\(.*\)"$/\1/'
 }
 
 # Puts the newest release's kit over this one where it is another; runs this script
 # again as the new kit's, with the same arguments, once it did.
 update_kit() {
-  tag=$(newest_release) || fail "couldn't ask $FORGE for its releases"
-  [ -n "$tag" ] || fail "$FORGE lists no release"
+  tag=$(newest_release) || fail "couldn't ask $API for its releases"
+  [ -n "$tag" ] || fail "$API lists no release"
   if [ "$(cat kit.version 2>/dev/null)" = "$tag" ]; then
     echo "The kit of $tag is in place already."
     return 0
