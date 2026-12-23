@@ -45,16 +45,7 @@ Future<void> main(List<String> arguments) async {
         '--',
         '*pubspec.yaml',
       ]);
-      commits.add((
-        commit,
-        [
-          for (final line in const LineSplitter().convert(diff))
-            if ((line.startsWith('+') || line.startsWith('-')) &&
-                !line.startsWith('+++') &&
-                !line.startsWith('---'))
-              line,
-        ],
-      ));
+      commits.add((commit, changedLines(diff)));
     }
   }
   if (pushesMain && onlyReleaseCommits(commits)) {

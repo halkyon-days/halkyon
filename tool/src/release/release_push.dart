@@ -6,6 +6,8 @@
 /// releases in a row don't run the checks once each).
 library;
 
+import 'dart:convert';
+
 import 'version.dart';
 
 final _subject = RegExp(r'^chore\(release\): [a-z]+-v\d+\.\d+\.\d+$');
@@ -44,3 +46,37 @@ String? releaseCommitProblem(Commit commit, List<String> pubspecLines) {
 bool onlyReleaseCommits(List<(Commit, List<String>)> commits) =>
     commits.isNotEmpty &&
     commits.every((entry) => releaseCommitProblem(entry.$1, entry.$2) == null);
+
+/// The lines [diff] adds and removes (`+…`, `-…`), as `git show --unified=0`
+/// writes it, without its files' headers (`+++`, `---`).
+List<String> changedLines(String diff) => [
+  for (final line in const LineSplitter().convert(diff))
+    if ((line.startsWith('+') || line.startsWith('-')) &&
+        !line.startsWith('+++') &&
+        !line.startsWith('---'))
+      line,
+];
+
+/// Why CI checks [commit] in full, or null when it passes it at once (ADR
+/// 0086, D13): a release commit ([releaseCommitProblem]) whose one parent
+/// ([parents]) is on main already ([parentOnMain]), so that what it builds on
+/// passed the checks before main took it, as main's ruleset holds. The release
+/// tool pushes such a commit to a branch, waits for this, then pushes it to
+/// main, rather than waiting an hour for checks of what they checked already.
+String? quickPassProblem(
+  Commit commit,
+  List<String> pubspecLines, {
+  required int parents,
+  required bool parentOnMain,
+}) {
+  if (parents != 1) {
+    return '${commit.subject}: has $parents parents, not one.';
+  }
+  if (releaseCommitProblem(commit, pubspecLines) case final problem?) {
+    return problem;
+  }
+  if (!parentOnMain) {
+    return "${commit.subject}: its parent isn't on main.";
+  }
+  return null;
+}

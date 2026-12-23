@@ -44,6 +44,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The whole history: a release commit is passed at once only on top of main.
+          fetch-depth: 0
 
       # Flutter at its tag from its own repository, as on a developer's machine, kept
       # between runs per version.
@@ -66,11 +68,25 @@ jobs:
           echo "$sdk/bin" >> "$GITHUB_PATH"
           "$sdk/bin/flutter" --version
 
+      # A release commit alone on top of main passes at once (ADR 0086, D13): the release
+      # tool pushes it to a branch, waits for this, then pushes it to main, whose ruleset
+      # takes only commits whose check passed. It changes an app's version and its texts of
+      # what's new, nothing the checks look at, and main held what it builds on. Its
+      # parent's place is read from main as fetched now. For pushes alone: a pull request's
+      # commit is a merge GitHub made.
+      - name: Release commit
+        id: release
+        if: github.event_name == 'push'
+        run: |
+          git fetch --quiet origin main
+          dart tool/release_commit.dart "$GITHUB_SHA" || true
+
       # The packages the lock names, and what the checks download once and check against
       # their hashes: the images' Dart (~/.cache/halkyon-check/), the browsers and the
       # toolchains of sodium.js and sqlite3.wasm (~/.cache/halkyon-web/), and the
       # embedded PostgreSQL the servers' tests start (~/.cache/serverpod/).
       - name: Downloads' cache
+        if: steps.release.outputs.quick != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -91,6 +107,7 @@ jobs:
       # through. Drop it once the Dart of FLUTTER_VERSION has pub's fix (ebba0dc, pull
       # request 4914).
       - name: Dependencies
+        if: steps.release.outputs.quick != 'true'
         run: flutter pub get --enforce-lockfile || flutter pub get --enforce-lockfile
 
       # The Serverpod CLI at SERVERPOD_VERSION, for the checks' generated-code step
@@ -98,6 +115,7 @@ jobs:
       # the generator makes of the models and endpoints, and the step refuses a CLI at
       # another version than the lock holds Serverpod at.
       - name: Serverpod CLI
+        if: steps.release.outputs.quick != 'true'
         run: |
           dart install "serverpod_cli@$SERVERPOD_VERSION"
           echo "${XDG_STATE_HOME:-$HOME/.local/state}/Dart/install/bin" >> "$GITHUB_PATH"
@@ -107,6 +125,7 @@ jobs:
       # Throwaway and new for every run: they only guard the test database the run creates
       # in its own checkout. Masked, so no log shows them.
       - name: Test passwords
+        if: steps.release.outputs.quick != 'true'
         run: |
           for name in SERVERPOD_DATABASE_PASSWORD \
             SERVERPOD_PASSWORD_serverSideSessionKeyHashPepper \
@@ -124,4 +143,5 @@ jobs:
       # browsers, sodium.js's toolchain and SQLite's are downloaded into ~/.cache/halkyon-web/,
       # sodium.js and sqlite3.wasm built once per pin.
       - name: Checks
+        if: steps.release.outputs.quick != 'true'
         run: dart run tool/check.dart --browsers=chrome,firefox
