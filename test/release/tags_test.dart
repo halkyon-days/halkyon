@@ -64,4 +64,24 @@ void main() {
       );
     });
   });
+
+  group('a tag that exists already', () {
+    test('is refused', () {
+      expect(
+        existingTagRefusal(testApp, 'notes-v0.19.0', firstHere: false),
+        'The tag notes-v0.19.0 exists already.',
+      );
+    });
+
+    test('on a first release without a bump, names the bump its first '
+        'release on GitHub takes, as the history with its tags stayed behind '
+        '(ADR 0086, D17)', () {
+      expect(
+        existingTagRefusal(testApp, 'notes-v0.19.0', firstHere: true),
+        'The tag notes-v0.19.0 exists already: released from the history '
+        "GitHub hasn't, so name the bump of its first release on GitHub, "
+        'as in `notes minor` (ADR 0086, D17).',
+      );
+    });
+  });
 }

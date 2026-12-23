@@ -192,7 +192,13 @@ final class Releaser({
         '--verify',
         'refs/tags/$tag',
       ])) {
-        _refuse('The tag $tag exists already.');
+        _refuse(
+          existingTagRefusal(
+            app,
+            tag,
+            firstHere: previous == null && chosen == null,
+          ),
+        );
       }
       stdout.writeln(
         '  Release $tag (build $build), $kind'

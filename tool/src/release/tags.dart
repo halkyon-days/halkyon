@@ -52,3 +52,18 @@ String? resumeRefusal({
   }
   return null;
 }
+
+/// Why the release of [tag] is refused, its tag existing already; where it
+/// was to be [app]'s first ([firstHere]: no tag of it in the history, no bump
+/// named), the version the pubspec holds was released from the history
+/// GitHub hasn't, whose tags stayed behind, so its first release on GitHub
+/// takes a bump (ADR 0086, D17).
+String existingTagRefusal(
+  AppRelease app,
+  String tag, {
+  required bool firstHere,
+}) => firstHere
+    ? 'The tag $tag exists already: released from the history GitHub '
+          "hasn't, so name the bump of its first release on GitHub, as in "
+          '`${app.id} minor` (ADR 0086, D17).'
+    : 'The tag $tag exists already.';
