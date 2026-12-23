@@ -1,14 +1,15 @@
-# Myrmex's Linux app as a Snap (ADR 0033, step 5), built in LXD by the release
-# tool (`dart run tool/release.dart myrmex`): snapcraft builds one recipe a folder, from
-# its snap/snapcraft.yaml, so the tool builds this one
-# in a clone of the repository at the release's tag with this folder in place of the
-# clone's snap/ (`SnapRelease.projectPath`), but for snap/local/, which the recipes
-# share. By hand, the same: in such a clone, `snapcraft pack`.
+# Myrmex's Linux app as a Snap (ADR 0033, step 5),
+# built by the release workflow (.github/workflows/release.yaml, ADR 0086, D14)
+# on GitHub's runner with `snapcraft pack --destructive-mode`: snapcraft builds
+# one recipe a folder, from its snap/snapcraft.yaml, so the workflow puts this
+# folder in place of the checkout's snap/, but for snap/local/, which the
+# recipes share. By hand, the same, in a throwaway checkout or an LXD
+# build (`snapcraft pack`).
 #
-# It builds what is committed (the source is the clone's HEAD, the tag), never a
-# working tree with its build caches, and always for myrmex.li. Flutter is
-# pinned like the local and CI one (FLUTTER_VERSION in .github/workflows/ci.yaml),
-# spelled out as in Learn's recipe, which says why.
+# It builds what is committed (the source is the checkout's HEAD, the release
+# commit), never a working tree with its build caches, and always for
+# myrmex.li. Flutter is pinned like the local and CI one (FLUTTER_VERSION in
+# .github/workflows/ci.yaml), spelled out as in Halkyon's recipe, which says why.
 name: myrmex
 title: Myrmex
 base: core24

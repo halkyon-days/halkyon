@@ -1,15 +1,21 @@
-// Releases one of Halkyon's apps (ADR 0015): works out the next version from
-// the commits touching the app since its last release, writes it into the
-// app's pubspec in a signed commit with a signed tag (`halkyon-v0.24.0`), builds
-// the Android APK (signed with the app's key, from a checkout of the tag) and
-// the Linux snap, checks them, signs a list of their checksums with GPG,
-// pushes, and publishes: a release on code.halkyon.app, the APK in the
-// project's F-Droid repository, and, once a channel is set, the snap in the
-// Snap Store. Run on a developer's laptop, never in CI: the app's key never
-// leaves it. Each app's configuration is beside it (`apps/halkyon/release.dart`).
+// Releases one of Halkyon's apps (ADR 0015; ADR 0086, D12): works out the next
+// version from the commits touching the app since its last release, writes it
+// into the app's pubspec in a signed commit with a signed tag
+// (`halkyon-v0.24.0`), pushes the commit to main, has GitHub's release workflow
+// build it (.github/workflows/release.yaml: the APK without a key, the web app,
+// the images, the kit, the extension, the snap), checks every file's
+// attestation, signs the APK with the app's key and a list of the checksums
+// with GPG, and only then pushes the tag and publishes: a release on GitHub and
+// the APK in the project's F-Droid repository; the snap goes to the Snap Store
+// once you approve the workflow's upload. Run on a developer's laptop, never in
+// CI: the app's key never leaves it. Each app's configuration is beside it
+// (`apps/halkyon/release.dart`).
 //
 //   dart run tool/release.dart halkyon             the version the commits call for
 //   dart run tool/release.dart halkyon minor       or major, or patch: that one
+//                                                  (an app's first release on
+//                                                  GitHub: the bump after the
+//                                                  pubspec's version, D17)
 //   dart run tool/release.dart halkyon --dry-run   what it would do, changing nothing
 //   dart run tool/release.dart taygete:minor halkyon several, one after another
 //
@@ -31,13 +37,16 @@
 // server, for changes older apps can't follow, stays a decision of its own.
 //
 // It shows the version and its commits and asks before it changes anything.
-// It needs main clean and as pushed, CI green on its newest commit, and asks
-// for the app key's password, the F-Droid repository key's password and a
-// Forgejo token (write:repository, write:package, read:user) first; then it
-// runs on its own until GPG asks for its passphrase (and ssh for the upload
-// key's, unless an agent holds them). None of them is ever written down. Nothing is pushed or
-// published before both builds passed their checks; a run that stopped after
-// making the release commit and tag carries on with them when started again.
+// It needs main clean and as pushed to GitHub, CI passed on its newest commit,
+// gh (for the attestations), Android's build tools and a JDK, and asks for the
+// app key's password, the F-Droid repository key's password and a GitHub token
+// (fine-grained, for the repository alone: Contents and Actions, read and
+// write) first; then it runs on its own until GPG asks for its passphrase (and
+// ssh for the upload key's, unless an agent holds them). None of them is ever
+// written down. No tag is pushed and nothing published before GitHub's builds
+// passed and their attestations checked; a run that stopped after making the
+// release commit and tag carries on with them when started again, with the
+// workflow's run of them where it built them already.
 import 'dart:io';
 
 import 'package:args/args.dart';

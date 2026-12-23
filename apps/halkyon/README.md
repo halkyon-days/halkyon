@@ -132,7 +132,7 @@ off-site and encrypted, through the kit's `backup.sh`.
 
 ## Releases
 
-Releases are published on [code.halkyon.app](https://code.halkyon.app/halkyon-days/halkyon/releases),
+Releases are published on [GitHub](https://github.com/halkyon-days/halkyon/releases),
 with the APK and the snap, and the APK also in the project's F-Droid repository
 (`https://halkyon.app/fdroid/repo?fingerprint=E8082788756F6B7E682AA22FCEAD24B53E2A8B0912AD66D65E8C2D4F07BB94B0`,
 added in the F-Droid app as a repository). The Snap Store (`halkyon`) follows.
@@ -155,17 +155,20 @@ may choose another there, and keep accounts on several.
   repository's root: `dart run tool/release.dart halkyon`, or with `minor` (or `major`,
   `patch`) after `halkyon` to choose; `--dry-run` shows what it would do and changes
   nothing. It is the apps' shared release tool (ADR 0015),
-  configured in `apps/halkyon/release.dart`. It needs `main` clean, pushed and green in CI, the app's key, the
-  F-Droid repository's key and a Forgejo token; its header says more. Tags are
+  configured in `apps/halkyon/release.dart`. It needs `main` clean, pushed and passed in CI, the app's key, the
+  F-Droid repository's key and a GitHub token; its header says more. Tags are
   `halkyon-vX.Y.Z` (`v…` and `learn-v…` before), and only commits touching Halkyon count for its version. It shows the version and its commits and asks
   first, then writes the version into the pubspec in a signed release commit with a
-  signed tag, builds the APK and the snap (`apps/halkyon/snap/snapcraft.yaml`, built in LXD; its icon
-  comes from the repository's `tool/app_icons.py`), checks both, signs the checksums, pushes, and
-  publishes on code.halkyon.app, in the F-Droid repository and in the Snap Store's edge
-  channel (`snapcraft login` first). Besides Flutter and the Android SDK, it uses snapcraft with
-  LXD, a JDK (keytool), GnuPG, curl, jq, unzip, squashfs-tools, rsync and fdroidserver.
-  Release builds made without the app's key are signed with the debug key and can't
-  update a released app.
+  signed tag, pushes the commit to `main`, and has GitHub's release workflow
+  (`.github/workflows/release.yaml`) build the APK without a key, the web app, the images and
+  the snap (`apps/halkyon/snap/snapcraft.yaml`; its icon comes from the repository's
+  `tool/app_icons.py`). It checks each file's attestation, signs the APK with the app's key
+  and the checksums with GPG, pushes the tag, and publishes on GitHub and in the F-Droid
+  repository; the snap goes to the Snap Store's edge channel once the maintainer approves
+  the workflow's upload. On the laptop it uses gh, the Android SDK's build tools, a JDK
+  (keytool), GnuPG, curl, jq, unzip, rsync and fdroidserver. Release builds made without
+  the app's key are signed with the debug key (or with none, in the release workflow) and
+  can't update a released app.
 - **The F-Droid repository** is kept by `tool/fdroid_repo.sh` (fdroidserver v2.4.5,
   e.g. `pipx install fdroidserver==2.4.5`); its settings and the app's listing are in
   `tool/release/fdroid/`.

@@ -57,7 +57,7 @@ void main() {
     });
   });
 
-  // GNU tar's, as the release packs it on Linux (its snap builds in LXD)
+  // GNU tar's, as the release packs it on Linux (GitHub's runner)
   group('is packed', testOn: 'linux', () {
     late Directory temp;
     late Directory checkout;

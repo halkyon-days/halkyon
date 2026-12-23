@@ -58,8 +58,9 @@ void main() {
     );
     expect(releaser, contains("variable: 'HALKYON_FDROID_KEYSTORE_PASSWORD'"));
     expect(script, contains(r'if ! $dry_run; then'));
-    expect(script, contains(r'export HALKYON_FORGEJO_TOKEN="$token"'));
-    expect(releaser, contains("variable: 'HALKYON_FORGEJO_TOKEN'"));
+    expect(script, contains(r'export HALKYON_GITHUB_TOKEN="$token"'));
+    expect(releaser, contains("variable: 'HALKYON_GITHUB_TOKEN'"));
+    expect(script, isNot(contains('FORGEJO')));
   });
 
   test("fdroid runs the F-Droid repository's script alone, with the "
@@ -70,7 +71,7 @@ void main() {
       script.indexOf(r'tool/fdroid_repo.sh "$@"'),
     );
     expect(alone, isNot(contains('app_item')));
-    expect(alone, isNot(contains('forgejo_token')));
+    expect(alone, isNot(contains('github_token')));
   });
 
   test('several apps named, each gets its own key, under its own name and '

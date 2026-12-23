@@ -1,4 +1,4 @@
-/// The notes a release is published with on Forgejo.
+/// The notes a release is published with on GitHub.
 library;
 
 import 'app_release.dart';
@@ -92,7 +92,9 @@ String releaseNotes({
             'in. Choose “Install from VSIX…” in the Extensions view.';
   final checksums =
       "`SHA256SUMS` lists the files' checksums, signed with the GPG key "
-      '`$signer` (`SHA256SUMS.asc`).';
+      '`$signer` (`SHA256SUMS.asc`). GitHub built every file but the APK, '
+      "which is signed with the app's key on the developer's laptop, and "
+      'attests it: `gh attestation verify <file> --repo ${app.repository}`.';
   return [
     title,
     summary,

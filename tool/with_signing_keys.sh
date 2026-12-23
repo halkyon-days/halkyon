@@ -5,8 +5,8 @@
 # tmpfs only the own user reads), handed to the release tool by the variables it reads
 # their paths from, and removed however the run ends. Their passwords, each item's hidden
 # field "Password", go to it in its environment (<keystore variable>_PASSWORD), so it
-# asks for none, nor for the Forgejo token, a login's password in the vault Infra
-# (HALKYON_FORGEJO_TOKEN); a dry run asks for no secret, and gets none.
+# asks for none, nor for the GitHub token, a custom item's hidden field in the vault Infra
+# (HALKYON_GITHUB_TOKEN); a dry run asks for no secret, and gets none.
 #
 #   tool/with_signing_keys.sh <app> [release.dart's arguments]
 #   tool/with_signing_keys.sh taygete minor --dry-run
@@ -61,11 +61,11 @@ if [ "$1" != fdroid ]; then
 fi
 # The F-Droid repository's index key, the same for every app listed there.
 readonly fdroid_item='Halkyon Days – F-Droid index keystore'
-# The Forgejo token releases publish with (write:repository, write:package, read:user),
-# made for this laptop: a custom item's hidden field Token in the vault Infra (its
-# folder API Tokens).
+# The GitHub token releases publish with (ADR 0086, D15): fine-grained, for
+# halkyon-days/halkyon alone, Contents and Actions read and write, made for this laptop:
+# a custom item's hidden field Token in the vault Infra (its folder API Tokens).
 readonly token_vault='Infra'
-readonly token_item='Halkyon Days – release script token'
+readonly token_item='Halkyon Days – GitHub release token'
 
 for tool in pass-cli jq; do
   command -v "$tool" >/dev/null || fail "$tool is missing."
@@ -103,8 +103,8 @@ password() {
   printf '%s' "$value"
 }
 
-# The Forgejo token: the field Token of the custom item $token_item in $token_vault.
-forgejo_token() {
+# The GitHub token: the field Token of the custom item $token_item in $token_vault.
+github_token() {
   local value
   value=$(pass-cli item view --vault-name "$token_vault" --item-title "$token_item" --output json |
     jq -r '[.item.content.extra_fields[]? | select(.name == "Token") | .content.Hidden] | first // empty') ||
@@ -148,8 +148,8 @@ export HALKYON_FDROID_KEYSTORE="$keys/fdroid-index.p12"
 if ! $dry_run; then
   fdroid_password=$(password "$fdroid_item")
   export HALKYON_FDROID_KEYSTORE_PASSWORD="$fdroid_password"
-  token=$(forgejo_token)
-  export HALKYON_FORGEJO_TOKEN="$token"
+  token=$(github_token)
+  export HALKYON_GITHUB_TOKEN="$token"
   unset fdroid_password token
 fi
 status=0

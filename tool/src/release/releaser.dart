@@ -11,7 +11,9 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
 import 'app_release.dart';
-import 'forgejo.dart';
+import 'build_info.dart';
+import 'failure.dart';
+import 'github.dart';
 import 'images.dart';
 import 'instance_kit.dart';
 import 'log.dart';
@@ -19,25 +21,22 @@ import 'notes.dart';
 import 'relevance.dart';
 import 'tags.dart';
 import 'version.dart';
-import 'web_build.dart';
 import 'whats_new.dart';
 
-/// Why a release stopped, as the tool says it.
-final class const ReleaseFailure(final String message) implements Exception {
-  @override
-  String toString() => message;
-}
+export 'failure.dart';
 
-/// Releases [app] from the repository at [root]: works out the next version
-/// from the commits touching it since its last release ([chosen] instead, if
-/// given), writes it into the app's pubspec in a signed commit with a signed
-/// tag, builds the APK (from a checkout of the tag, signed with the app's key)
-/// and the snap, checks both, signs their checksums, pushes, and publishes on
-/// code.halkyon.app, in the F-Droid repository and, once a channel is set, in
-/// the Snap Store. Run on a developer's laptop, never in CI: the app's key
-/// never leaves it. Nothing is pushed or published before both builds passed
-/// their checks; a run that stopped after its release commit and tag carries
-/// on with them when started again. With [dryRun] it does everything that
+/// Releases [app] from the repository at [root] (ADR 0086, D12): works out
+/// the next version from the commits touching it since its last release
+/// ([chosen] instead, if given), writes it into the app's pubspec in a signed
+/// commit with a signed tag, pushes the commit to main (through a branch, as
+/// main's ruleset asks: D13), has GitHub's release workflow build it, checks
+/// the attestation of every file it built, signs the APK with the app's key
+/// and the checksums with the tag's signer, and only then pushes the tag and
+/// publishes the release on GitHub and in the F-Droid repository; the snap
+/// goes to the Snap Store once the developer approves its upload. Run on a
+/// developer's laptop, never in CI: the app's key never leaves it. A run that
+/// stopped after its release commit and tag carries on with them when started
+/// again, with the workflow's run of them where it built them already. With [dryRun] it does everything that
 /// only reads, says what it would refuse, and lists the steps it would take
 /// and the notes it would publish, changing nothing and asking for no secret.
 final class Releaser({
@@ -49,13 +48,8 @@ final class Releaser({
   /// What the dry run would have refused, said at its end.
   final _refused = <String>[];
 
-  /// The environment of the build tools: a JDK first on the PATH.
+  /// The environment of the tools: a JDK first on the PATH.
   final _environment = Map.of(Platform.environment);
-
-  /// Where Docker's daemon is, as its current context named it
-  /// ([_tools]); the images are built and pushed with a configuration of
-  /// their own, which knows no context.
-  String? _dockerHost;
 
   /// Runs the release, or the dry run.
   Future<void> run() async {
@@ -84,10 +78,15 @@ final class Releaser({
     if (branch != 'main') {
       _refuse('Not on main.');
     }
+    final found = githubRemote(await _git(['remote', '-v']), app.repository);
+    if (found == null) {
+      _refuse('No remote pushes to github.com/${app.repository}.');
+    }
+    final remote = found ?? 'origin';
     if (dryRun) {
-      _note('origin/main as last fetched: the dry run fetches nothing.');
+      _note('$remote/main as last fetched: the dry run fetches nothing.');
     } else {
-      await _git(['fetch', '--quiet', 'origin', 'main']);
+      await _git(['fetch', '--quiet', remote, 'main']);
     }
     final pubspec = File(p.join(root.path, app.pubspec)).readAsStringSync();
     final (current, currentBuild) =
@@ -119,11 +118,11 @@ final class Releaser({
         originMainIsAncestor: await _succeeds([
           'merge-base',
           '--is-ancestor',
-          'origin/main',
+          '$remote/main',
           'HEAD',
         ]),
         aheadOfOriginMain: int.parse(
-          await _git(['rev-list', '--count', 'origin/main..HEAD']),
+          await _git(['rev-list', '--count', '$remote/main..HEAD']),
         ),
         chosen: chosen,
       );
@@ -142,16 +141,24 @@ final class Releaser({
       };
     } else {
       if (await _git(['rev-parse', 'HEAD']) !=
-          await _git(['rev-parse', 'origin/main'])) {
-        _refuse('main differs from origin/main: pull or push first.');
+          await _git(['rev-parse', '$remote/main'])) {
+        _refuse('main differs from $remote/main: pull or push first.');
       }
       previous = await _previousTag('HEAD');
       final String kind;
       if (previous == null) {
-        if (chosen != null) {
-          _refuse('The first release is the version the pubspec holds.');
-        }
-        (version, build, kind) = (current, currentBuild, 'the first release');
+        // No tag of the app in the history: its first release, of the version
+        // the pubspec holds, or with a bump named, its first on GitHub after
+        // that version, released before from the history GitHub hasn't (ADR
+        // 0086, D17).
+        (version, build, kind) = switch (chosen) {
+          null => (current, currentBuild, 'the first release'),
+          final bump => (
+            current.bumped(bump),
+            currentBuild + 1,
+            'a ${bump.name} release after $current, the first on GitHub',
+          ),
+        };
       } else {
         if (versionOfTag(app, previous) != current) {
           _refuse(
@@ -216,11 +223,9 @@ final class Releaser({
                 await _commits('$previous..HEAD'),
                 relevant,
               ).reversed.toList(),
-        first: previous == null,
+        first: previous == null && chosen == null,
       );
     }
-
-    await _checkFlutter();
 
     _step('Checking the tools');
     final tools = await _tools();
@@ -242,7 +247,7 @@ final class Releaser({
       '--format=%H',
       '--invert-grep',
       '--grep=^chore(release):',
-      'origin/main',
+      '$remote/main',
     ])).trim();
     final out = p.join('build', 'release', tag);
     final apk = app.apkFile(version);
@@ -347,36 +352,28 @@ final class Releaser({
       );
       await _run(fdroid.script, ['--check'], environment: fdroidEnvironment);
     }
-    final scopes = forgejoTokenScopes(app).join(', ');
-    final forgejo = _Forgejo(
-      app.forgejo,
-      app.repository,
-      _secret(
-        'Forgejo token for ${app.forgejo} ($scopes): ',
-        variable: 'HALKYON_FORGEJO_TOKEN',
-      ),
-      scopes,
+    final token = _secret(
+      'GitHub token for ${app.repository} (Contents and Actions, read and '
+      'write): ',
+      variable: 'HALKYON_GITHUB_TOKEN',
     );
+    final github = GitHubApi(app.repository, token);
+    final ({int id, String url}) run;
     try {
-      await forgejo.checkAccess();
-      if (imagesToPush(app).isNotEmpty) {
-        // The registry's login takes the account's name: asked now, not
-        // after the builds.
-        await forgejo.user();
-      }
-      if (await forgejo.hasRelease(tag)) {
+      await github.checkAccess();
+      if (await github.hasRelease(tag)) {
         throw ReleaseFailure(
-          'A release of $tag exists already on ${app.forgejo}. If only '
-          'publishing it in the F-Droid repository failed: '
+          'A release of $tag exists already on GitHub. If only publishing '
+          'it in the F-Droid repository failed: '
           '${app.fdroid?.script} $out/$apk',
         );
       }
       // CI checked the newest commit with code in it: release commits change
       // only the version.
-      final ci = await forgejo.ciState(checked);
-      if (ci != 'success') {
+      final ci = await github.ciState(checked);
+      if (ci != CheckState.passed) {
         throw ReleaseFailure(
-          "CI isn't green on ${checked.substring(0, 7)} ($ci).",
+          "CI hasn't passed on ${checked.substring(0, 7)} (${ci.name}).",
         );
       }
 
@@ -391,8 +388,9 @@ final class Releaser({
           '--',
           ...texts,
         ])).trim().isNotEmpty;
-        if (previous != null || textsChanged) {
-          if (previous != null) {
+        final versionChanged = version != current || build != currentBuild;
+        if (versionChanged || textsChanged) {
+          if (versionChanged) {
             _step('Writing $version+$build into the pubspec');
             File(p.join(root.path, app.pubspec)).writeAsStringSync(
               pubspec.replaceFirst(
@@ -418,147 +416,138 @@ final class Releaser({
         await _git(['tag', '-s', tag, '-m', '${app.name} $version']);
       }
       final signer = await _tagSigner(tag);
+      final commit = await _git(['rev-parse', 'HEAD']);
 
-      final source = p.join(out, 'source');
       final outDirectory = Directory(p.join(root.path, out));
       if (outDirectory.existsSync()) {
         outDirectory.deleteSync(recursive: true);
       }
-      await _git(['worktree', 'prune']);
       outDirectory.createSync(recursive: true);
 
-      // The APK is built from a checkout of the tag, so nothing in the
-      // working tree (build caches, files git ignores) can get into it.
-      _step('Building the APK from $tag');
-      String? webBuild;
-      var imageDigests = const <String, String>{};
-      String? instanceKit;
-      await _git(['worktree', 'add', '--quiet', '--detach', source, tag]);
-      try {
-        final package = p.join(root.path, source, app.flutterPackage);
-        await _run('flutter', [
-          'pub',
-          'get',
-          '--enforce-lockfile',
-        ], workingDirectory: package);
-        await _run(
-          'flutter',
-          [
-            'build',
-            'apk',
-            '--release',
-            // 64-bit alone: the apps' Go core is built for arm64 and x86-64
-            // alone (ADR 0071, A33), as libc's copy holds no other (A5).
-            '--target-platform=android-arm64,android-x64',
-            ...app.dartDefines,
-          ],
-          workingDirectory: package,
-          environment: {
-            'HALKYON_ANDROID_KEYSTORE': keystore,
-            'HALKYON_ANDROID_KEY_ALIAS': keyAlias,
-            'HALKYON_ANDROID_KEYSTORE_PASSWORD': password,
-          },
-        );
-        // The Gradle daemon would otherwise live on with the password in its
-        // environment.
-        await Process.run(
-          './gradlew',
-          ['--stop'],
-          workingDirectory: p.join(package, 'android'),
-          environment: _environment,
-        );
-        File(p.join(package, 'build/app/outputs/flutter-apk/app-release.apk'))
-            .copySync(p.join(root.path, out, apk));
-        if (webArchive != null) {
-          _step('Building the web app from $tag');
-          webBuild = await _buildWeb(
-            p.join(root.path, source),
-            package,
-            p.join(root.path, out, webArchive),
-          );
-        }
-        if (imagesToPush(app).isNotEmpty) {
-          _step('Building and pushing the server images from $tag');
-          imageDigests = await _pushImages(
-            p.join(root.path, source),
-            version,
-            forgejo,
-          );
-        }
-        // The kit (ADR 0057, D2a), from the same checkout; a tag from before
-        // it has none, and its release goes on without.
-        final kitMembers = await _kitMembers(tag);
-        if (kitMembers.isEmpty) {
-          _step('No $instanceKitDirectory/ in $tag: no kit to pack');
-        } else {
-          _step('Packing the kit from $tag');
-          await packInstanceKit(
-            checkout: p.join(root.path, source),
-            members: kitMembers,
-            mtime: int.parse(await _git(['log', '-1', '--format=%ct', tag])),
-            archive: p.join(root.path, out, kitFile),
-          );
-          instanceKit = kitFile;
-        }
-        // The extension, from the same checkout, its packages got with the
-        // app's; a tag from before it has none.
-        if ((app.editorExtension, extension) case (
-          final editors?,
-          final file?,
-        )) {
-          _step("Packing the editors' extension from $tag");
-          final checkout = p.join(root.path, source);
-          await _run('dart', ['run', editors.tool], workingDirectory: checkout);
-          Directory(p.join(checkout, editors.builtIn))
-              .listSync()
-              .whereType<File>()
-              .singleWhere((built) => built.path.endsWith('.vsix'))
-              .copySync(p.join(root.path, out, file));
-        }
-      } finally {
-        await _gitOrNull(['worktree', 'remove', '--force', source]);
+      _step('Pushing the release commit to main');
+      await _pushToMain(remote, tag, commit, github);
+
+      _step('Building $tag on GitHub');
+      run = await _releaseRun(github, commit);
+      stdout.writeln('  ${run.url}');
+      await _waitForBuilds(github, run);
+
+      _step('Downloading what it built');
+      final built = p.join(out, 'built');
+      for (final name in [
+        'release-${app.id}',
+        if (app.snap != null) 'snap-${app.id}',
+      ]) {
+        final url =
+            artifactDownload(await github.artifacts(run.id), name) ??
+            (throw ReleaseFailure('${run.url} kept no $name (expired?).'));
+        final zip = File(p.join(root.path, out, '$name.zip'));
+        await github.download(url, zip);
+        await _run('unzip', ['-q', '-o', zip.path, '-d', built]);
+        zip.deleteSync();
       }
+      final info = File(p.join(root.path, built, buildInfoFile));
+      final made = info.existsSync()
+          ? ReleaseBuild.parse(info.readAsStringSync())
+          : null;
+      if (made == null) {
+        throw ReleaseFailure('${run.url} wrote no build of its own.');
+      }
+      final problems = made.problemsFor(
+        app: app.id,
+        version: version,
+        build: build,
+        commit: commit,
+      );
+      if (problems.isNotEmpty) {
+        throw ReleaseFailure(problems.join(' '));
+      }
+      final expected = {
+        ...made.files,
+        buildInfoFile,
+        if (app.snap != null) snapFile,
+      };
+      final present = {
+        for (final file in Directory(
+          p.join(root.path, built),
+        ).listSync().whereType<File>())
+          p.basename(file.path),
+      };
+      if (present.length != expected.length || !present.containsAll(expected)) {
+        throw ReleaseFailure(
+          '${run.url} kept ${(present.toList()..sort()).join(', ')}, not '
+          '${(expected.toList()..sort()).join(', ')}.',
+        );
+      }
+
+      // Every file as the release workflow built it on GitHub's runners, at
+      // the commit main held when it started, which is the release commit:
+      // pushed just before, and checked out by the workflow by its hash.
+      _step('Checking the attestations');
+      for (final file in expected.toList()..sort()) {
+        await _run(
+          tools.gh,
+          [
+            'attestation',
+            'verify',
+            p.join(built, file),
+            '--repo',
+            app.repository,
+            '--signer-workflow',
+            '${app.repository}/.github/workflows/$releaseWorkflow',
+            '--source-ref',
+            'refs/heads/main',
+            '--source-digest',
+            commit,
+            '--deny-self-hosted-runners',
+          ],
+          environment: {'GH_TOKEN': token},
+        );
+      }
+
+      _step("Signing the APK with the app's key");
+      final unsigned = p.join(
+        built,
+        unsignedApkFile(app.artifactName, version),
+      );
+      final aligned = p.join(out, 'aligned.apk');
+      await _run(tools.zipalign, ['-f', '-p', '4', unsigned, aligned]);
+      await _run(
+        tools.apksigner,
+        [
+          'sign',
+          '--ks',
+          keystore,
+          '--ks-key-alias',
+          keyAlias,
+          '--ks-pass',
+          'env:HALKYON_ANDROID_KEYSTORE_PASSWORD',
+          '--key-pass',
+          'env:HALKYON_ANDROID_KEYSTORE_PASSWORD',
+          '--out',
+          p.join(out, apk),
+          aligned,
+        ],
+        environment: {'HALKYON_ANDROID_KEYSTORE_PASSWORD': password},
+      );
+      File(p.join(root.path, aligned)).deleteSync();
       // Dropped, so nothing later can pass it on.
       password = '';
 
       _step('Checking the APK');
       await _checkApk(tools, p.join(out, apk), certificate, version, build);
 
-      if (app.snap case final snap?) {
-        // The snap builds the repository's committed HEAD, which is the tag.
-        // Its app part is cleaned so that it is built anew from this commit;
-        // the Flutter part stays.
-        _step('Building the snap from $tag (in LXD)');
-        final project = await _snapProject(snap, tag);
-        await _run('snapcraft', [
-          'clean',
-          snap.part,
-        ], workingDirectory: project);
-        // Packed without --output, into the project, and moved from there:
-        // snapcraft builds in LXD with the project mounted elsewhere and
-        // refuses any --output naming a folder of this machine, the root's
-        // own build/ (found releasing Learn 0.23.0) as a clone's (Todo 0.1.0,
-        // both 3 Nov 2026).
-        await _run('snapcraft', ['pack'], workingDirectory: project);
-        File(p.join(project, snapFile))
-          ..copySync(p.join(root.path, out, snapFile))
-          ..deleteSync();
-        await _checkSnap(p.join(out, snapFile), version);
-      }
-
       _step('Signing the checksums');
-      if (imageDigests.isNotEmpty) {
-        File(p.join(root.path, out, imagesListFile))
-            .writeAsStringSync(imagesList(imageDigests));
-      }
       final files = [
         apk,
         if (app.snap != null) snapFile,
-        ?webArchive,
-        if (imageDigests.isNotEmpty) imagesListFile,
-        ?instanceKit,
-        ?extension,
+        for (final file in made.files)
+          if (file != unsignedApkFile(app.artifactName, version)) file,
       ];
+      for (final file in files.skip(1)) {
+        File(p.join(root.path, built, file))
+            .copySync(p.join(root.path, out, file));
+      }
       final sums = StringBuffer();
       for (final file in files) {
         final digest = await sha256
@@ -578,23 +567,13 @@ final class Releaser({
       ]);
 
       _step('Pushing $tag');
-      // The release commit goes through the pre-push check like any other;
-      // the tag, on the same commit, then needs none.
-      if (!await _succeeds([
-        'merge-base',
-        '--is-ancestor',
-        'HEAD',
-        'origin/main',
-      ])) {
-        await _run('git', ['push', 'origin', 'main']);
-      }
-      await _run('git', ['push', '--no-verify', 'origin', tag]);
+      await _run('git', ['push', '--no-verify', remote, tag]);
 
-      _step('Publishing the release on ${app.forgejo}');
+      _step('Publishing the release on GitHub');
       final commits = previous == null
           ? const <Commit>[]
           : _counting(await _commits('$previous..$tag'), relevant);
-      final release = await forgejo.createRelease(
+      final release = await github.createRelease(
         tag: tag,
         name: '${app.name} $version',
         body: releaseNotes(
@@ -606,22 +585,24 @@ final class Releaser({
           fdroidFingerprint: fdroidFingerprint,
           signer: signer,
           whatsNew: whatsNew['en'],
-          webBuild: webBuild,
+          webBuild: made.webBuild,
           images: [
             for (final MapEntry(key: reference, value: digest)
-                in imageDigests.entries)
+                in made.images.entries)
               '$reference@$digest',
           ],
-          instanceKit: instanceKit,
-          extension: extension,
+          instanceKit: files.contains(kitFile) ? kitFile : null,
+          extension: files.contains(extension) ? extension : null,
         ),
       );
       for (final file in [...files, 'SHA256SUMS', 'SHA256SUMS.asc']) {
-        await forgejo.upload(release, p.join(root.path, out, file), file);
+        await github.upload(release, p.join(root.path, out, file), file);
       }
-      stdout.writeln('  ${app.forgejo}/${app.repository}/releases/tag/$tag');
+      stdout.writeln(
+        '  https://github.com/${app.repository}/releases/tag/$tag',
+      );
     } finally {
-      forgejo.close();
+      github.close();
     }
 
     if (app.fdroid case final fdroid?) {
@@ -644,26 +625,159 @@ final class Releaser({
       );
     }
 
-    // Last, as the Store may hold a revision for review; the releases above
-    // stand either way.
-    if (app.snap?.storeChannel case final storeChannel?
-        when storeChannel.isNotEmpty) {
-      _step("Uploading the snap to the Snap Store's $storeChannel channel");
-      final upload = await Process.start(
-        'snapcraft',
-        ['upload', '--release=$storeChannel', p.join(out, snapFile)],
-        mode: ProcessStartMode.inheritStdio,
-        workingDirectory: root.path,
+    // Last, by the workflow's job that waits for the developer's approval
+    // (ADR 0086, D7): the releases above stand either way.
+    if (app.snap?.storeChannel case final channel? when channel.isNotEmpty) {
+      _step('The snap waits for your approval');
+      stdout.writeln(
+        '  Approve the job snap-store of ${run.url} (the environment '
+        "snap-store) to upload $snapFile to the Snap Store's $channel "
+        'channel, then release its revision on snapcraft.io.',
       );
-      if (await upload.exitCode != 0) {
-        throw ReleaseFailure(
-          'The upload failed; once fixed: snapcraft upload '
-          '--release=$storeChannel ${p.join(out, snapFile)}',
-        );
-      }
     }
 
     stdout.writeln('✓ Released $tag.');
+  }
+
+  /// Pushes [commit], HEAD, the release commit, to main, unless main holds it
+  /// already: first to the branch `release/<tag>`, where CI passes it at once
+  /// (ADR 0086, D13), as main's ruleset takes only commits whose check passed,
+  /// then to main, and the branch goes. Without the pre-push hook: main's
+  /// ruleset holds the signatures and the check on GitHub's side, and the hook
+  /// would take the commit, then on a branch of the remote, for one to check
+  /// in full.
+  Future<void> _pushToMain(
+    String remote,
+    String tag,
+    String commit,
+    GitHubApi github,
+  ) async {
+    if (await _succeeds([
+      'merge-base',
+      '--is-ancestor',
+      'HEAD',
+      '$remote/main',
+    ])) {
+      _note('main holds it already');
+      return;
+    }
+    final branch = 'release/$tag';
+    await _run('git', [
+      'push',
+      '--no-verify',
+      '--force',
+      remote,
+      'HEAD:refs/heads/$branch',
+    ]);
+    final deadline = DateTime.now().add(const Duration(minutes: 30));
+    while (true) {
+      final state = await _retried(() => github.ciState(commit));
+      if (state == CheckState.passed) {
+        break;
+      }
+      if (state == CheckState.failed) {
+        throw ReleaseFailure(
+          'CI failed on $branch: https://github.com/${app.repository}/'
+          'commit/$commit/checks',
+        );
+      }
+      if (DateTime.now().isAfter(deadline)) {
+        throw ReleaseFailure(
+          "CI hasn't passed on $branch in 30 minutes: "
+          'https://github.com/${app.repository}/commit/$commit/checks',
+        );
+      }
+      await Future<void>.delayed(const Duration(seconds: 15));
+    }
+    await _run('git', ['push', '--no-verify', remote, 'HEAD:refs/heads/main']);
+    await _run('git', ['push', '--no-verify', remote, '--delete', branch]);
+  }
+
+  /// The release workflow's run building [commit]: one that built it already
+  /// (a release carried on), its artifacts kept, else one started now.
+  Future<({int id, String url})> _releaseRun(
+    GitHubApi github,
+    String commit,
+  ) async {
+    final title = releaseRunTitle(app.id, commit);
+    final before = findRun(await github.runs(commit), title);
+    if (before != null &&
+        jobsState(await github.jobs(before.id), releaseBuildJobs) is JobsDone &&
+        artifactDownload(
+              await github.artifacts(before.id),
+              'release-${app.id}',
+            ) !=
+            null) {
+      _note('built already');
+      return before;
+    }
+    await github.dispatch(app: app.id, commit: commit);
+    for (var attempt = 0; attempt < 40; attempt++) {
+      await Future<void>.delayed(const Duration(seconds: 3));
+      if (findRun(await github.runs(commit), title, newerThan: before?.id ?? 0)
+          case final run?) {
+        return run;
+      }
+    }
+    throw const ReleaseFailure(
+      'GitHub started no run of the release workflow in two minutes.',
+    );
+  }
+
+  /// Waits until [run]'s builds ([releaseBuildJobs]) succeeded; fails once
+  /// either ended otherwise, or after three hours.
+  Future<void> _waitForBuilds(
+    GitHubApi github,
+    ({int id, String url}) run,
+  ) async {
+    final started = DateTime.now();
+    var said = started;
+    while (true) {
+      switch (jobsState(
+        await _retried(() => github.jobs(run.id)),
+        releaseBuildJobs,
+      )) {
+        case JobsDone():
+          return;
+        case JobsFailed(:final job, :final conclusion):
+          throw ReleaseFailure(
+            "The release workflow's job $job ended: $conclusion. ${run.url}",
+          );
+        case JobsRunning():
+          final now = DateTime.now();
+          if (now.difference(started) > const Duration(hours: 3)) {
+            throw ReleaseFailure(
+              'Still building after three hours: ${run.url}',
+            );
+          }
+          if (now.difference(said) >= const Duration(minutes: 5)) {
+            stdout.writeln(
+              '  still building (${now.difference(started).inMinutes} min)',
+            );
+            said = now;
+          }
+          await Future<void>.delayed(const Duration(seconds: 30));
+      }
+    }
+  }
+
+  /// [ask], asked again after a refusal or a network's failure, five times
+  /// in all, half a minute apart: a long wait outlasts a moment of GitHub's.
+  Future<T> _retried<T>(Future<T> Function() ask) async {
+    for (var attempt = 1; ; attempt++) {
+      try {
+        return await ask();
+      } on Object catch (error) {
+        if (attempt == 5 ||
+            (error is! ReleaseFailure &&
+                error is! IOException &&
+                error is! http.ClientException)) {
+          rethrow;
+        }
+        _note('GitHub: $error; asking again');
+        await Future<void>.delayed(const Duration(seconds: 30));
+      }
+    }
   }
 
   /// The newest of the app's tags reachable from [from], its history's
@@ -744,74 +858,56 @@ final class Releaser({
       );
     }
     would(
-      'ask for a Forgejo token (${forgejoTokenScopes(app).join(', ')}) and '
-      'check that ${app.forgejo} takes it for ${app.repository}'
-      "${images.isEmpty ? '' : ' and says whose it is'}, that no release of "
-      '$tag exists there, and that CI is green on ${checked.substring(0, 7)}',
+      'ask for a GitHub token (Contents and Actions, read and write) and '
+      'check that it may write to ${app.repository}, that no release of $tag '
+      'exists there, and that CI passed on ${checked.substring(0, 7)}',
     );
     if (!resumed) {
       would(
-        "${previous == null ? 'commit' : 'write $version+$build into '
-                  '${app.pubspec} and commit it with'} what's new in "
-        '$version (${app.whatsNewDirectory}/$version.*.txt, drafted where '
-        'missing and edited first), signed: chore(release): $tag',
+        "commit${previous == null ? '' : ' $version+$build in ${app.pubspec} '
+                  'with'} what's new in $version "
+        '(${app.whatsNewDirectory}/$version.*.txt, drafted where missing and '
+        'edited first), signed: chore(release): $tag',
       );
-    }
-    if (!resumed) {
       would(
         'tag $tag, signed ("${app.name} $version"), by a key in '
         'instance/allowed-signers',
       );
     }
     would(
-      'build the APK from a checkout of $tag '
-      '(${app.dartDefines.join(' ')}) and check that it is '
-      "signed by the app's key alone, is ${app.applicationId} $version "
-      "build $build, isn't debuggable and names ${app.serverUrl}",
+      'push the release commit to release/$tag, wait for CI to pass it, push '
+      'it to main and delete the branch (ADR 0086, D13)',
     );
-    if (app.web case final web?) {
-      would(
-        'build the web app from the same checkout of $tag (sodium.js, SQLite and the '
-        'workers beside it, ${app.dartDefines.join(' ')}), list '
-        'its files in build.sha256 and pack it as $webArchive, for '
-        '${web.origin}',
-      );
-    }
-    if (snap != null) {
-      would(
-        'clean the snap part ${snap.part}, pack the snap from '
-        '${snap.directory}/ (copied over snap/ in a clone at $tag, '
-        "${snap.projectPath('~')}) and check that it is version $version",
-      );
-    }
-    for (final image in images) {
-      would(
-        'build ${image.dockerfile} from the same checkout of $tag for '
-        'linux/amd64 and push it as '
-        '${imageReference(app, image, version)}, logged in with the token '
-        'in a Docker configuration of its own, removed after',
-      );
-    }
-    if (images.isNotEmpty) {
-      would('list the images by digest in $out/$imagesListFile');
-    }
+    final pushed = [
+      for (final image in images) imageReference(app, image, version),
+    ];
+    final built = [
+      'the APK without a key (${app.dartDefines.join(' ')})',
+      ?webArchive,
+      if (pushed.isNotEmpty) "${pushed.join(', ')} pushed to GitHub's registry",
+      ?instanceKit,
+      ?extension,
+      if (snap != null) snapFile,
+    ];
     would(
-      instanceKit == null
-          ? 'pack no kit: $tag would hold no $instanceKitDirectory/'
-          : 'pack $instanceKitDirectory/ from the same checkout of $tag, but '
-                'for $sharedImagesDirectory/, as $out/$instanceKit '
-                "($instanceKitTop/, at the commit's time, owned by 0:0)",
+      "start GitHub's release workflow for it (.github/workflows/"
+      '$releaseWorkflow) and wait for its jobs '
+      '${releaseBuildJobs.join(' and ')}: ${built.join(', ')}',
     );
-    if (extension != null) {
-      would(
-        "pack the editors' extension from the same checkout as "
-        '$out/$extension',
-      );
-    }
+    would(
+      'download them into $out/built and check every attestation: built by '
+      'the release workflow of ${app.repository}, from main at the release '
+      "commit, on GitHub's runners",
+    );
+    would(
+      "sign the APK with the app's key as $out/$apk and check that it is "
+      "signed by the app's key alone, is ${app.applicationId} $version build "
+      "$build, isn't debuggable and names ${app.serverUrl}",
+    );
     would("sign $out/SHA256SUMS with the tag's signer");
-    would('push main and $tag');
+    would('push $tag');
     would(
-      'publish the release on ${app.forgejo}/${app.repository} with $apk, '
+      'publish the release on github.com/${app.repository} with $apk, '
       '${snap == null ? '' : '$snapFile, '}'
       '${webArchive == null ? '' : '$webArchive, '}'
       '${images.isEmpty ? '' : '$imagesListFile, '}'
@@ -823,7 +919,10 @@ final class Releaser({
       would('publish $apk in the F-Droid repository (${fdroid.script})');
     }
     if (channel != null && channel.isNotEmpty) {
-      would("upload $snapFile to the Snap Store's $channel channel");
+      would(
+        "leave $snapFile for the Snap Store's $channel channel to the "
+        "workflow's job snap-store, once you approve it",
+      );
     }
   }
 
@@ -951,40 +1050,24 @@ final class Releaser({
     }
   }
 
-  /// Fails unless the Flutter here is the one CI pins.
-  Future<void> _checkFlutter() async {
-    final workflow = File(p.join(root.path, '.github/workflows/ci.yaml'))
-        .readAsStringSync();
-    final pinned = RegExp(
-      r'^\s*FLUTTER_VERSION:\s*(\S+)',
-      multiLine: true,
-    ).firstMatch(workflow)?.group(1);
-    final machine = await _output('flutter', ['--version', '--machine']);
-    final running = RegExp(r'"frameworkVersion":\s*"([^"]*)"')
-        .firstMatch(machine)
-        ?.group(1);
-    if (pinned == null || running != pinned) {
-      _refuse('Flutter is $running here, CI pins $pinned.');
-    }
-  }
-
-  /// The tools a release needs, found: the command-line tools, Android's
-  /// build tools and a JDK, and with a Store channel a Snap Store login.
+  /// The tools a release needs on the laptop, found: gh, to check the
+  /// attestations; Android's build tools and a JDK, to sign and check the APK;
+  /// and the F-Droid repository's. GitHub builds everything else (ADR 0086,
+  /// D12).
   Future<_Tools> _tools() async {
-    for (final tool in [
-      if (app.snap != null) ...['snapcraft', 'unsquashfs'],
-      'gpg',
-      'unzip',
-    ]) {
+    for (final tool in ['gh', 'gpg', 'unzip']) {
       if (_which(tool) == null) {
-        _refuse('$tool is missing.');
+        _refuse(
+          '$tool is missing'
+          '${tool == 'gh' ? ', which checks the attestations (brew install gh)' : ''}.',
+        );
       }
     }
     final home = Platform.environment['HOME'] ?? '';
     final sdk =
         Platform.environment['ANDROID_HOME'] ??
         Platform.environment['ANDROID_SDK_ROOT'] ??
-        p.join(home, 'Android/Sdk');
+        p.join(home, Platform.isMacOS ? 'Library/Android/sdk' : 'Android/Sdk');
     final buildTools = Directory(p.join(sdk, 'build-tools'));
     final versions = buildTools.existsSync()
         ? (buildTools.listSync().whereType<Directory>().toList()..sort(
@@ -997,7 +1080,11 @@ final class Releaser({
     final newest = versions.isEmpty ? '' : versions.last.path;
     // keytool, and the java apksigner runs on, come with a JDK: the one on
     // the PATH, else the one Android Studio brings.
-    final java = _which('java') ?? '/snap/android-studio/current/jbr/bin/java';
+    final java =
+        _which('java') ??
+        (Platform.isMacOS
+            ? '/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/java'
+            : '/snap/android-studio/current/jbr/bin/java');
     final jdk = p.dirname(java);
     if (!File(p.join(jdk, 'java')).existsSync() ||
         !File(p.join(jdk, 'keytool')).existsSync()) {
@@ -1016,65 +1103,12 @@ final class Releaser({
         }
       }
     }
-    // The images are built and pushed with Docker (ADR 0057, D1); its
-    // daemon reached as the current context says, as the release later
-    // runs it with a configuration of its own.
-    if (imagesToPush(app).isNotEmpty) {
-      if (_which('docker') == null) {
-        _refuse('docker is missing, which builds the server images.');
-      } else {
-        final host = await Process.run('docker', [
-          'context',
-          'inspect',
-          '--format',
-          '{{.Endpoints.docker.Host}}',
-        ]);
-        final endpoint = '${host.stdout}'.trim();
-        final info = await Process.run('docker', [
-          'info',
-          '--format',
-          '{{.ServerVersion}}',
-        ]);
-        if (host.exitCode != 0 || endpoint.isEmpty || info.exitCode != 0) {
-          _refuse(
-            "Docker's daemon isn't running (Docker Desktop: start it), which "
-            'builds the server images.',
-          );
-        } else {
-          _dockerHost = endpoint;
-        }
-      }
-    }
-    // Asked only where snapcraft is there: without, the release was
-    // refused above, and the dry run goes on to say what else it would.
-    if (app.snap?.storeChannel case final channel?
-        when channel.isNotEmpty && _which('snapcraft') != null) {
-      final whoami = await Process.run('snapcraft', ['whoami']);
-      if (!RegExp(
-        r'^username:\s*\S',
-        multiLine: true,
-      ).hasMatch('${whoami.stdout}')) {
-        _refuse('Not logged in to the Snap Store: snapcraft login');
-      } else {
-        final names = await Process.run('snapcraft', ['names']);
-        final name = app.snap!.name;
-        if (names.exitCode != 0) {
-          _refuse(
-            "The Snap Store doesn't list the names registered: "
-            "${'${names.stderr}'.trim()}",
-          );
-        } else if (!registeredSnapNames('${names.stdout}').contains(name)) {
-          _refuse(
-            'The Snap Store account has no snap named $name: '
-            'snapcraft register $name',
-          );
-        }
-      }
-    }
     return (
       apksigner: p.join(newest, 'apksigner'),
       aapt2: p.join(newest, 'aapt2'),
+      zipalign: p.join(newest, 'zipalign'),
       keytool: p.join(jdk, 'keytool'),
+      gh: _which('gh') ?? 'gh',
     );
   }
 
@@ -1214,25 +1248,6 @@ final class Releaser({
     }
   }
 
-  /// Fails unless snapcraft made the snap at [path], of [version].
-  Future<void> _checkSnap(String path, Version version) async {
-    if (!File(p.join(root.path, path)).existsSync()) {
-      throw ReleaseFailure('snapcraft made no ${p.basename(path)}.');
-    }
-    final snapYaml = await _output('unsquashfs', [
-      '-cat',
-      path,
-      'meta/snap.yaml',
-    ]);
-    if (!snapYaml
-        .split('\n')
-        .any(
-          (line) => {"version: '$version'", 'version: $version'}.contains(line),
-        )) {
-      throw ReleaseFailure("The snap isn't version $version.");
-    }
-  }
-
   /// Refuses with [message]: ends the release, or in the dry run says so and
   /// goes on reading.
   void _refuse(String message) {
@@ -1272,84 +1287,6 @@ final class Releaser({
     }
   }
 
-  /// Builds [app]'s server images, then the shared ones ([imagesToPush]),
-  /// from the checkout at [source] and pushes them as [version] (ADR 0057,
-  /// D1, D2a), logged in with [forgejo]'s token in a
-  /// Docker configuration of their own, in memory where the system has a
-  /// runtime folder and removed after, so the token stays in no file;
-  /// returns each image's reference and the digest the registry gave it.
-  Future<Map<String, String>> _pushImages(
-    String source,
-    Version version,
-    _Forgejo forgejo,
-  ) async {
-    final runtime = Platform.environment['XDG_RUNTIME_DIR'];
-    final config =
-        await (runtime == null || runtime.isEmpty
-                ? Directory.systemTemp
-                : Directory(runtime))
-            .createTemp('halkyon-release-docker-');
-    final docker = {'DOCKER_CONFIG': config.path, 'DOCKER_HOST': ?_dockerHost};
-    try {
-      final registry = Uri.parse(app.forgejo).host;
-      final login = await Process.start(
-        'docker',
-        [
-          'login',
-          registry,
-          '--username',
-          await forgejo.user(),
-          '--password-stdin',
-        ],
-        environment: {..._environment, ...docker},
-        includeParentEnvironment: false,
-      );
-      login.stdin.write(forgejo.token);
-      await login.stdin.close();
-      unawaited(login.stdout.drain<void>());
-      final refusal = await login.stderr.transform(utf8.decoder).join();
-      if (await login.exitCode != 0) {
-        throw ReleaseFailure(
-          "$registry's registry refused the token (it needs write:package): "
-          '${refusal.trim()}',
-        );
-      }
-      final digests = <String, String>{};
-      for (final image in imagesToPush(app)) {
-        final reference = imageReference(app, image, version);
-        await _run('docker', [
-          'build',
-          '--platform',
-          'linux/amd64',
-          '--pull',
-          '--file',
-          p.join(source, image.dockerfile),
-          if (image.target case final target?) ...['--target', target],
-          '--tag',
-          reference,
-          source,
-        ], environment: docker);
-        await _run('docker', ['push', reference], environment: docker);
-        final inspected = await Process.run(
-          'docker',
-          ['image', 'inspect', '--format', '{{json .RepoDigests}}', reference],
-          environment: {..._environment, ...docker},
-          includeParentEnvironment: false,
-        );
-        final repository = imageRepository(app, image);
-        final digest = pushedDigest('${inspected.stdout}', repository);
-        if (digest == null) {
-          throw ReleaseFailure('$reference was pushed, but has no digest.');
-        }
-        digests[reference] = digest;
-        stdout.writeln('  $reference@$digest');
-      }
-      return digests;
-    } finally {
-      config.deleteSync(recursive: true);
-    }
-  }
-
   /// The file the editors' extension is published as from [commit]; null for
   /// an app without one, and a commit from before it.
   Future<String?> _extensionFile(String commit) async {
@@ -1381,136 +1318,9 @@ final class Releaser({
     ),
   );
 
-  /// Builds the web app in [checkout], a checkout of the tag, from its
-  /// Flutter [package] there (Halkyon's ADR 0046, D7, D8, D18): `sodium.js`,
-  /// SQLite's WebAssembly and the workers by the repository's tools, the page
-  /// by Flutter, without a CDN or source maps; the workers beside the page,
-  /// the Dart sources Flutter copies from `web/` left out; every file listed
-  /// in `build.sha256`; packed as [archive]. Returns the build's hash.
-  Future<String> _buildWeb(
-    String checkout,
-    String package,
-    String archive,
-  ) async {
-    for (final tool in ['web_sodium', 'web_sqlite']) {
-      await _run('dart', [
-        'run',
-        'tool/$tool.dart',
-      ], workingDirectory: checkout);
-    }
-    await _run('dart', [
-      'run',
-      'tool/web_workers.dart',
-      for (final worker in app.web!.workers) '--worker=$worker',
-    ], workingDirectory: checkout);
-    await _run('flutter', [
-      'build',
-      'web',
-      '--release',
-      '--wasm',
-      '--no-web-resources-cdn',
-      '--no-source-maps',
-      ...app.dartDefines,
-    ], workingDirectory: package);
-    final web = Directory(p.join(package, 'build', 'web'));
-    // The fonts the app loads once text needs them, or never uses (D20).
-    final fonts = File(p.join(web.path, fontManifestFile));
-    fonts.writeAsStringSync(
-      fontManifestWithout(fonts.readAsStringSync(), app.web!.fontsLeftOut),
-    );
-    for (final folder in ['web_workers', 'web_sqlite']) {
-      for (final file in Directory(
-        p.join(checkout, 'build', folder),
-      ).listSync().whereType<File>()) {
-        file.copySync(p.join(web.path, p.basename(file.path)));
-      }
-    }
-    final files = {
-      for (final file in web.listSync(recursive: true).whereType<File>())
-        p.relative(file.path, from: web.path): file,
-    };
-    for (final path in leftOutOfBuild(files.keys.toList())) {
-      files.remove(path)!.deleteSync();
-    }
-    final list = buildList({
-      for (final MapEntry(key: path, value: file) in files.entries)
-        path: '${await sha256.bind(file.openRead()).first}',
-    });
-    File(p.join(web.path, buildListFile)).writeAsStringSync(list);
-    await _run('tar', [
-      '--sort=name',
-      '--mtime=@0',
-      '--owner=0',
-      '--group=0',
-      '--numeric-owner',
-      '--create',
-      '--gzip',
-      '--file',
-      archive,
-      '--directory',
-      web.path,
-      '.',
-    ]);
-    return buildHash(list);
-  }
-
   /// What git writes for [arguments], trimmed; fails the release if it fails.
   Future<String> _git(List<String> arguments) async =>
       (await _output('git', arguments)).trim();
-
-  /// The folder [snap] is built in: a clone of the
-  /// repository at [tag] (its `.git` a folder of its own, so that snapcraft
-  /// can clone it in LXD, which a worktree's link to this one wouldn't let
-  /// it), kept from the last release, with nothing in it but the tag's files
-  /// and the app's snap folder in place of the root's `snap/`, but for its
-  /// `local/`, which the recipes share. The recipe's
-  /// parts build the clone's committed HEAD, the tag, as the root's do.
-  Future<String> _snapProject(SnapRelease snap, String tag) async {
-    final project = snap.projectPath(Platform.environment['HOME'] ?? '');
-    if (!Directory(p.join(project, '.git')).existsSync()) {
-      await _run('git', [
-        'clone',
-        '--quiet',
-        '--no-checkout',
-        root.path,
-        project,
-      ]);
-    }
-    await _run('git', [
-      'fetch',
-      '--quiet',
-      '--force',
-      root.path,
-      'refs/tags/$tag:refs/tags/$tag',
-    ], workingDirectory: project);
-    await _run('git', [
-      'checkout',
-      '--quiet',
-      '--force',
-      '--detach',
-      tag,
-    ], workingDirectory: project);
-    await _run('git', ['clean', '-dffxq'], workingDirectory: project);
-    // Whatever the tag's snap/ holds but local/, the scripts every recipe
-    // shares, goes (Learn's recipe and desktop file, at tags before ADR 0045's
-    // step 3, would end up in the app's snap).
-    for (final entity in Directory(p.join(project, 'snap')).listSync()) {
-      if (p.basename(entity.path) != 'local') {
-        entity.deleteSync(recursive: true);
-      }
-    }
-    final recipe = Directory(p.join(project, snap.directory));
-    for (final entity in recipe.listSync(recursive: true)) {
-      if (entity is File) {
-        final target = File(
-          p.join(project, 'snap', p.relative(entity.path, from: recipe.path)),
-        );
-        target.parent.createSync(recursive: true);
-        entity.copySync(target.path);
-      }
-    }
-    return project;
-  }
 
   /// What git writes for [arguments], trimmed, or null if it fails.
   Future<String?> _gitOrNull(List<String> arguments) async {
@@ -1604,138 +1414,10 @@ final class Releaser({
 }
 
 /// The Android and JDK tools a release runs.
-typedef _Tools = ({String apksigner, String aapt2, String keytool});
-
-/// Forgejo's API as a release uses it, with a token that never leaves this
-/// process: no command line, no file.
-final class _Forgejo(
-  final String _forgejo,
-  final String _repository,
-  final String _token,
-
-  /// The scopes the token needs, as the refusals name them.
-  final String _scopes,
-) {
-  final _client = http.Client();
-
-  Uri _api(String path) =>
-      Uri.parse('$_forgejo/api/v1/repos/$_repository$path');
-
-  Map<String, String> get _authorization => {'Authorization': 'token $_token'};
-
-  /// The token, for the registry's login alone (ADR 0057, D1), which reads
-  /// it from its standard input.
-  String get token => _token;
-
-  /// The name of the account the token is of, as the registry's login asks
-  /// it.
-  Future<String> user() async {
-    final response = await _client.get(
-      Uri.parse('$_forgejo/api/v1/user'),
-      headers: _authorization,
-    );
-    if (response.statusCode != 200) {
-      throw ReleaseFailure(
-        "$_forgejo doesn't say whose the token is "
-        '(${forgejoRefusal(response.statusCode, response.body)}). It needs '
-        '$_scopes.',
-      );
-    }
-    return (jsonDecode(response.body) as Map<String, dynamic>)['login']
-        as String;
-  }
-
-  /// Fails unless Forgejo takes the token for the repository.
-  Future<void> checkAccess() async {
-    final response = await _client.get(_api(''), headers: _authorization);
-    if (response.statusCode != 200) {
-      throw ReleaseFailure(
-        "$_forgejo doesn't take the token for $_repository "
-        '(${forgejoRefusal(response.statusCode, response.body)}). It needs '
-        '$_scopes, for every repository or this one.',
-      );
-    }
-  }
-
-  /// Whether a release of [tag] exists already.
-  Future<bool> hasRelease(String tag) async {
-    final response = await _client.get(
-      _api('/releases/tags/$tag'),
-      headers: _authorization,
-    );
-    return response.statusCode != 404;
-  }
-
-  /// The combined CI state of [commit]: `success` once every check passed.
-  Future<String> ciState(String commit) async {
-    final response = await _client.get(
-      _api('/commits/$commit/status'),
-      headers: _authorization,
-    );
-    final json = jsonDecode(response.body);
-    return json is Map<String, Object?> && json['state'] is String
-        ? json['state']! as String
-        : 'unknown (${response.statusCode})';
-  }
-
-  /// Makes the release of [tag] and returns its id.
-  ///
-  /// Forgejo enters a pushed tag in its releases itself, a moment after the
-  /// push; asked for the release meanwhile, it collides with that entry
-  /// (500, a unique constraint, as train-v0.1.0 did on 31 Oct 2026). Once
-  /// the entry is there, it makes the release of it: so it is asked again,
-  /// a few seconds later.
-  Future<int> createRelease({
-    required String tag,
-    required String name,
-    required String body,
-  }) async {
-    Future<http.Response> post() => _client.post(
-      _api('/releases'),
-      headers: {..._authorization, 'Content-Type': 'application/json'},
-      body: jsonEncode({'tag_name': tag, 'name': name, 'body': body}),
-    );
-    var response = await post();
-    for (
-      var attempt = 1;
-      attempt < 5 &&
-          response.statusCode == 500 &&
-          response.body.contains('unique constraint');
-      attempt++
-    ) {
-      await Future<void>.delayed(const Duration(seconds: 3));
-      response = await post();
-    }
-    final json = jsonDecode(response.body);
-    if (response.statusCode != 201 ||
-        json is! Map<String, Object?> ||
-        json['id'] is! int) {
-      throw ReleaseFailure(
-        "Forgejo didn't make the release (${response.statusCode}): "
-        '${response.body}',
-      );
-    }
-    return json['id']! as int;
-  }
-
-  /// Attaches the file at [path] to [release] as [name].
-  Future<void> upload(int release, String path, String name) async {
-    final request =
-        http.MultipartRequest(
-            'POST',
-            _api('/releases/$release/assets')
-                .replace(queryParameters: {'name': name}),
-          )
-          ..headers.addAll(_authorization)
-          ..files.add(await http.MultipartFile.fromPath('attachment', path));
-    final response = await _client.send(request);
-    if (response.statusCode != 201) {
-      throw ReleaseFailure(
-        "Forgejo didn't take $name (${response.statusCode}): "
-        '${await response.stream.bytesToString()}',
-      );
-    }
-  }
-
-  void close() => _client.close();
-}
+typedef _Tools = ({
+  String apksigner,
+  String aapt2,
+  String zipalign,
+  String keytool,
+  String gh,
+});

@@ -3,7 +3,7 @@
 import '../../tool/src/release/app_release.dart';
 
 /// Halkyon's releases: the APK and the snap, both connecting to
-/// halkyon.li, the project's instance, published on code.halkyon.app,
+/// halkyon.li, the project's instance, published on GitHub,
 /// in the project's F-Droid repository and in the Snap Store's edge channel.
 const halkyonRelease = AppRelease(
   id: 'halkyon',
@@ -13,7 +13,6 @@ const halkyonRelease = AppRelease(
   flutterPackage: 'apps/halkyon/halkyone_halkyon_flutter',
   artifactName: 'halkyon',
   serverUrl: 'https://halkyon.li/',
-  forgejo: 'https://code.halkyon.app',
   repository: 'halkyon-days/halkyon',
   // A PKCS #12 keystore outside the repository (also in the maintainer's
   // password manager): there is no Google Play, so it is the app's identity,

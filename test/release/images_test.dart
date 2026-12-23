@@ -12,8 +12,8 @@ import '../../tool/src/release/images.dart';
 import '../../tool/src/release/version.dart';
 import 'fixtures.dart';
 
-// The server images a release builds and pushes (ADR 0057, D1): named on the
-// project's Forgejo, tagged with the version alone, their digests in
+// The server images a release builds and pushes (ADR 0057, D1): named on
+// ghcr.io under the project's organisation (ADR 0086, D14), tagged with the version alone, their digests in
 // images.txt, which SHA256SUMS lists.
 
 void main() {
@@ -28,11 +28,11 @@ void main() {
   );
 
   group('an image', () {
-    test("is named on the Forgejo's registry, under the repository's owner, "
-        'with the version alone', () {
+    test("is named on GitHub's registry, under the repository's owner, with "
+        'the version alone (ADR 0086, D14)', () {
       expect(
         imageReference(withImages, withImages.images.single, version),
-        'code.example.org/halkyon-days/notes-server:0.32.0',
+        'ghcr.io/halkyon-days/notes-server:0.32.0',
       );
     });
 
@@ -137,7 +137,7 @@ void main() {
   });
 
   group('the digest', () {
-    const repository = 'code.example.org/halkyon-days/notes-server';
+    const repository = 'ghcr.io/halkyon-days/notes-server';
     const digest =
         'sha256:4f1c2a0b9e8d7c6b5a49382716f5e4d3c2b1a09f8e7d6c5b4a3928170f6e5d4c';
 
@@ -163,13 +163,11 @@ void main() {
       'each, as `docker pull` takes them', () {
     expect(
       imagesList({
-        'code.example.org/halkyon-days/notes-server:0.32.0':
-            'sha256:${'a' * 64}',
-        'code.example.org/halkyon-days/notes-dictionaries:0.32.0':
-            'sha256:${'b' * 64}',
+        'ghcr.io/halkyon-days/notes-server:0.32.0': 'sha256:${'a' * 64}',
+        'ghcr.io/halkyon-days/notes-dictionaries:0.32.0': 'sha256:${'b' * 64}',
       }),
-      'code.example.org/halkyon-days/notes-server:0.32.0@sha256:${'a' * 64}\n'
-      'code.example.org/halkyon-days/notes-dictionaries:0.32.0@sha256:'
+      'ghcr.io/halkyon-days/notes-server:0.32.0@sha256:${'a' * 64}\n'
+      'ghcr.io/halkyon-days/notes-dictionaries:0.32.0@sha256:'
       '${'b' * 64}\n',
     );
   });
@@ -281,8 +279,8 @@ void main() {
             imageReference(withImages, image, version),
         ],
         [
-          'code.example.org/halkyon-days/notes-server:0.32.0',
-          'code.example.org/halkyon-days/places:0.32.0',
+          'ghcr.io/halkyon-days/notes-server:0.32.0',
+          'ghcr.io/halkyon-days/places:0.32.0',
         ],
       );
     });

@@ -123,7 +123,10 @@ void main() {
       text,
       endsWith(
         "`SHA256SUMS` lists the files' checksums, signed with the GPG key "
-        '`$signer` (`SHA256SUMS.asc`).',
+        '`$signer` (`SHA256SUMS.asc`). GitHub built every file but the APK, '
+        "which is signed with the app's key on the developer's laptop, and "
+        'attests it: `gh attestation verify <file> --repo '
+        'halkyon-days/halkyon`.',
       ),
     );
   });

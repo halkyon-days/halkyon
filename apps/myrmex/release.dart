@@ -3,7 +3,7 @@
 import '../../tool/src/release/app_release.dart';
 
 /// Myrmex's releases (ADR 0033, step 5): the APK and the snap, both
-/// connecting to myrmex.li, published on code.halkyon.app, the APK in
+/// connecting to myrmex.li, published on GitHub, the APK in
 /// the project's F-Droid repository beside Learn and Taygete.
 const myrmexRelease = AppRelease(
   id: 'myrmex',
@@ -13,7 +13,6 @@ const myrmexRelease = AppRelease(
   flutterPackage: 'apps/myrmex/halkyone_myrmex_flutter',
   artifactName: 'myrmex',
   serverUrl: 'https://myrmex.li/',
-  forgejo: 'https://code.halkyon.app',
   repository: 'halkyon-days/halkyon',
   // A PKCS #12 keystore of its own outside the repository (also in the
   // maintainer's password manager), as Learn's and Taygete's: it is the app's
@@ -33,7 +32,7 @@ const myrmexRelease = AppRelease(
     indexCertificateFile: 'tool/release/fdroid-index-certificate.sha256',
     repositoryUrl: 'https://halkyon.app/fdroid/repo',
   ),
-  // Built in a clone of its own (`SnapRelease.projectPath`), as every app's.
+  // Built by the release workflow, as every app's.
   // To the Store's edge channel, as Halkyon's (the name registered 12 Nov
   // 2026, ADR 0045, D17).
   snap: SnapRelease(

@@ -58,8 +58,15 @@ android {
             manifestPlaceholders["appLabel"] = "Myrmex Debug"
         }
         release {
+            // None where GitHub's release workflow builds it (HALKYON_ANDROID_UNSIGNED):
+            // the release tool signs that APK with the app's key on the developer's
+            // laptop, as the key never goes to GitHub (ADR 0086, D6, D14).
             signingConfig =
-                signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+                if (System.getenv("HALKYON_ANDROID_UNSIGNED") != null) {
+                    null
+                } else {
+                    signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+                }
         }
     }
 

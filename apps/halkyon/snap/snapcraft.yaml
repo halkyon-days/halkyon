@@ -1,13 +1,15 @@
-# Halkyon's Linux app as a Snap, built in LXD by the release tool (`dart run
-# tool/release.dart halkyon`): snapcraft builds one recipe a folder, from its
-# snap/snapcraft.yaml, so the tool builds this one in a clone of the repository at the
-# release's tag with this folder in place of the clone's snap/ (`SnapRelease.projectPath`),
-# but for snap/local/, which the recipes share (ADR 0045, step 3: until then this
-# recipe was the root's snap/). By hand, the same: in such a clone, `snapcraft pack`.
+# Halkyon's Linux app as a Snap,
+# built by the release workflow (.github/workflows/release.yaml, ADR 0086, D14)
+# on GitHub's runner with `snapcraft pack --destructive-mode`: snapcraft builds
+# one recipe a folder, from its snap/snapcraft.yaml, so the workflow puts this
+# folder in place of the checkout's snap/, but for snap/local/, which the
+# recipes share (ADR 0045, step 3: until then this recipe was the root's
+# snap/). By hand, the same, in a throwaway checkout or an LXD build
+# (`snapcraft pack`).
 #
-# It builds what is committed (the source is the clone's HEAD, the tag), never a
-# working tree with its build caches, and always for halkyon.li. Flutter is
-# pinned like the local and CI one (FLUTTER_VERSION in .github/workflows/ci.yaml):
+# It builds what is committed (the source is the checkout's HEAD, the release
+# commit), never a working tree with its build caches, and always for
+# halkyon.li. Flutter is pinned like the local and CI one (FLUTTER_VERSION in .github/workflows/ci.yaml):
 # snapcraft's own Flutter plugin can only take a channel and can't pass
 # --dart-define, so the build is spelled out below.
 name: halkyon

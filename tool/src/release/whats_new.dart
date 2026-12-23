@@ -1,5 +1,5 @@
 /// What's new in a release: the text the app shows after the update
-/// (halkyone_app's `WhatsNew`), the release's notes on Forgejo and F-Droid's
+/// (halkyone_app's `WhatsNew`), the release's notes on GitHub and F-Droid's
 /// changelog, one file a release and language in the app's
 /// `assets/whats_new/`, drafted here from the commits and edited by the
 /// developer (Taygete's ADR 0030, D61).

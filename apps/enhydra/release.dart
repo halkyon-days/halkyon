@@ -4,7 +4,7 @@ import '../../tool/src/release/app_release.dart';
 
 /// Enhydra's releases (ADR 0038, step 7; first released 22 Nov 2026): the APK
 /// and the snap, both connecting to enhydra.li (ADR 0056, D6), published on
-/// code.halkyon.app, the APK in the project's F-Droid repository beside
+/// GitHub, the APK in the project's F-Droid repository beside
 /// Halkyon, Myrmex and Taygete, and the server's image an instance pulls.
 const enhydraRelease = AppRelease(
   id: 'enhydra',
@@ -14,7 +14,6 @@ const enhydraRelease = AppRelease(
   flutterPackage: 'apps/enhydra/halkyone_enhydra_flutter',
   artifactName: 'enhydra',
   serverUrl: 'https://enhydra.li/',
-  forgejo: 'https://code.halkyon.app',
   repository: 'halkyon-days/halkyon',
   // A PKCS #12 keystore of its own outside the repository (also in the
   // maintainer's password manager), as every app's: it is the app's identity,
@@ -34,8 +33,8 @@ const enhydraRelease = AppRelease(
     indexCertificateFile: 'tool/release/fdroid-index-certificate.sha256',
     repositoryUrl: 'https://halkyon.app/fdroid/repo',
   ),
-  // Built in a clone of its own (`SnapRelease.projectPath`), as every app's,
-  // to the Store's edge channel.
+  // Built by the release workflow, as every app's, to the Store's edge
+  // channel.
   snap: SnapRelease(
     name: 'enhydra',
     part: 'enhydra',

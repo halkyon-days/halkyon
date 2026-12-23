@@ -17,15 +17,14 @@ List<ServerImage> imagesToPush(AppRelease app) => [
   ...sharedImages,
 ];
 
-/// Where [image] of [app]'s [version] is pushed: the registry of the app's
-/// Forgejo, under the repository's owner, tagged with the version alone.
+/// Where [image] of [app]'s [version] is pushed: GitHub's registry, under the
+/// repository's owner, tagged with the version alone (ADR 0086, D14).
 String imageReference(AppRelease app, ServerImage image, Version version) =>
     '${imageRepository(app, image)}:$version';
 
 /// [image]'s repository in the registry, without a tag.
 String imageRepository(AppRelease app, ServerImage image) =>
-    '${Uri.parse(app.forgejo).host}/'
-    '${app.repository.split('/').first}/${image.name}';
+    'ghcr.io/${app.repository.split('/').first}/${image.name}';
 
 /// The digest the registry gave [repository]'s image, from `docker image
 /// inspect --format '{{json .RepoDigests}}'` ([repoDigests]); null where it

@@ -226,8 +226,8 @@ void main() {
     }
   });
 
-  test("every app's snap is built in a clone of its own, outside the "
-      'repository, the root keeping only snap/local/, which the recipes share '
+  test("every app's snap has a recipe of its own, the root keeping only "
+      'snap/local/, which the recipes share '
       "(ADR 0045, step 3: Learn's was the root's snap/ until then)", () {
     for (final (app, name) in [
       (halkyonRelease, 'halkyon'),
@@ -236,10 +236,7 @@ void main() {
     ]) {
       final snap = app.snap!;
       expect(snap.name, name, reason: app.id);
-      expect(
-        snap.projectPath('/home/someone'),
-        '/home/someone/.cache/halkyon-release/snap/$name',
-      );
+      expect(snap.directory, 'apps/$name/snap', reason: app.id);
       expect(snap.storeChannel, 'edge', reason: app.id);
     }
     expect(
@@ -320,6 +317,30 @@ void main() {
           reason: app.id,
         );
       }
+    }
+  });
+
+  test("every app's release build is unsigned where the release workflow "
+      'builds it, its key never going to GitHub (ADR 0086, D6, D14), and '
+      "signed with the app's key or the debug key otherwise", () {
+    for (final app in releasedApps.values) {
+      final gradle = File('${app.flutterPackage}/android/app/build.gradle.kts')
+          .readTextSync();
+      final release = RegExp(
+        r'^        release \{\n(.*?)^        \}',
+        multiLine: true,
+        dotAll: true,
+      ).firstMatch(gradle)?[1];
+      expect(release, isNotNull, reason: app.id);
+      expect(
+        release!.replaceAll(RegExp(r'\s+'), ' '),
+        contains(
+          'signingConfig = if (System.getenv("HALKYON_ANDROID_UNSIGNED") != '
+          'null) { null } else { signingConfigs.findByName("release") ?: '
+          'signingConfigs.getByName("debug") }',
+        ),
+        reason: app.id,
+      );
     }
   });
 }

@@ -49,7 +49,7 @@ dev_dependencies:
   archive: ^4.3.0
   # The tools' (tool/check.dart, tool/release.dart) options, and their tests (test/).
   args: ^2.7.0
-  # The release tool's checksums, its calls to Forgejo's API, and the pubspecs it reads.
+  # The release tool's checksums, its calls to GitHub's API, and the pubspecs it reads.
   crypto: ^3.0.7
   http: ^1.6.0
   # Referenced by analysis_options.yaml in this directory.

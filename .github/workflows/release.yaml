@@ -1,0 +1,226 @@
+# A release's builds (ADR 0086, D12, D14): what the release tool on the developer's laptop
+# starts for an app's release commit, once main has taken it (`dart run tool/release.dart`).
+# It builds the APK without a key, the web app, the server images (pushed to ghcr.io, named
+# by digest), the instance kit and the editors' extension in one job, the snap in another,
+# and attests every file. The release tool then downloads them, checks the attestations,
+# signs the APK and SHA256SUMS on the laptop, whose keys never come here, and only then
+# pushes the tag and publishes the release. The snap goes to the Snap Store last, by a job
+# that waits for the developer's approval in the environment snap-store (D7), given once
+# the release is out.
+#
+# By hand, from the Actions tab: a trial (`trial`) builds everything of a commit on main
+# and pushes no image and uploads nothing, e.g. after changing a build.
+name: Release build
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: The app to build
+        required: true
+        type: choice
+        options: [enhydra, halkyon, myrmex, taygete]
+      commit:
+        description: "The release commit, by its full hash (main must hold it)"
+        required: true
+        type: string
+      trial:
+        description: "A trial: no image pushed, nothing uploaded to the Snap Store"
+        type: boolean
+        default: false
+
+# The release tool finds its run by this title.
+run-name: Release build of ${{ inputs.app }} at ${{ inputs.commit }}
+
+# Nothing, but what each job is given below.
+permissions: {}
+
+# One build of an app at a time; a second waits rather than stopping the first.
+concurrency:
+  group: release-${{ inputs.app }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    # The registry, to push the images; an identity, to attest what it built.
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      # CI's (.github/workflows/ci.yaml): the root's tests hold the two to the same.
+      FLUTTER_VERSION: 3.47.8
+      APP: ${{ inputs.app }}
+      COMMIT: ${{ inputs.commit }}
+      TRIAL: ${{ inputs.trial }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The commit by its full hash, as main holds it: never a branch's newer commit, nor
+      # one main's ruleset hasn't let in.
+      - name: On main
+        run: |
+          test "$(git rev-parse HEAD)" = "$COMMIT"
+          git merge-base --is-ancestor HEAD origin/main
+
+      - name: Flutter's cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/sdk/flutter-${{ env.FLUTTER_VERSION }}
+          key: flutter-${{ runner.os }}-${{ env.FLUTTER_VERSION }}
+
+      - name: Flutter
+        run: |
+          sdk="$HOME/sdk/flutter-$FLUTTER_VERSION"
+          if [ ! -x "$sdk/bin/flutter" ]; then
+            rm -rf "$sdk"
+            git clone -q --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$sdk"
+          fi
+          "$sdk/bin/flutter" config --no-analytics >/dev/null
+          "$sdk/bin/dart" --disable-analytics >/dev/null
+          echo "$sdk/bin" >> "$GITHUB_PATH"
+          "$sdk/bin/flutter" --version
+
+      # pub's second try: CI's Dependencies step says why.
+      - name: Dependencies
+        run: flutter pub get --enforce-lockfile || flutter pub get --enforce-lockfile
+
+      # The registry's login, with the run's own token, in a Docker configuration of the
+      # run's alone.
+      - name: Registry login
+        if: '!inputs.trial'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "DOCKER_CONFIG=$RUNNER_TEMP/docker" >> "$GITHUB_ENV"
+          printf '%s' "$GITHUB_TOKEN" |
+            DOCKER_CONFIG="$RUNNER_TEMP/docker" docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      # Everything but the snap, into $RUNNER_TEMP/release with build.json beside it.
+      - name: Build
+        run: |
+          push=
+          [ "$TRIAL" = true ] && push=--no-push
+          dart run tool/release_build.dart "$APP" --out "$RUNNER_TEMP/release" $push
+
+      - name: Attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/release/*
+
+      - name: Keep
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ inputs.app }}
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 7
+
+  snap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    outputs:
+      # The Store channel the snap goes to, empty where it goes to none.
+      channel: ${{ steps.snap.outputs.channel }}
+    env:
+      FLUTTER_VERSION: 3.47.8
+      APP: ${{ inputs.app }}
+      COMMIT: ${{ inputs.commit }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: On main
+        run: |
+          test "$(git rev-parse HEAD)" = "$COMMIT"
+          git merge-base --is-ancestor HEAD origin/main
+
+      # The release tool's Dart, to prepare and check the snap; the recipe brings its own
+      # Flutter, at the same version.
+      - name: Flutter's cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/sdk/flutter-${{ env.FLUTTER_VERSION }}
+          key: flutter-${{ runner.os }}-${{ env.FLUTTER_VERSION }}
+
+      - name: Flutter
+        run: |
+          sdk="$HOME/sdk/flutter-$FLUTTER_VERSION"
+          if [ ! -x "$sdk/bin/flutter" ]; then
+            rm -rf "$sdk"
+            git clone -q --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$sdk"
+          fi
+          "$sdk/bin/flutter" config --no-analytics >/dev/null
+          "$sdk/bin/dart" --disable-analytics >/dev/null
+          echo "$sdk/bin" >> "$GITHUB_PATH"
+
+      - name: Dependencies
+        run: flutter pub get --enforce-lockfile || flutter pub get --enforce-lockfile
+
+      - name: Snapcraft
+        run: sudo snap install snapcraft --classic
+
+      # Built on the runner itself (--destructive-mode): a fresh Ubuntu 24.04, the
+      # recipes' core24, so no LXD is needed. Into $RUNNER_TEMP/snap.
+      - name: Build
+        id: snap
+        run: dart run tool/release_build.dart "$APP" --snap --out "$RUNNER_TEMP/snap"
+
+      - name: Attest
+        if: steps.snap.outputs.file != ''
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/snap/*
+
+      - name: Keep
+        if: steps.snap.outputs.file != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snap-${{ inputs.app }}
+          path: ${{ runner.temp }}/snap/
+          if-no-files-found: error
+          retention-days: 7
+
+  # The snap to the Snap Store, once the developer approved this job in the environment
+  # snap-store, after the release is out (D7). The credential is the environment's own,
+  # from `snapcraft export-login`, limited to uploading the apps' snaps, and expiring; the
+  # developer releases each revision on snapcraft.io.
+  snap-store:
+    needs: [build, snap]
+    if: '!inputs.trial && needs.snap.outputs.channel != '''''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: snap-store
+    permissions: {}
+    env:
+      CHANNEL: ${{ needs.snap.outputs.channel }}
+    steps:
+      - name: The snap
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: snap-${{ inputs.app }}
+          path: snap
+
+      - name: Snapcraft
+        run: sudo snap install snapcraft --classic
+
+      - name: Upload
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: snapcraft upload --release="$CHANNEL" snap/*.snap

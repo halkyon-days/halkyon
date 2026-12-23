@@ -35,10 +35,8 @@ final class const AppRelease({
   /// its trailing slash, as the app takes it.
   required final String serverUrl,
 
-  /// The Forgejo the repository and its releases are on.
-  required final String forgejo,
-
-  /// The repository on [forgejo], `<owner>/<name>`.
+  /// The repository on GitHub, `<owner>/<name>`: its releases, and the
+  /// images under its owner on GitHub's registry (ADR 0086, D14).
   required final String repository,
 
   /// The key the APK is signed with, and the file pinning its certificate.
@@ -53,8 +51,8 @@ final class const AppRelease({
   /// Its web app, if it has one.
   final WebRelease? web,
 
-  /// The server images each release builds and pushes to [forgejo]'s
-  /// registry (ADR 0057, D1): every one its folder has a Dockerfile for,
+  /// The server images each release builds and pushes to GitHub's registry
+  /// (ADR 0057, D1; ADR 0086, D14): every one its folder has a Dockerfile for,
   /// sidecars' too. Every release pushes [sharedImages] after them.
   final List<ServerImage> images = const [],
 
@@ -191,7 +189,6 @@ final class const AppRelease({
     flutterPackage: flutterPackage ?? this.flutterPackage,
     artifactName: artifactName,
     serverUrl: serverUrl ?? this.serverUrl,
-    forgejo: forgejo,
     repository: repository,
     android: android,
     fdroid: fdroid,
@@ -306,17 +303,17 @@ final class const WebRelease({
   }
 }
 
-/// The app's snap, built from [directory]'s `snapcraft.yaml` in a clone of
-/// the repository of its own ([projectPath]), the app's folder in place of
-/// its `snap/` (but for `snap/local/`, which the recipes share), since
-/// snapcraft builds one recipe a folder, from `snap/snapcraft.yaml`. Every
-/// app's since ADR 0045, step 3; Learn's was the root's own until then.
+/// The app's snap, built by the release workflow on GitHub's runner
+/// (ADR 0086, D14) from [directory]'s `snapcraft.yaml`, the app's folder in
+/// place of the checkout's `snap/` (but for `snap/local/`, which the recipes
+/// share), since snapcraft builds one recipe a folder, from
+/// `snap/snapcraft.yaml`. Every app's since ADR 0045, step 3; Learn's was the
+/// root's own until then.
 final class const SnapRelease({
   /// The snap's name.
   required final String name,
 
-  /// The part building the app, cleaned before each release so it is built
-  /// anew from the tagged commit.
+  /// The part building the app, from which the snap adopts its version.
   required final String part,
 
   /// The folder holding `snapcraft.yaml`.
@@ -325,14 +322,7 @@ final class const SnapRelease({
   /// The Snap Store channel the snap goes to (`edge`); null: not to the Store
   /// yet, only attached to the release.
   final String? storeChannel,
-}) {
-  /// Where the snap is built: a clone of the repository kept in
-  /// the [home] folder's cache from one release to the next, so that
-  /// snapcraft keeps its build machine and its other parts (Flutter) as it
-  /// does for the root's, and outside the repository, which the checks would
-  /// otherwise analyse.
-  String projectPath(String home) => '$home/.cache/halkyon-release/snap/$name';
-}
+});
 
 /// A server image of the app (ADR 0057, D1): built from [dockerfile] with the
 /// repository's root as its context, as the images are, and pushed as [name].

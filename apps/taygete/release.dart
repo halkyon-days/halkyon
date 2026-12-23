@@ -4,7 +4,7 @@ import '../../tool/src/release/app_release.dart';
 
 /// Taygete's releases: the APK alone (Taygete is Android's: Health
 /// Connect, the recorder's foreground service, the Polar Loop), connecting
-/// to taygete.li, published on code.halkyon.app and in the project's
+/// to taygete.li, published on GitHub and in the project's
 /// F-Droid repository beside Halkyon and Myrmex.
 const taygeteRelease = AppRelease(
   id: 'taygete',
@@ -14,7 +14,6 @@ const taygeteRelease = AppRelease(
   flutterPackage: 'apps/taygete/halkyone_taygete_flutter',
   artifactName: 'taygete',
   serverUrl: 'https://taygete.li/',
-  forgejo: 'https://code.halkyon.app',
   repository: 'halkyon-days/halkyon',
   // A PKCS #12 keystore of its own outside the repository (also in the
   // maintainer's password manager), as Halkyon's: it is the app's identity,
@@ -33,10 +32,9 @@ const taygeteRelease = AppRelease(
     indexCertificateFile: 'tool/release/fdroid-index-certificate.sha256',
     repositoryUrl: 'https://halkyon.app/fdroid/repo',
   ),
-  // The desktop's Taygete (ADR 0030, D62), built in a clone of its own as
-  // Todo's (`SnapRelease.projectPath`), the root's snap/ being Learn's; to the
-  // Store's edge channel, `taygete` registered anew (ADR 0056, D10),
-  // `halkyon-train` closed.
+  // The desktop's Taygete (ADR 0030, D62), built by the release workflow as
+  // every app's; to the Store's edge channel, `taygete` registered anew
+  // (ADR 0056, D10), `halkyon-train` closed.
   snap: SnapRelease(
     name: 'taygete',
     part: 'taygete',
