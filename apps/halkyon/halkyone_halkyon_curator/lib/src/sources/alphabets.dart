@@ -107,7 +107,7 @@ const alphabetCredit = Credit(
   name: 'Alphabets (Hangul, Greek)',
   by: 'Halkyon Days contributors',
   license: 'CC0-1.0',
-  url: 'https://code.halkyon.app/halkyon-days/halkyon',
+  url: 'https://code.halky.one/halkyon-days/halkyon',
 );
 
 /// The name of the dictionary file of the Greek alphabet.

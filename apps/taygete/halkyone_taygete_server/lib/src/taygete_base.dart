@@ -5,7 +5,7 @@ import 'package:halkyone_taygete_server/src/taygete_data.dart';
 /// unless its operator sets `SOURCE_URL`. Both licences require offering it
 /// to the people who use the instance (AGPL-3.0-or-later for the app,
 /// SSPL-1.0 for the server).
-const upstreamSourceCodeUrl = 'https://code.halkyon.app/halkyon-days/halkyon';
+const upstreamSourceCodeUrl = 'https://code.halky.one/halkyon-days/halkyon';
 
 /// The oldest build of the app this server works with (the number after `+`
 /// in the app's version); apps below it are asked to update. Raise it in the

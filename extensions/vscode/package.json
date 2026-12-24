@@ -8,7 +8,7 @@
   "icon": "media/icon.png",
   "repository": {
     "type": "git",
-    "url": "https://code.halkyon.app/halkyon-days/halkyon.git",
+    "url": "https://code.halky.one/halkyon-days/halkyon.git",
     "directory": "extensions/vscode"
   },
   "categories": ["Education"],

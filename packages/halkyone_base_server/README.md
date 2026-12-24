@@ -466,7 +466,7 @@ its own.
      HalkyonBase(
        app: 'myrmex', // its apps accept only instances naming it; never change it
        appName: 'Myrmex', // in sign-in mails
-       upstreamSourceCodeUrl: 'https://code.halkyon.app/halkyon-days/halkyon',
+       upstreamSourceCodeUrl: 'https://code.halky.one/halkyon-days/halkyon',
        minimumAppBuild: 1, // raise it in the commit that breaks older apps
        deletePersonData: [deleteTodosOf], // the host's own data of a person
        profilePageNote: ( // what profile pages say of the app at their foot

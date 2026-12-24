@@ -6,7 +6,7 @@ License: AGPL-3.0-or-later
 AuthorName: Halkyon
 AuthorEmail: support@halkyon.app
 WebSite: https://halkyon.app/learn
-SourceCode: https://code.halkyon.app/halkyon-days/halkyon
+SourceCode: https://code.halky.one/halkyon-days/halkyon
 
 AntiFeatures:
   NonFreeNet: YouTube videos in study material play through YouTube, and the

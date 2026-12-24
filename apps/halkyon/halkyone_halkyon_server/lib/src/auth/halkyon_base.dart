@@ -8,7 +8,7 @@ import 'package:halkyone_sync_server/halkyone_sync_server.dart';
 /// unless its operator sets `SOURCE_URL`. Both licences require offering it
 /// to the people who use the instance (AGPL-3.0-or-later for the app,
 /// SSPL-1.0 for the server).
-const upstreamSourceCodeUrl = 'https://code.halkyon.app/halkyon-days/halkyon';
+const upstreamSourceCodeUrl = 'https://code.halky.one/halkyon-days/halkyon';
 
 /// Halkyon's Android releases, known by their certificate: they alone may use
 /// this host's passkeys and open its links (ADR 0077, D10).

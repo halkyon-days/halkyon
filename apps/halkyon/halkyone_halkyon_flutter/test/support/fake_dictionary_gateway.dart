@@ -131,7 +131,7 @@ const greekAlphabet = Dictionary(
       name: 'Alphabets (Hangul, Greek)',
       by: 'Halkyon Days contributors',
       license: 'CC0-1.0',
-      url: 'https://code.halkyon.app/halkyon-days/halkyon',
+      url: 'https://code.halky.one/halkyon-days/halkyon',
     ),
   ],
   entryCount: 1,

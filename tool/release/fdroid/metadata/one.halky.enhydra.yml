@@ -7,7 +7,7 @@ License: AGPL-3.0-or-later
 AuthorName: Halkyon
 AuthorEmail: support@halkyon.app
 WebSite: https://halkyon.app/meditate
-SourceCode: https://code.halkyon.app/halkyon-days/halkyon
+SourceCode: https://code.halky.one/halkyon-days/halkyon
 
 AntiFeatures:
   NonFreeNet: The server's licence (SSPL) isn't a free licence by F-Droid's

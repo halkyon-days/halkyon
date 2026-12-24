@@ -206,7 +206,7 @@ void main() {
           ),
           appVersion: (version: '0.1.0', build: 7),
           sourceCodeUrl: () async =>
-              'https://code.halkyon.app/halkyon-days/halkyon',
+              'https://code.halky.one/halkyon-days/halkyon',
           openPerson: (person) async {
             opened.add(person);
             return TaygetePerson(
@@ -819,7 +819,7 @@ void main() {
 
     expect(find.text('The source of what this instance runs:'), findsOneWidget);
     expect(
-      find.text('https://code.halkyon.app/halkyon-days/halkyon'),
+      find.text('https://code.halky.one/halkyon-days/halkyon'),
       findsOneWidget,
     );
   });

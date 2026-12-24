@@ -6,7 +6,7 @@ License: AGPL-3.0-or-later
 AuthorName: Halkyon
 AuthorEmail: support@halkyon.app
 WebSite: https://halkyon.app/train
-SourceCode: https://code.halkyon.app/halkyon-days/halkyon
+SourceCode: https://code.halky.one/halkyon-days/halkyon
 
 AntiFeatures:
   NonFreeDep: It reads the Polar Loop through Polar's BLE SDK, which isn't free

@@ -35,7 +35,7 @@ description: |
 
   Questions and reports: support@halkyon.app
 license: AGPL-3.0-or-later
-source-code: https://code.halkyon.app/halkyon-days/halkyon
+source-code: https://code.halky.one/halkyon-days/halkyon
 # The project's, not an instance's: the app works with any instance.
 website: https://halkyon.app/todo
 # No contact or issues, as Learn's (its recipe says why): the address is in the
