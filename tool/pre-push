@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # The pre-push hook: commits going to main must be signed as deploying it requires
 # (tool/check_signatures.sh, a moment), then the checks CI runs (tool/check.dart,
-# minutes), but for a push of release commits alone (below). A push only goes through
-# when both pass.
+# minutes), but for a push to GitHub or of release commits alone (below). A push only
+# goes through when both pass.
 #
 # Install it in a fresh clone:  ln -s ../../tool/pre-push .git/hooks/pre-push
 # Skip it for one push:         git push --no-verify
@@ -23,6 +23,13 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY G
 # a row don't run the checks once each). Signed or not is checked all the same.
 refs=$(cat)
 printf '%s\n' "$refs" | tool/check_signatures.sh "$@"
+# A push to GitHub leaves the checks to its CI, and main's ruleset takes no commit before
+# they pass there: git connects before it runs this, and GitHub closed the connection
+# while the checks ran, so the push sent nothing once they passed (tool/github_push.dart;
+# decided 24 Dec 2026).
+if dart run tool/github_push.dart "$@"; then
+  exit 0
+fi
 if printf '%s\n' "$refs" | dart run tool/release_push.dart "$@"; then
   exit 0
 fi

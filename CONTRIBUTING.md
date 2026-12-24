@@ -20,9 +20,10 @@ the line, or `git config format.signoff true` for every commit.
 ## Before you push
 
 `dart run tool/check.dart` runs the format check, the analyzer and every package's tests
-that don't need a running server. In a fresh clone,
-`ln -s ../../tool/pre-push .git/hooks/pre-push` makes every push run it. Keep a change
-focused, with its tests. How the code is organised, and the rules it follows, are in
+that don't need a running server. GitHub's CI runs it on every push and pull request,
+and a push to GitHub leaves it to CI; in a fresh clone,
+`ln -s ../../tool/pre-push .git/hooks/pre-push` makes every push elsewhere run it. Keep
+a change focused, with its tests. How the code is organised, and the rules it follows, are in
 `AGENTS.md` and each app's own `AGENTS.md`.
 
 ## Developer Certificate of Origin

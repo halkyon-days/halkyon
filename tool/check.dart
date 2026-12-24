@@ -1,6 +1,6 @@
 // The checks every push has to pass: the packages the lock names, the images'
 // resolution, the generated code, formatting,
-// static analysis (infos are fatal too), and every package's tests. The pre-push hook (tool/pre-push) runs it, and so does CI on
+// static analysis (infos are fatal too), and every package's tests. The pre-push hook (tool/pre-push) runs it but for a push to GitHub, and CI on
 // every push (.github/workflows/ci.yaml).
 //
 //   dart run tool/check.dart                           everything

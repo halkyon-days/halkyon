@@ -51,7 +51,7 @@ One pub workspace holds every package: one `pubspec.lock`, one version of each d
 ```sh
 flutter pub get                               # every package of the workspace
 dart run melos list                           # the packages
-ln -s ../../tool/pre-push .git/hooks/pre-push # the checks before every push
+ln -s ../../tool/pre-push .git/hooks/pre-push # the checks before a push, but to GitHub
 dart run tool/check.dart                      # format, analysis, every package's tests
 ```
 
