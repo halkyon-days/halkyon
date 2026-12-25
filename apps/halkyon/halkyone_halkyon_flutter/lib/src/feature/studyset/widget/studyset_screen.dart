@@ -426,6 +426,10 @@ class _StudysetViewState() extends State<_StudysetView> {
   static const _sideColumnWidth = 420.0;
   static const _gutter = 12.0;
 
+  /// The room between the material and the licence's line below it, which
+  /// adds its own 4 above its text: 8 in all (the developer's, 25 Dec 2026).
+  static const _aboveLicense = 4.0;
+
   /// How wide the screen has to be for Add material to show its label in
   /// the app bar; below, it is an icon, so Study, Share and the options fit.
   static const _roomyWidth = 960.0;
@@ -443,6 +447,7 @@ class _StudysetViewState() extends State<_StudysetView> {
     final all = widget.all;
     final theme = Theme.of(context);
     final wide = context.windowSize.isAtLeastExpanded;
+    final licensed = LicenseFooter.shows(studyset.content);
     // Looked at as a suggestion: nothing to study, add, share or change,
     // and the ways back and out are the suggestion's bar (Halkyon's ADR
     // 0065, D17): its button leads back from a topic opened within it, and
@@ -658,11 +663,11 @@ class _StudysetViewState() extends State<_StudysetView> {
             Expanded(
               child: wide
                   ? Padding(
-                      padding: const EdgeInsets.fromLTRB(
+                      padding: EdgeInsets.fromLTRB(
                         _gutter,
                         4,
                         _gutter,
-                        _gutter,
+                        licensed ? _aboveLicense : _gutter,
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -672,7 +677,9 @@ class _StudysetViewState() extends State<_StudysetView> {
                             // Tab goes through one column, then the other.
                             child: FocusTraversalGroup(
                               child: SectionCard(
-                                padding: const EdgeInsets.only(bottom: 12),
+                                // Each part keeps its own room below: a
+                                // foot's button as much as above it.
+                                padding: EdgeInsets.zero,
                                 scrolls: true,
                                 child: rail,
                               ),
@@ -692,7 +699,12 @@ class _StudysetViewState() extends State<_StudysetView> {
                       ),
                     )
                   : Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                      padding: EdgeInsets.fromLTRB(
+                        12,
+                        4,
+                        12,
+                        licensed ? _aboveLicense : 12,
+                      ),
                       child: SectionCard(
                         padding: EdgeInsets.zero,
                         scrolls: true,

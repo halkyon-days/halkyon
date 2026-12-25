@@ -50,8 +50,10 @@ class const StudysetPanelFoot({
         top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
       ),
     ),
+    // As much room below the button as above it, kept small for its size
+    // (the developer's, 25 Dec 2026): the side bar's card adds none below.
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
         child: FilledButton.tonalIcon(

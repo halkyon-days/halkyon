@@ -38,8 +38,10 @@ import 'package:halkyone_halkyon_flutter/src/feature/study/model/rating.dart';
 import 'package:halkyone_halkyon_flutter/src/feature/study/widget/study_progress.dart';
 import 'package:halkyone_halkyon_flutter/src/feature/studyset/bloc/exam_cubit.dart';
 import 'package:halkyone_halkyon_flutter/src/feature/studyset/widget/library_screen.dart';
+import 'package:halkyone_halkyon_flutter/src/feature/studyset/widget/license_footer.dart';
 import 'package:halkyone_halkyon_flutter/src/feature/studyset/widget/studyset_breadcrumb.dart';
 import 'package:halkyone_halkyon_flutter/src/feature/studyset/widget/studyset_navigation.dart';
+import 'package:halkyone_halkyon_flutter/src/feature/studyset/widget/studyset_panel_parts.dart';
 import 'package:halkyone_halkyon_flutter/src/feature/studyset/widget/studyset_parts.dart';
 import 'package:halkyone_halkyon_flutter/src/feature/studyset/widget/studyset_rail.dart';
 import 'package:halkyone_halkyon_flutter/src/feature/studyset/widget/studyset_screen.dart';
@@ -1208,6 +1210,68 @@ void main() {
       ),
     );
     expect(label.didExceedMaxLines, isFalse);
+  });
+
+  testWidgets('New sub-studyset has as much room below it as above in the '
+      "side bar's foot (the developer's, 25 Dec 2026)", (tester) async {
+    stored('japanese', 'Japanese');
+    await showApp(tester, location: RoutePaths.studyset('japanese'));
+    await tester.pumpAndSettle();
+
+    final create = tester.getRect(
+      find.ancestor(
+        of: find.text('New sub-studyset'),
+        matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+      ),
+    );
+    final foot = tester.getRect(find.byType(StudysetPanelFoot));
+    final card = tester.getRect(
+      find
+          .ancestor(
+            of: find.byType(StudysetRail),
+            matching: find.byType(SectionCard),
+          )
+          .first,
+    );
+    expect(create.top - foot.top, 8);
+    expect(card.bottom - create.bottom, 8);
+  });
+
+  testWidgets("the licence's line sits close below the material (the "
+      "developer's, 25 Dec 2026)", (tester) async {
+    stored(
+      'japanese',
+      'Japanese',
+      license: 'CC-BY-NC-SA-4.0',
+      licenseHolder: 'Tae Kim',
+      licenseYear: 2006,
+    );
+    for (final width in [1200.0, 400.0]) {
+      await showApp(
+        tester,
+        location: RoutePaths.studyset('japanese'),
+        width: width,
+      );
+      await tester.pumpAndSettle();
+
+      final line = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(LicenseFooter),
+              matching: find.byType(RichText),
+            )
+            .first,
+      );
+      final material = tester.getRect(
+        find
+            .ancestor(
+              of: find.byType(MaterialPart),
+              matching: find.byType(SectionCard),
+            )
+            .first,
+      );
+      expect(line.top - material.bottom, 8, reason: 'at $width');
+    }
   });
 
   testWidgets('without topics, New sub-studyset stands below the empty '

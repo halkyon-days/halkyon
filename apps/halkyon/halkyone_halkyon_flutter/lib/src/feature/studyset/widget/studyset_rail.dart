@@ -237,7 +237,9 @@ class _StudysetRailState() extends State<StudysetRail> {
                   thumbVisibility: true,
                   child: ReorderableListView(
                     scrollController: _scroll,
-                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    // Room below the last topic, as the side bar's card
+                    // adds none.
+                    padding: const EdgeInsets.only(top: 4, bottom: 16),
                     buildDefaultDragHandles: false,
                     onReorderItem: (from, to) =>
                         context.read<StudysetListBloc>().add(
@@ -280,7 +282,9 @@ class _StudysetRailState() extends State<StudysetRail> {
                   thumbVisibility: true,
                   child: ListView(
                     controller: _scroll,
-                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    // Room below the last topic, as the side bar's card
+                    // adds none.
+                    padding: const EdgeInsets.only(top: 4, bottom: 16),
                     children: [
                       // Coming in as a wave, the first few one after
                       // another (the developer's feedback of 18 Dec 2026).
