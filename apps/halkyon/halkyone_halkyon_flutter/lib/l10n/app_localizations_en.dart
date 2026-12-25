@@ -1090,9 +1090,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sourceAvailableAt => 'Available at:';
-
-  @override
   String get sourceEmpty => 'Empty reference';
 
   @override

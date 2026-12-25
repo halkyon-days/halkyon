@@ -1794,7 +1794,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Tofugu. (2020). Learn hiragana [Video]. YouTube.'),
+        find.text(
+          'Tofugu. (2020). Learn hiragana [Video]. YouTube. '
+          'https://youtu.be/dQw4w9WgXcQ',
+        ),
         findsOneWidget,
       );
       expect(find.text('Play video'), findsOneWidget);

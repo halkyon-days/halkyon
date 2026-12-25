@@ -1612,12 +1612,6 @@ abstract class AppLocalizations {
   /// **'ISBN: {isbn}'**
   String sourceIsbnLine(String isbn);
 
-  /// No description provided for @sourceAvailableAt.
-  ///
-  /// In en, this message translates to:
-  /// **'Available at:'**
-  String get sourceAvailableAt;
-
   /// No description provided for @sourceEmpty.
   ///
   /// In en, this message translates to:

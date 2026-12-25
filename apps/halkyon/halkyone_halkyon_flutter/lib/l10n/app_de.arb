@@ -264,7 +264,6 @@
   "sourceUrlHint": "https://…",
   "sourceImportedAs": "Importiert als: {citation}",
   "sourceIsbnLine": "ISBN: {isbn}",
-  "sourceAvailableAt": "Verfügbar unter:",
   "sourceEmpty": "Leere Quellenangabe",
   "sourceDiscardTitle": "Änderungen verwerfen?",
   "sourceDiscardMessage": "Was du für diese Quelle eingegeben hast, geht verloren.",

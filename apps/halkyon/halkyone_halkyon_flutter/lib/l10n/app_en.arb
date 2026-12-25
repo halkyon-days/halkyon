@@ -348,7 +348,6 @@
   "@sourceImportedAs": {"placeholders": {"citation": {"type": "String"}}},
   "sourceIsbnLine": "ISBN: {isbn}",
   "@sourceIsbnLine": {"placeholders": {"isbn": {"type": "String"}}},
-  "sourceAvailableAt": "Available at:",
   "sourceEmpty": "Empty reference",
   "sourceDiscardTitle": "Discard changes?",
   "sourceDiscardMessage": "What you typed for this source will be lost.",

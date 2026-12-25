@@ -1099,9 +1099,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get sourceAvailableAt => 'Verfügbar unter:';
-
-  @override
   String get sourceEmpty => 'Leere Quellenangabe';
 
   @override

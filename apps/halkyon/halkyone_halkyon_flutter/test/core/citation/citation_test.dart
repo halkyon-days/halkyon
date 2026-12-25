@@ -346,11 +346,12 @@ void main() {
     test('a video is cited as one, a part of YouTube', () {
       expect(
         cite(video, CitationStyle.apa),
-        'Tofugu. (2020). Learn hiragana [Video]. *YouTube*.',
+        'Tofugu. (2020). Learn hiragana [Video]. *YouTube*. '
+        'https://youtu.be/dQw4w9WgXcQ',
       );
       expect(
         cite(video, CitationStyle.mla),
-        'Tofugu. “Learn hiragana.” *YouTube*, 2020.',
+        'Tofugu. “Learn hiragana.” *YouTube*, 2020, youtu.be/dQw4w9WgXcQ.',
       );
     });
 
@@ -365,7 +366,8 @@ void main() {
           ),
           CitationStyle.apa,
         ),
-        'Hiragana. (n.d.). *Wikipedia*.',
+        'Hiragana. (n.d.). *Wikipedia*. '
+        'https://en.wikipedia.org/wiki/Hiragana',
       );
     });
 
@@ -380,6 +382,228 @@ void main() {
       expect(
         Source.fromJson({'kind': 'podcast', 'title': 'Episode 1'}).kind,
         SourceKind.work,
+      );
+    });
+  });
+
+  group('a link', () {
+    const page = Source(
+      authors: 'Jane Doe',
+      year: '2021',
+      title: 'Spacing Effects',
+      publisher: 'Memory Press',
+      url: 'https://example.org/spacing',
+    );
+
+    test('ends the citation as each style puts it', () {
+      expect(
+        cite(page, CitationStyle.apa),
+        'Doe, J. (2021). *Spacing Effects*. Memory Press. '
+        'https://example.org/spacing',
+      );
+      expect(
+        cite(page, CitationStyle.mla),
+        'Doe, Jane. *Spacing Effects*. Memory Press, 2021, '
+        'example.org/spacing.',
+      );
+      expect(
+        cite(page, CitationStyle.chicago),
+        'Doe, Jane. *Spacing Effects*. Memory Press, 2021. '
+        'https://example.org/spacing.',
+      );
+    });
+
+    test('opens the whole address, however it is shown', () {
+      for (final style in CitationStyle.values) {
+        final links = [
+          for (final run in formatCitation(page, style))
+            if (run.link != null) run,
+        ];
+        expect(links, hasLength(1), reason: '$style');
+        expect(links.single.link, 'https://example.org/spacing');
+      }
+    });
+
+    test('alone is the citation', () {
+      expect(
+        cite(const Source(url: 'https://example.org'), CitationStyle.apa),
+        'https://example.org',
+      );
+    });
+
+    test('that is no web address is shown, opening nothing', () {
+      final runs = formatCitation(
+        const Source(title: 'A Work', url: 'archive shelf 4'),
+        CitationStyle.chicago,
+      );
+      expect(runs.map((run) => run.text).join(), contains('archive shelf 4'));
+      expect(runs.where((run) => run.link != null), isEmpty);
+    });
+  });
+
+  group('a date with its month', () {
+    Source written(String year) =>
+        Source(authors: 'Jane Doe', year: year, title: 'News');
+
+    test("is put in each style's order", () {
+      expect(
+        cite(written('June 21, 2023'), CitationStyle.apa),
+        'Doe, J. (2023, June 21). *News*.',
+      );
+      expect(
+        cite(written('June 21, 2023'), CitationStyle.mla),
+        'Doe, Jane. *News*. 21 June 2023.',
+      );
+      expect(
+        cite(written('21 June 2023'), CitationStyle.chicago),
+        'Doe, Jane. *News*. June 21, 2023.',
+      );
+    });
+
+    test('without a day, however it was written', () {
+      for (final year in ['June, 2023', 'June 2023', 'Jun. 2023', '2023-06']) {
+        expect(
+          cite(written(year), CitationStyle.apa),
+          'Doe, J. (2023, June). *News*.',
+          reason: year,
+        );
+      }
+    });
+
+    test('in German or as ISO 8601', () {
+      expect(
+        cite(written('21. Juni 2023'), CitationStyle.apa),
+        'Doe, J. (2023, June 21). *News*.',
+      );
+      expect(
+        cite(written('2023-09-05'), CitationStyle.mla),
+        'Doe, Jane. *News*. 5 Sept. 2023.',
+      );
+    });
+
+    test('that is no date stays as written', () {
+      expect(
+        cite(written('Spring 2023'), CitationStyle.apa),
+        'Doe, J. (Spring 2023). *News*.',
+      );
+    });
+  });
+
+  group('a citation a file brought', () {
+    const barr = Source(
+      raw:
+          'Barr, A. (June, 2023). AI hypocrisy: OpenAI, Google and Anthropic '
+          "won't let their data be used to train other AI models, but they use "
+          "everyone else's content.",
+      url: 'https://www.businessinsider.com/openai-google-anthropic',
+    );
+
+    test('is cited in the style, its parts read from it', () {
+      expect(
+        cite(barr, CitationStyle.apa),
+        'Barr, A. (2023, June). *AI hypocrisy: OpenAI, Google and Anthropic '
+        "won't let their data be used to train other AI models, but they use "
+        "everyone else's content*. "
+        'https://www.businessinsider.com/openai-google-anthropic',
+      );
+      expect(
+        cite(barr, CitationStyle.mla),
+        'Barr, A. *AI hypocrisy: OpenAI, Google and Anthropic '
+        "won't let their data be used to train other AI models, but they use "
+        "everyone else's content*. June 2023, "
+        'www.businessinsider.com/openai-google-anthropic.',
+      );
+    });
+
+    test('takes its link from its text, without the words before it', () {
+      expect(
+        cite(
+          const Source(
+            raw:
+                'Doe, J. (2020) Remembering. Available at: '
+                'https://example.org/remembering (Accessed: 3 May 2024).',
+          ),
+          CitationStyle.apa,
+        ),
+        'Doe, J. (2020). *Remembering*. https://example.org/remembering',
+      );
+    });
+
+    test('sets a journal apart from an article in it', () {
+      expect(
+        cite(
+          const Source(
+            raw:
+                'Doe, J. (2021). Spacing effects. Journal of Memory, 12(3), '
+                '45–67.',
+          ),
+          CitationStyle.apa,
+        ),
+        'Doe, J. (2021). Spacing effects. *Journal of Memory, 12(3), 45–67*.',
+      );
+    });
+
+    test('names a publisher after a book', () {
+      expect(
+        cite(
+          const Source(raw: 'Kim, Tae (2014). A Guide. Self-published.'),
+          CitationStyle.apa,
+        ),
+        'Kim, T. (2014). *A Guide*. Self-published.',
+      );
+    });
+
+    test('keeps authors as written where they can be more than one name', () {
+      expect(
+        cite(
+          const Source(
+            raw: 'World Health Organization (2019). Sleep. WHO Press.',
+          ),
+          CitationStyle.apa,
+        ),
+        'World Health Organization. (2019). *Sleep*. WHO Press.',
+      );
+      expect(
+        cite(
+          const Source(
+            raw: 'Smith, J. and Jones, K. (2018) Memory. Oxford.',
+          ),
+          CitationStyle.chicago,
+        ),
+        'Smith, J. and Jones, K. *Memory*. Oxford, 2018.',
+      );
+    });
+
+    test('not read is shown as written, its link after it unless in it', () {
+      expect(
+        cite(
+          const Source(
+            raw: 'Lecture notes, week 3',
+            url: 'https://example.org/week3',
+          ),
+          CitationStyle.apa,
+        ),
+        'Lecture notes, week 3 https://example.org/week3',
+      );
+      expect(
+        cite(
+          const Source(
+            raw: 'Notes at https://example.org/week3',
+            url: 'https://example.org/week3',
+          ),
+          CitationStyle.apa,
+        ),
+        'Notes at https://example.org/week3',
+      );
+    });
+
+    test('gives way to the parts once any is written', () {
+      expect(
+        cite(
+          const Source(title: 'A Work', year: '2020', raw: 'Doe (1999). X.'),
+          CitationStyle.apa,
+        ),
+        '*A Work*. (2020).',
       );
     });
   });
