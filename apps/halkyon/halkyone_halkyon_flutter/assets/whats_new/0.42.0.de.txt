@@ -1,0 +1,5 @@
+- Kurse: als Tafel von Schritten bauen, teilen und in der Bibliothek neben den Lernsets halten.
+- Coding-Szenarien auf dem eigenen Rechner oder in VS Code üben; Start und Lernplan zeigen Fälliges.
+- Karten liegen beim Lernen auf einem Stapel; „Weitermachen“ und „Noch eine Runde“ gehen übers Tageslimit hinaus.
+- Bibliothek: neue Suche, Filter nach Typ und Status, mehrere Lernsets auf einmal löschen.
+- Quellen folgen deinem Zitierstil; Jellyfin schlägt Bücher vor, zeigt Poster; vieles behoben.

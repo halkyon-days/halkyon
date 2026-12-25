@@ -1,0 +1,5 @@
+- Courses: build them as a board of steps, share them, and keep them beside your studysets in the Library.
+- Practise coding scenarios on your own machine or in VS Code; Home and the study plan show what is due.
+- Studying, your cards lie on a stack; Keep going and One more round go past the day's limits.
+- The Library: a new search, filters by type and status, deleting several studysets at once.
+- Bibliographies follow your citation style; Jellyfin suggests books, shows posters; many fixes.
