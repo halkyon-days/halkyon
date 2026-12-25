@@ -144,12 +144,17 @@ class const SliverCardList({
 
 /// Beside the cards: Browse ([onBrowse]), the filters, counting what
 /// narrows, and a menu managing the tags; from the
-/// [CardListScope] above, once there are cards. Where room runs short they
-/// fold, as far as [folded] says: 0 with Browse's label; 1 as icons; 2 Browse
-/// in the menu; 3 the filter too.
+/// [CardListScope] above, once there are cards. While the studyset has none
+/// of its own but its topics do ([inTopics]), Browse alone, opening theirs
+/// (the developer's, 25 Dec 2026). Where room runs short they fold, as far
+/// as [folded] says: 0 with Browse's label; 1 as icons; 2 Browse in the
+/// menu; 3 the filter too.
 class const CardListToolbar({
   required final VoidCallback onBrowse,
   final int folded = 0,
+
+  /// Whether the studyset's topics hold cards.
+  final bool inTopics = false,
   super.key,
 }) extends StatelessWidget {
   /// How far the tools fold at most.
@@ -158,26 +163,25 @@ class const CardListToolbar({
   @override
   Widget build(BuildContext context) {
     final state = context.watch<CardListBloc>().state;
-    if (state is! CardListStateLoaded || state.cards.isEmpty) {
-      // Its About, whatever the tab holds.
-      return const MaterialMenu(tab: StudysetTab.flashcards);
-    }
     final l10n = AppLocalizations.of(context);
+    if (state is! CardListStateLoaded || state.cards.isEmpty) {
+      final browses = state is CardListStateLoaded && inTopics;
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (browses) ..._browse(l10n),
+          // Its About, whatever the tab holds.
+          MaterialMenu(
+            tab: StudysetTab.flashcards,
+            folded: [if (browses && folded >= 2) _browseItem(l10n)],
+          ),
+        ],
+      );
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (folded == 0)
-          TextButton.icon(
-            onPressed: onBrowse,
-            icon: const Icon(LucideIcons.layoutGrid, size: 18),
-            label: Text(l10n.cardBrowserBrowse),
-          )
-        else if (folded == 1)
-          IconButton(
-            onPressed: onBrowse,
-            icon: const Icon(LucideIcons.layoutGrid),
-            tooltip: l10n.cardBrowserBrowseTooltip,
-          ),
+        ..._browse(l10n),
         if (folded < mostFolded)
           CardFilterButton(
             narrowing: narrowingCount(state.narrowing),
@@ -186,12 +190,7 @@ class const CardListToolbar({
         MaterialMenu(
           tab: StudysetTab.flashcards,
           folded: [
-            if (folded >= 2)
-              MenuItemButton(
-                leadingIcon: const Icon(LucideIcons.layoutGrid),
-                onPressed: onBrowse,
-                child: Text(l10n.cardBrowserBrowse),
-              ),
+            if (folded >= 2) _browseItem(l10n),
             if (folded >= mostFolded)
               MenuItemButton(
                 leadingIcon: const Icon(LucideIcons.listFilter),
@@ -213,6 +212,29 @@ class const CardListToolbar({
       ],
     );
   }
+
+  /// Browse as the row shows it, folded as far as [folded] says: with its
+  /// label, as an icon, or nothing, as it is in the menu then.
+  List<Widget> _browse(AppLocalizations l10n) => [
+    if (folded == 0)
+      TextButton.icon(
+        onPressed: onBrowse,
+        icon: const Icon(LucideIcons.layoutGrid, size: 18),
+        label: Text(l10n.cardBrowserBrowse),
+      )
+    else if (folded == 1)
+      IconButton(
+        onPressed: onBrowse,
+        icon: const Icon(LucideIcons.layoutGrid),
+        tooltip: l10n.cardBrowserBrowseTooltip,
+      ),
+  ];
+
+  Widget _browseItem(AppLocalizations l10n) => MenuItemButton(
+    leadingIcon: const Icon(LucideIcons.layoutGrid),
+    onPressed: onBrowse,
+    child: Text(l10n.cardBrowserBrowse),
+  );
 }
 
 /// Opens the list's filters, the card browser's (ADR 0061; the developer's

@@ -461,6 +461,7 @@ class _MaterialPartState()
           CardListToolbar(
             onBrowse: () => _browse(context),
             folded: folded,
+            inTopics: cardsInTopics.isNotEmpty,
           ),
       ],
       StudysetTab.notes => _reorderLevels(

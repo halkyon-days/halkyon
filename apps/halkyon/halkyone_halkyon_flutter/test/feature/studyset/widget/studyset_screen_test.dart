@@ -276,6 +276,38 @@ void main() {
       );
     });
 
+    testWidgets("Browse stays beside the flashcards' tab while they are all "
+        'in its topics, opening them all', (
+      tester,
+    ) async {
+      stored('japanese', 'Japanese');
+      stored('kana', 'Kana', parent: 'japanese');
+      await card('kana', 'あ');
+      await showApp(tester, location: RoutePaths.studyset('japanese'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('The flashcards are in its topics'), findsOneWidget);
+      // The filters narrow its own cards alone, which it hasn't got.
+      expect(find.text('Filter'), findsNothing);
+      await tester.tap(find.text('Browse').hitTestable());
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('Japanese — flashcards'), findsOneWidget);
+      expect(find.text('With its sub-studysets'), findsOneWidget);
+    });
+
+    testWidgets('without flashcards in it or its topics, Browse goes', (
+      tester,
+    ) async {
+      stored('japanese', 'Japanese');
+      stored('kana', 'Kana', parent: 'japanese');
+      await showApp(tester, location: RoutePaths.studyset('japanese'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No flashcards yet'), findsOneWidget);
+      expect(find.text('Browse'), findsNothing);
+    });
+
     testWidgets('an empty tab whose topics hold none of it says so as ever', (
       tester,
     ) async {
